@@ -2,9 +2,48 @@
 
 可独立部署的 Java 博客，基于 Spring Boot、Thymeleaf、MyBatis、MySQL 和 Caffeine。前台支持文章、标签、分类、归档、搜索、友链申请、评论和留言弹幕，后台可管理文章、评论审核、菜单、主题及站点设置。
 
+**在线体验** [hqxiaozou.top](https://hqxiaozou.top/)
+
+召田最帅boy的个人站点，记录 Java 技术笔记、系统实践和生活随记。
+
 ## 界面截图
 
+### 公开前台
+
 ![召田最帅boy博客首页](docs/screenshots/home.jpg)
+
+| 文章列表 | 文章归档 |
+| --- | --- |
+| [![文章列表](docs/screenshots/article-list.jpg)](docs/screenshots/article-list.jpg) | [![文章归档](docs/screenshots/archives.jpg)](docs/screenshots/archives.jpg) |
+
+| 文章详情 | 留言板 |
+| --- | --- |
+| [![文章详情](docs/screenshots/article.jpg)](docs/screenshots/article.jpg) | [![留言板](docs/screenshots/guestbook.jpg)](docs/screenshots/guestbook.jpg) |
+
+[![友情链接](docs/screenshots/friends.jpg)](docs/screenshots/friends.jpg)
+
+### 管理后台
+
+以下截图使用当前版本的本地演示数据。
+
+<details>
+<summary>查看工作台、文章、分类、标签、评论和菜单管理</summary>
+
+[![管理工作台](docs/screenshots/admin.jpg)](docs/screenshots/admin.jpg)
+
+| 文章管理 | 文章编辑 |
+| --- | --- |
+| [![文章管理](docs/screenshots/admin-articles.jpg)](docs/screenshots/admin-articles.jpg) | [![文章编辑](docs/screenshots/admin-editor.jpg)](docs/screenshots/admin-editor.jpg) |
+
+| 分类目录 | 标签管理 |
+| --- | --- |
+| [![分类目录](docs/screenshots/admin-categories.jpg)](docs/screenshots/admin-categories.jpg) | [![标签管理](docs/screenshots/admin-tags.jpg)](docs/screenshots/admin-tags.jpg) |
+
+| 评论管理 | 菜单管理 |
+| --- | --- |
+| [![评论管理](docs/screenshots/admin-comments.jpg)](docs/screenshots/admin-comments.jpg) | [![菜单管理](docs/screenshots/admin-menus.jpg)](docs/screenshots/admin-menus.jpg) |
+
+</details>
 
 ## 本地运行
 
