@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head(${article.articleTitle}, ${article.tagsName})}"></head>
+<body class="gx-page gx-article article-tools-page">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<!-- 文章头图：封面模糊铺底 + 星空 + 标题 + 彩色信息胶囊 + 波浪 -->
+<header class="gx-hero gx-hero-post">
+    <div class="gx-hero-cover" th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}"
+         th:style="'--gx-img:url(' + ${article.articleThumbnailCard} + ')'" aria-hidden="true"></div>
+    <canvas class="gx-stars" data-gx-stars="3600" aria-hidden="true"></canvas>
+    <div class="gx-hero-chart-bg"><th:block th:replace="~{themes/galaxy/header :: chart}"></th:block></div>
+    <div class="gx-hero-inner"><p class="gx-hero-kicker">THE OBSERVATION LOG / 技术手记</p>
+        <h1 class="gx-hero-title post-title" itemprop="name headline" th:text="${article.articleTitle}">标题</h1>
+        <div class="gx-hero-meta">
+            <span class="gx-chip-meta is-cat"><i class="fa fa-folder-open-o" aria-hidden="true"></i><span th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"></span></span>
+            <span class="gx-chip-meta is-fire"><i class="fa fa-fire" aria-hidden="true"></i><th:block th:text="${article.articleViews} + ' 阅读'"></th:block></span>
+            <a class="gx-chip-meta is-chat post-comment-jump" href="#comment-form"><i class="fa fa-comments" aria-hidden="true"></i><th:block th:text="${commentCount} + ' 评论'"></th:block></a>
+            <span class="gx-chip-meta is-time"><i class="fa fa-clock-o" aria-hidden="true"></i><th:block th:text="'约 ' + ${readTime} + ' 分钟'"></th:block></span>
+            <span class="gx-chip-meta is-date"><i class="fa fa-calendar-o" aria-hidden="true"></i><time itemprop="datePublished" th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"></time></span>
+            <span class="gx-chip-meta" th:text="${article.articleType == 1} ? '转载' : '原创'">原创</span>
+        </div>
+    </div>
+    <th:block th:replace="~{themes/galaxy/header :: wave}"></th:block>
+</header>
+
+<div class="gx-shell gx-post-layout post-page-wrapper">
+    <div class="gx-post-toc"><th:block th:replace="~{components/article :: toc}"></th:block></div>
+    <article class="gx-post-main main-content" itemscope="" itemtype="http://schema.org/Article">
+        <section class="gx-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}">
+            <b>文章摘要</b><p th:text="${article.articleSummary}"></p>
+        </section>
+        <div class="gx-reading">
+            <div id="post-content" class="gx-prose post-content" itemprop="articleBody">
+                <div id="article-content-wrapper">
+                    <div id="article-content" th:utext="${article.articleContent}" class="article-content-full"></div>
+                </div>
+            </div>
+            <p class="gx-tags post-tags" th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></p>
+            <th:block th:replace="~{components/article :: readingActions}"></th:block>
+            <th:block th:replace="~{components/article :: copyright}"></th:block>
+        </div>
+        <th:block th:replace="~{components/article :: readingNav}"></th:block>
+        <div class="gx-tile"><th:block th:replace="~{components/article :: reward}"></th:block></div>
+        <section class="gx-tile gx-comments" aria-label="评论">
+            <div class="gx-tile-head">
+                <h2>评论 <span class="gx-count" th:text="${commentCount}">0</span></h2>
+            </div>
+            <th:block th:replace="~{components/comments :: commentForm(${article.id}, ${article.articleUrl})}"></th:block>
+            <div id="comment-container" class="gx-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: postCommentList}"></th:block>
+                </div>
+            </div>
+        </section>
+    </article>
+</div>
+
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<th:block th:replace="~{components/article :: shareModal}"></th:block>
+<th:block th:replace="~{components/article :: customAlert}"></th:block>
+
+<th:block th:replace="~{components/comments :: postCommentScripts}"></th:block>
+<th:block th:replace="~{components/article :: articleScripts}"></th:block>
+<th:block th:replace="~{components/article :: aiChat}"></th:block>
+</body>
+</html>

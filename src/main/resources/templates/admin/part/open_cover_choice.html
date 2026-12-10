@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
+<title>选择缩略图</title>
+<link rel="stylesheet" type="text/css" href="/plugins/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
+<link rel="stylesheet" th:href="@{/css/extracted/part-open_cover_choice.css}">
+</head>
+<body class="cover-choice admin-standalone" th:attr="data-target=${target},data-selected=${selected}">
+<header class="admin-part-heading"><p>内容素材</p><h1>选择封面</h1></header>
+	<header class="cover-toolbar">
+		<div class="cover-summary">
+			七牛 <code>blog_cover/</code> · 共 <strong th:text="${#lists.size(covers)}">0</strong> 张
+			<span class="cover-hint">点击图片即选中，保存时存原图地址</span>
+		</div>
+		<div class="cover-actions">
+			<input type="search" class="form-control form-control-sm cover-filter" id="coverFilter"
+				placeholder="按编号筛选" aria-label="按编号筛选封面" inputmode="numeric">
+			<a class="btn btn-sm btn-outline-secondary"
+				th:href="@{/admin/cover/choice/{target}(target=${target},selected=${selected},refresh=true)}"
+				title="刚往七牛传了新封面时用">刷新目录</a>
+		</div>
+	</header>
+
+	<div class="alert alert-danger cover-error" role="alert" th:if="${error != null}" th:text="${error}">读取失败</div>
+	<div class="cover-empty" th:if="${error == null and #lists.isEmpty(covers)}">这个目录里还没有图片。</div>
+
+	<main class="cover-grid" id="coverGrid">
+		<button type="button" class="cover-item" th:each="cover : ${covers}"
+			th:classappend="${cover.url == selected} ? ' is-selected'"
+			th:attr="data-url=${cover.url},data-name=${cover.name},aria-label='选择封面 '+${cover.name}">
+			<img th:src="${cover.previewUrl}" th:alt="${cover.name}" loading="lazy" decoding="async">
+			<span class="cover-name" th:text="${cover.name}">1.jpg</span>
+		</button>
+	</main>
+
+	<script type="text/javascript">
+		(function () {
+			var body = document.body;
+			var target = body.getAttribute('data-target');
+
+			function choose(url) {
+				var parentDocument = window.parent && window.parent.document;
+				var input = parentDocument ? parentDocument.getElementById(target) : null;
+				if (!input) return;
+				// 用 value 属性而不是 setAttribute：编辑页的输入框带初始值，改 attribute 不一定反映到表单提交。
+				input.value = url;
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+				input.dispatchEvent(new Event('change', { bubbles: true }));
+				var layer = window.parent.layer;
+				if (layer) {
+					layer.close(layer.getFrameIndex(window.name));
+				}
+			}
+
+			document.getElementById('coverGrid').addEventListener('click', function (event) {
+				var item = event.target.closest ? event.target.closest('.cover-item') : null;
+				if (item) choose(item.getAttribute('data-url'));
+			});
+
+			var filter = document.getElementById('coverFilter');
+			filter.addEventListener('input', function () {
+				var keyword = filter.value.trim().toLowerCase();
+				var items = document.querySelectorAll('.cover-item');
+				for (var i = 0; i < items.length; i++) {
+					var name = items[i].getAttribute('data-name').toLowerCase();
+					var number = name.replace(/\.[^.]*$/, '');
+					items[i].hidden = keyword !== '' && number !== keyword && name.indexOf(keyword) !== 0;
+				}
+			});
+
+			var selected = document.querySelector('.cover-item.is-selected');
+			if (selected && selected.scrollIntoView) selected.scrollIntoView({ block: 'center' });
+		})();
+	</script>
+</body>
+</html>

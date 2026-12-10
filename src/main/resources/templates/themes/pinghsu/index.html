@@ -1,41 +1,179 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div th:replace="themes/pinghsu/header::header('首页',null)"></div>
-<body>
-<div class="main-content index-page clearfix">
-    <div class="post-lists">
-        <div class="post-lists-body">
-            <div class="post-list-item" th:each="article : ${articles.list}">
-                <div class="post-list-item-container">
-                    <div class="item-thumb bg-deepgrey" th:href="@{'/post/'+${article.articleUrl}}"
-                    	 th:style="'background-image:url('+@{${article.articleThumbnail}}+');'"></div>
-                        <!-- <dir class="item-desc" th:text="${article.tagsName}"></dir> -->
-                    <a th:href="@{'/post/'+${article.articleUrl}}"> 
-                       <div class="item-desc">
-								<p th:text="${article.articleSummary}"></p>
-						</div>
-                    </a>
-                    <div class="item-slant reverse-slant &lt; bg-deepgrey"></div>
-                    <div class="item-slant"></div>
-                    <div class="item-label">
-                        <div class="item-title">
-                        <a href="#" th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}"></a>
-                        </div>
-                        <div class="item-meta clearfix">
-                         <div th:class="'item-meta-ico '+ ${commons.show_icon(article.id)}"
-                             th:style="'background: url('+@{/img/bg-ico.png}+');no-repeat;background-size: 40px auto;' "></div>
-                        <div class="item-meta-cat" th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}">
-                            </div>
-                    </div>
-                </div>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{themes/pinghsu/header::header('首页',null)}"></div>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+<body class="airjournal-page airjournal-home" th:classappend="${articles != null and articles.pageNum > 1} ? 'air-paged'">
+<main class="air-shell">
+    <section class="air-hero" aria-label="博客介绍" th:if="${articles == null or articles.pageNum <= 1}">
+        <div class="air-hero-copy">
+            <span class="air-eyebrow">MORNING NOTES <span class="home-upd-badge">保持好奇，持续记录</span></span>
+            <h1>让思考，<br><span class="air-hero-emphasis">有迹可循。</span></h1>
+            <p class="lead">你好，我是小邹。从 Java 出发，向系统深处走。<br>记录技术实践，也收藏生活里值得回看的片刻。</p>
+            <div class="air-actions">
+                <a class="air-btn air-btn-primary" href="#air-latest">开始阅读 <i class="fa fa-chevron-down" aria-hidden="true"></i></a>
+                <a class="air-btn" th:href="@{/archives}">翻一翻旧手记 <i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="air-meta-row home-meta" aria-label="站点统计">
+                <div><b th:text="${articles != null ? articles.total : 0}">0</b><span>篇认真写下的文章</span></div>
+                <div><b th:text="${categoryCount != null ? categoryCount : 0}">0</b><span>个探索中的专题</span></div>
+                <div><b th:text="${totalCommentCount != null ? totalCommentCount : 0}">0</b><span>次有温度的交流</span></div>
             </div>
         </div>
-    </div>
-	</div>
-</div>
-<div class="lists-navigator clearfix">
-      	  <div th:replace="admin/module/macros::pageNav(${articles},'←','→','page')"></div>
-</div>
+        <div class="air-hero-details">
+            <span class="air-orbit air-orbit-one" aria-hidden="true"></span><span class="air-orbit air-orbit-two" aria-hidden="true"></span>
+            <a class="air-feature-note" th:if="${articles != null and !#lists.isEmpty(articles.list)}" th:href="@{'/post/'+${articles.list[0].articleUrl}}">
+                <div class="air-feature-cover" th:classappend="${articles.list[0].articleThumbnail == null or #strings.isEmpty(articles.list[0].articleThumbnail)} ? 'is-empty'">
+                    <img onerror="this.hidden=true;this.parentElement.classList.add('is-empty')" th:if="${articles.list[0].articleThumbnail != null and !#strings.isEmpty(articles.list[0].articleThumbnail)}" th:src="${articles.list[0].articleThumbnail}" alt="" loading="eager" fetchpriority="high" decoding="async">
+                    <span class="air-feature-label">LATEST NOTE <i class="fa fa-arrow-up" aria-hidden="true"></i></span>
+                </div>
+                <div class="air-feature-copy"><time th:text="${#dates.format(articles.list[0].articleNewstime,'yyyy / MM / dd')}">2026 / 01 / 01</time><h2 th:text="${articles.list[0].articleTitle}">最新的手记</h2><span>阅读这一篇 <i class="fa fa-arrow-right" aria-hidden="true"></i></span></div>
+            </a>
+            <div class="air-feature-note air-feature-placeholder" th:if="${articles == null or #lists.isEmpty(articles.list)}"><span>THE NEXT CHAPTER</span><p>新的故事，<br>正在酝酿。</p></div>
+            <p class="air-hero-margin-note">把问题看明白，<br>把发现写下来。</p>
+        </div>
+    </section>
+
+    <section id="air-latest" class="air-layout">
+        <div>
+            <header class="air-notes-heading"><div><span th:text="${articles != null and articles.pageNum > 1} ? 'THE NEXT CHAPTERS' : 'RECENT WRITING'">RECENT WRITING</span><h1 th:if="${articles != null and articles.pageNum > 1}" th:text="'继续翻阅，第 ' + ${articles.pageNum} + ' 页'">继续翻阅，第 2 页</h1><h2 th:unless="${articles != null and articles.pageNum > 1}">最近的思考</h2></div><a href="/archives">全部手记 <i class="fa fa-angle-right" aria-hidden="true"></i></a></header>
+            <div class="air-post-list" th:if="${articles != null and !#lists.isEmpty(articles.list)}">
+                <article class="air-post-card home-post-card"
+                         th:each="article, articleStat : ${articles.list}"
+                         th:classappend="${(articleStat.first ? ' home-post-card-mobile-featured' : ' home-post-card-mobile-compact') + ((article.articleThumbnail == null or #strings.isEmpty(article.articleThumbnail)) ? ' home-post-card-no-thumbnail' : '')}"
+                         th:attr="data-href=@{'/post/'+${article.articleUrl}}"
+                         role="link"
+                         tabindex="0">
+                    <span class="home-post-index" aria-hidden="true" th:text="${articleStat.index + 1 < 10 ? '0' + (articleStat.index + 1) : articleStat.index + 1}">01</span>
+                    <a class="home-post-thumbnail"
+                       th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}"
+                       th:href="@{'/post/'+${article.articleUrl}}"
+                       tabindex="-1"
+                       aria-hidden="true">
+                        <!-- 第一张封面是首屏最大元素（LCP），懒加载会让它最后才下；其余卡片照旧懒加载 -->
+                        <img th:src="${article.articleThumbnail}"
+                             th:alt="${article.articleTitle + '缩略图'}"
+                             th:attr="loading=${articleStat.first ? 'eager' : 'lazy'},fetchpriority=${articleStat.first ? 'high' : null}"
+                             decoding="async">
+                    </a>
+                    <div class="home-post-content">
+                        <span class="home-post-topic" th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">技术手记</span>
+                        <h3 class="home-post-title">
+                            <a th:href="@{'/post/'+${article.articleUrl}}"
+                               th:text="${article.articleTitle}">文章标题</a>
+                        </h3>
+                        <p class="home-post-summary"
+                           th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">
+                            文章摘要
+                        </p>
+                        <div class="home-post-meta" aria-label="文章信息">
+                            <span class="home-post-meta-item">
+                                <i class="fa fa-calendar" aria-hidden="true"></i>
+                                <time th:datetime="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"
+                                      th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">
+                                    2026-01-01
+                                </time>
+                            </span>
+                            <span class="home-post-meta-divider" aria-hidden="true"></span>
+                            <span class="home-post-meta-item">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                <span th:text="${article.articleViews != null ? article.articleViews : 0}">0</span>
+                                <span>阅读</span>
+                            </span>
+                            <span class="home-post-meta-divider" aria-hidden="true"></span>
+                            <span class="home-post-meta-item home-post-category">
+                                <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+                                <span th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">
+                                    随笔
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="air-card air-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}">
+                <h3>暂时没有文章</h3>
+                <p>新的技术手记发布后会出现在这里。</p>
+            </div>
+
+            <div class="air-pagination" th:if="${articles != null and articles.pages > 1}">
+                <a th:classappend="${!articles.hasPreviousPage} ? 'disabled' : ''"
+                   class="air-page-link air-page-nav"
+                   th:href="@{/page/{page}(page=${articles.prePage})}">上一页</a>
+
+                <th:block th:if="${articles.pages <= 7}">
+                    <a th:each="i : ${#numbers.sequence(1, articles.pages)}"
+                       th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                       class="air-page-link air-page-number"
+                       th:href="@{/page/{page}(page=${i})}"
+                       th:text="${i}"></a>
+                </th:block>
+
+                <th:block th:if="${articles.pages > 7}">
+                    <th:block th:if="${articles.pageNum <= 3}">
+                        <a th:each="i : ${#numbers.sequence(1, 4)}"
+                           th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                           class="air-page-link air-page-number"
+                           th:href="@{/page/{page}(page=${i})}"
+                           th:text="${i}"></a>
+                        <span class="air-page-link air-page-gap">...</span>
+                        <a class="air-page-link air-page-number"
+                           th:href="@{/page/{page}(page=${articles.pages})}"
+                           th:text="${articles.pages}"></a>
+                    </th:block>
+                    <th:block th:if="${articles.pageNum > 3 and articles.pageNum <= articles.pages - 3}">
+                        <a class="air-page-link air-page-number" th:href="@{/page/{page}(page=1)}">1</a>
+                        <span class="air-page-link air-page-gap">...</span>
+                        <a th:each="i : ${#numbers.sequence(articles.pageNum - 1, articles.pageNum + 1)}"
+                           th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                           class="air-page-link air-page-number"
+                           th:href="@{/page/{page}(page=${i})}"
+                           th:text="${i}"></a>
+                        <span class="air-page-link air-page-gap">...</span>
+                        <a class="air-page-link air-page-number"
+                           th:href="@{/page/{page}(page=${articles.pages})}"
+                           th:text="${articles.pages}"></a>
+                    </th:block>
+                    <th:block th:if="${articles.pageNum > articles.pages - 3}">
+                        <a class="air-page-link air-page-number" th:href="@{/page/{page}(page=1)}">1</a>
+                        <span class="air-page-link air-page-gap">...</span>
+                        <a th:each="i : ${#numbers.sequence(articles.pages - 3, articles.pages)}"
+                           th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                           class="air-page-link air-page-number"
+                           th:href="@{/page/{page}(page=${i})}"
+                           th:text="${i}"></a>
+                    </th:block>
+                </th:block>
+
+                <a th:classappend="${!articles.hasNextPage} ? 'disabled' : ''"
+                   class="air-page-link air-page-nav"
+                   th:href="@{/page/{page}(page=${articles.nextPage})}">下一页</a>
+            </div>
+        </div>
+
+        <aside class="air-side-stack">
+            <section class="air-side-card home-project-card" aria-labelledby="home-project-title">
+                <div class="home-project-head">
+                    <h3 id="home-project-title">我的小小造物</h3>
+                </div>
+                <th:block th:replace="~{components/home :: projects}"></th:block>
+            </section>
+
+            <section class="air-side-card">
+                <h3>窗边的日常</h3>
+                <div class="home-widget-list">
+                    <th:block th:replace="~{components/chrome :: weatherHome}"></th:block>
+
+                    <th:block th:replace="~{components/home :: sideQuote}"></th:block>
+
+                    <th:block th:replace="~{components/home :: sideLove}"></th:block>
+                </div>
+            </section>
+        </aside>
+    </section>
+</main>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block>
+<th:block th:replace="~{components/home :: homeScripts}"></th:block>
 </body>
- <div th:replace="themes/pinghsu/footer::footer"></div> 
+<div th:replace="~{themes/pinghsu/footer::footer}"></div>
 </html>

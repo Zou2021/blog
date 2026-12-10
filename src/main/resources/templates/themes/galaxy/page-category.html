@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head(${keywords}, null)}"></head>
+<body class="gx-page gx-category">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<th:block th:replace="~{themes/galaxy/header :: hero(${type == '搜索'} ? 'SEARCH' : (${type == '标签'} ? 'TAG' : 'CATEGORY'), ${#strings.isEmpty(keywords)} ? '找一篇手记' : ${keywords}, ${articles != null and articles.total > 0} ? '[&quot;共 ' + ${articles.total} + ' 篇&quot;]' : null)}"></th:block>
+
+<main class="gx-shell gx-main">
+    <section class="gx-card-plain gx-empty" th:if="${commons.is_empty(articles)}">
+        <h2 th:text="${type == '搜索'} ? '没有找到相关文章' : '这里还没有文章'">没有找到相关文章</h2>
+        <p th:text="${type == '搜索'} ? '换个关键词试试，标题、摘要和正文都会搜。' : (${type == '标签'} ? '作者还没有写过带这个标签的文章。' : '作者还没有在这个分类下写东西。')"></p>
+        <div class="gx-actions"><a href="/" class="gx-btn gx-btn-primary">返回首页</a><a href="/archives" class="gx-btn">浏览文章归档</a></div>
+    </section>
+    <div class="gx-feed" th:unless="${commons.is_empty(articles)}">
+        <article class="gx-card" th:each="article, stat : ${articles.list}"
+                 th:classappend="${(stat.first ? 'is-featured' : '') + ((article.articleThumbnail == null or #strings.isEmpty(article.articleThumbnail)) ? ' no-cover' : '')}"
+                 th:style="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)} ? '--gx-img:url(' + ${article.articleThumbnailCard} + ')' : ''">
+            <a class="gx-card-cover" th:href="@{'/post/'+${article.articleUrl}}" aria-hidden="true" tabindex="-1">
+                <span class="gx-card-initial" th:text="${#strings.substring(article.articleTitle, 0, 1)}">文</span>
+                <img th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}" th:src="${article.articleThumbnailCard}" alt="" th:attr="loading=${stat.first ? 'eager' : 'lazy'},fetchpriority=${stat.first ? 'high' : null}" decoding="async">
+            </a>
+            <div class="gx-card-body"><div class="gx-card-series"><span>观测手记 / <b th:text="${#numbers.formatInteger(stat.count, 2)}">01</b></span><span>FIELD NOTES</span></div>
+                <h3 class="gx-card-title cat-card-title" th:data-snippet="${article.searchSnippet}" th:data-summary="${article.articleSummary}" th:data-title="${article.articleTitle}">
+                    <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a>
+                </h3>
+                <p class="gx-card-summary cat-card-desc" th:text="${article.searchSnippet != null and !#strings.isEmpty(article.searchSnippet) ? article.searchSnippet : article.articleSummary}">摘要</p>
+                <div class="gx-card-meta">
+                    <span><i class="fa fa-calendar-o" aria-hidden="true"></i><time th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">2026-01-01</time></span>
+                    <span><i class="fa fa-eye" aria-hidden="true"></i><th:block th:text="${article.articleViews != null ? article.articleViews : 0} + ' 阅读'"></th:block></span>
+                </div>
+            </div>
+        </article>
+        <nav class="gx-pager" th:if="${articles.pages > 1}" aria-label="分页">
+            <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a>
+            <span><b th:text="${articles.pageNum}">1</b> / <th:block th:text="${articles.pages}">1</th:block></span>
+            <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </nav>
+    </div>
+</main>
+
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+</body>
+</html>

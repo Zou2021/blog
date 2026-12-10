@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head('归档', null)}"></head>
+<body class="pp-page pp-archives">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+
+<main class="pp-shell pp-narrow">
+    <header class="pp-page-head">
+        <div>
+            <span class="pp-eyebrow">THE INDEX / 时间索引</span>
+            <h1 class="pp-display pp-display-sm">往期手记<span class="pp-accent">。</span></h1>
+            <p class="pp-lead">沿着时间往回翻，总有一些经验值得重读。</p>
+        </div>
+        <span class="pp-page-folio" aria-hidden="true">索引<br>INDEX</span>
+    </header>
+    <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（类名 archive-index-*），这里只负责排版 -->
+    <section class="archive-index-list pp-archive" th:if="${not #strings.isEmpty(archivesHtml)}" aria-label="文章归档" th:utext="${archivesHtml}"></section>
+    <section class="pp-empty" th:if="${#strings.isEmpty(archivesHtml)}">
+        <h1>暂时没有归档</h1><p>文章发布后会在这里按年份和月份自动整理。</p>
+    </section>
+</main>
+
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<script th:src="@{/js/archive-years.js}"></script>
+</body>
+</html>

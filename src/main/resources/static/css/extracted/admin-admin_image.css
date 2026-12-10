@@ -1,0 +1,346 @@
+/* 附件管理（七牛 img/） */
+.admin-image-page .image-upload-trigger {
+    margin: 0;
+    cursor: pointer;
+}
+
+.admin-image-page .image-toolbar {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-image-page .image-toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-image-page .image-toolbar-filters input {
+    flex: 1 1 240px;
+    max-width: 360px;
+}
+
+.admin-image-page .image-toolbar-filters select {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 150px;
+}
+
+.admin-image-page .image-stats,
+.admin-image-page .image-hint {
+    margin: 0;
+    color: var(--admin-text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.admin-image-page .image-stats strong {
+    color: var(--admin-text);
+}
+
+.admin-image-page .image-upload-queue {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-image-page .image-upload-queue:empty {
+    display: none;
+}
+
+.admin-image-page .image-upload-queue li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface-soft);
+    font-size: 13px;
+}
+
+.admin-image-page .image-upload-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-image-page .image-upload-status {
+    flex: 0 0 auto;
+    color: var(--admin-text-muted);
+}
+
+.admin-image-page .image-upload-queue li.is-done .image-upload-status {
+    color: var(--admin-success);
+}
+
+.admin-image-page .image-upload-queue li.is-error .image-upload-status {
+    color: var(--admin-danger);
+}
+
+.admin-image-page .image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 20px;
+}
+
+.admin-image-page .image-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-md);
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow-card);
+}
+
+.admin-image-page .image-card[hidden] {
+    display: none;
+}
+
+.admin-image-page .image-card-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    color: var(--admin-text-soft);
+    font-size: 36px;
+    /* 透明 PNG 看得清边界 */
+    background:
+        repeating-conic-gradient(var(--admin-surface-muted) 0% 25%, var(--admin-surface) 0% 50%) 50% / 16px 16px;
+}
+
+.admin-image-page .image-card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-image-page .image-card-body {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+}
+
+.admin-image-page .image-card-name {
+    overflow: hidden;
+    color: var(--admin-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-image-page .image-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: var(--admin-text-muted);
+    font-size: 12px;
+}
+
+.admin-image-page .image-card-folder {
+    padding: 0 6px;
+    border-radius: 6px;
+    color: var(--admin-primary);
+    background: var(--admin-primary-soft);
+}
+
+.admin-image-page .image-card-refs {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-image-page .image-card-refs.is-unused {
+    color: var(--admin-text-muted);
+    background: var(--admin-surface-muted);
+}
+
+.admin-image-page .image-card-refs.is-used {
+    color: var(--admin-success);
+    background: var(--admin-success-soft);
+}
+
+.admin-image-page .image-card-refs.is-site {
+    color: var(--admin-warning);
+    background: var(--admin-warning-soft);
+}
+
+.admin-image-page .image-card-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.admin-image-page .image-card-actions .btn {
+    padding: 3px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-image-page .image-card-actions [data-action="copy-url"] {
+    flex: 1 1 auto;
+}
+
+.admin-image-page .image-empty {
+    padding: 40px 0;
+    color: var(--admin-text-muted);
+    text-align: center;
+}
+
+.admin-image-page .image-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(21, 30, 47, .55);
+    pointer-events: none;
+}
+
+.admin-image-page .image-drop-overlay.is-active {
+    display: flex;
+}
+
+.admin-image-page .image-drop-overlay div {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding: 36px 48px;
+    border: 2px dashed #fff;
+    border-radius: var(--admin-radius-md);
+    color: #fff;
+    font-size: 16px;
+}
+
+.admin-image-page .image-drop-overlay i {
+    font-size: 40px;
+}
+
+/* 删除确认框（layer 弹层挂在 body 下，不在 .admin-image-page 作用域里） */
+.image-delete-layer .layui-layer-btn .layui-layer-btn0 {
+    border-color: var(--admin-danger);
+    background-color: var(--admin-danger);
+}
+
+.image-delete-dialog {
+    padding: 16px 20px 4px;
+    color: var(--admin-text-body);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.image-delete-dialog p {
+    margin: 0 0 10px;
+}
+
+.image-delete-name {
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.image-delete-refs {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--admin-warning);
+    background: var(--admin-warning-soft);
+}
+
+.image-delete-refs.is-site {
+    color: var(--admin-danger);
+    background: var(--admin-danger-soft);
+}
+
+.image-delete-refs ul {
+    max-height: 160px;
+    margin: 6px 0 0;
+    padding-left: 18px;
+    overflow: auto;
+}
+
+.image-delete-safe {
+    color: var(--admin-success);
+}
+
+.image-delete-warn {
+    color: var(--admin-text-muted);
+    font-size: 13px;
+}
+
+.image-delete-code label {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.image-delete-code-row {
+    display: flex;
+    gap: 8px;
+}
+
+.image-delete-code-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    letter-spacing: 2px;
+}
+
+.image-delete-code-row .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.image-delete-code-tip {
+    margin-top: 6px !important;
+    color: var(--admin-text-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .admin-image-page .image-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .admin-image-page .image-toolbar-filters input,
+    .admin-image-page .image-toolbar-filters select {
+        flex: 1 1 100%;
+        max-width: none;
+        width: 100%;
+    }
+
+    .admin-image-page .image-card-body {
+        padding: 8px 9px 10px;
+    }
+
+    .admin-image-page .image-card-actions [data-action="copy-url"] i {
+        display: none;
+    }
+}
+
+.admin-image-page .image-toolbar { gap: 16px; }
+.admin-image-page .image-toolbar-filters { gap: 12px; }
+.admin-image-page .image-toolbar-filters input { max-width: none; }
+.admin-image-page .image-card-actions { gap: 8px; }
+.admin-image-page .image-card-actions [data-action="copy-url"] { flex: 1 1 auto; }
+.admin-image-page .image-card-actions .btn { min-height: 40px; }
+.admin-image-page .image-card-name { color: var(--admin-text); font-weight: 600; }
+.admin-image-page .image-empty { padding: 48px 20px; border: 1px dashed var(--admin-border); border-radius: var(--admin-radius-md); background: var(--admin-surface); }
+@media (max-width:575.98px) {
+    .admin-image-page .image-grid { gap: 12px; }
+    .admin-image-page .image-card-body { padding: 12px; }
+    .admin-image-page .image-card-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-image-page .image-card-actions [data-action="copy-url"] { grid-column: 1 / -1; }
+    .admin-image-page .image-card-actions .btn { min-height: 44px; min-width: 0; padding-inline: 6px; font-size: 12px; }
+}

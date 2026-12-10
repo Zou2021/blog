@@ -1,14 +1,38 @@
 <!DOCTYPE html>
 <html lang="zh" xmlns:th="http://www.thymeleaf.org">
 
+<th:block th:fragment="colorMode">
+    <script>
+        (function () {
+            var mode;
+            try { mode = localStorage.getItem('blog-color-theme'); } catch (ignored) { mode = null; }
+            if (mode !== 'light' && mode !== 'dark') mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-blog-theme', mode);
+            var color = document.querySelector('meta[name="theme-color"]');
+            if (color) color.content = mode === 'dark' ? '#172321' : '#f6f7f5';
+        })();
+    </script>
+</th:block>
+
 <div th:fragment="comm">
     <script type="text/javascript" th:src="@{/plugins/vali/js/jquery-3.2.1.min.js}"></script>
+    <script type="text/javascript" th:src="@{/js/page-scroll-stability.js}"></script>
     <script type="text/javascript" th:src="@{/plugins/vali/js/popper.min.js}"></script>
     <script type="text/javascript" th:src="@{/plugins/vali/js/bootstrap.min.js}"></script>
     <script type="text/javascript" th:src="@{/plugins/vali/js/main.js}"></script>
     <script type="text/javascript" th:src="@{/plugins/vali/js/plugins/pace.min.js}"></script>
     <script type="text/javascript" th:src="@{/js/mayday.js}"></script>
     <script type="text/javascript" th:src="@{/plugins/toast/jquery.toast.js}"></script>
+    <script type="text/javascript" th:inline="javascript">
+        window.blogCsrfToken = /*[[${csrfToken}]]*/ '';
+        window.blogCsrfHeader = /*[[${csrfHeaderName}]]*/ 'X-CSRF-TOKEN';
+        window.blogCsrfParam = /*[[${csrfParamName}]]*/ '_csrf';
+
+    </script>
+    <script th:src="@{/js/admin-core.js}"></script>
+    <script th:src="@{/js/admin-session.js}"></script>
+    <script th:src="@{/js/admin-clipboard.js}"></script>
+    <script th:src="@{/js/admin-workspace.js}" defer></script>
 </div>
 
 <div th:fragment="bootstrapValidator">
@@ -24,21 +48,21 @@
 
 <div class="clearfix" th:fragment="pageArticle(pageInfo,status)">
     <ul class="pagination no-margin float-right">
-        <li th:if="${pageInfo.pages}!=0" class="page-item"><a class="page-link" href="#"
-                                                              th:text="'共'+ ${pageInfo.pages}+'页'"></a></li>
+        <li th:if="${pageInfo.pages}!=0" class="page-item page-summary"><span class="page-link"
+                                                              th:text="'共'+ ${pageInfo.pages}+'页'"></span></li>
         <li th:if="${pageInfo.hasPreviousPage}" class="page-item"><a
-                th:href="@{'?page='+${pageInfo.prePage}+'&status='+${status}}" class="page-link"> <i
+                th:href="@{'?page='+${pageInfo.prePage}+'&amp;status='+${status}}" class="page-link"> <i
                 class="fa fa-angle-left"></i>&nbsp;上一页
         </a></li>
         <th:block th:each="nav : ${pageInfo.navigatepageNums}">
             <li
                     th:class="${nav==pageInfo.pageNum} ? 'page-item active':'page-item'"><a
-                    class="page-link" th:href="@{'?page='+${nav}+'&status='+${status}}" th:text="${nav}"></a>
+                    class="page-link" th:href="@{'?page='+${nav}+'&amp;status='+${status}}" th:text="${nav}"></a>
             </li>
         </th:block>
         <th:block th:if="${pageInfo.hasNextPage}">
             <li class="page-item"><a
-                    th:href="@{'?page='+${pageInfo.nextPage}+'&status='+${status}}" class="page-link">
+                    th:href="@{'?page='+${pageInfo.nextPage}+'&amp;status='+${status}}" class="page-link">
                 下一页&nbsp;<i class="fa fa-angle-right"></i>
             </a></li>
         </th:block>
@@ -47,8 +71,8 @@
 
 <div class="clearfix" th:fragment="pageAdminNav(pageInfo)">
     <ul class="pagination no-margin float-right">
-        <li th:if="${pageInfo.pages}!=0" class="page-item"><a class="page-link" href="#"
-                                                              th:text="'共'+ ${pageInfo.pages}+'页'"></a></li>
+        <li th:if="${pageInfo.pages}!=0" class="page-item page-summary"><span class="page-link"
+                                                              th:text="'共'+ ${pageInfo.pages}+'页'"></span></li>
         <li th:if="${pageInfo.hasPreviousPage}" class="page-item"><a
                 th:href="@{'?page='+${pageInfo.prePage}}" class="page-link"> <i
                 class="fa fa-angle-left"></i>&nbsp;上一页
@@ -68,53 +92,66 @@
     </ul>
 </div>
 
-<ol class="page-navigator" th:fragment="pageNav(pageInfo, prevText, nextText, prefix)">
-    <th:block th:if="${pageInfo.hasPreviousPage}">
-        <li class="prev"><a th:href="@{'/'+${prefix}+'/'+${pageInfo.prePage}}" th:text="${prevText}"></a></li>
-    </th:block>
-    <th:block th:each="navIndex :${ pageInfo.navigatepageNums}">
-        <li th:class="${pageInfo.pageNum==navIndex}?'current':''"><a th:href="@{'/'+${prefix}+'/'+${navIndex}}"
-                                                                     th:text="${navIndex}"></a></li>
-    </th:block>
-    <th:block th:if="${pageInfo.hasNextPage}">
-        <li class="next"><a th:href="@{'/'+${prefix}+'/'+${pageInfo.nextPage}}" th:text="${nextText}"></a></li>
-    </th:block>
+<!-- 《小程序管理》列表分页：path 是列表地址，extra 是已编码好的筛选参数后缀（如 &keyword=xx&status=1），翻页时保留筛选条件 -->
+<div class="clearfix" th:fragment="pageMiniapp(pageInfo,path,extra)">
+    <ul class="pagination no-margin float-right">
+        <li th:if="${pageInfo.pages}!=0" class="page-item page-summary"><span class="page-link"
+                                                              th:text="'共'+ ${pageInfo.pages}+'页 / '+${pageInfo.total}+'条'"></span></li>
+        <li th:if="${pageInfo.hasPreviousPage}" class="page-item"><a
+                th:href="${path + '?page=' + pageInfo.prePage + extra}" class="page-link"> <i
+                class="fa fa-angle-left"></i>&nbsp;上一页
+        </a></li>
+        <th:block th:each="nav : ${pageInfo.navigatepageNums}">
+            <li
+                    th:class="${nav==pageInfo.pageNum} ? 'page-item active':'page-item'"><a
+                    class="page-link" th:href="${path + '?page=' + nav + extra}" th:text="${nav}"></a>
+            </li>
+        </th:block>
+        <th:block th:if="${pageInfo.hasNextPage}">
+            <li class="page-item"><a
+                    th:href="${path + '?page=' + pageInfo.nextPage + extra}" class="page-link">
+                下一页&nbsp;<i class="fa fa-angle-right"></i>
+            </a></li>
+        </th:block>
+    </ul>
+</div>
 
-</ol>
-<div th:fragment="remove" class="modal fade" id="removeModal">
+<div th:fragment="remove" class="modal fade" id="removeModal" role="dialog" aria-modal="true"
+     aria-labelledby="removeModalTitle" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">提示信息</h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title" id="removeModalTitle">确认删除</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭">&times;</button>
             </div>
             <div class="modal-body">您确定要删除吗？(不可逆)</div>
             <!-- 模态框底部 -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary"
-                        data-dismiss="modal">关闭
+                        data-dismiss="modal">取消
                 </button>
-                <button type="button" class="btn btn-outline-primary" onclick="remove()">确定</button>
+                <button type="button" class="btn btn-danger" onclick="remove()">删除</button>
             </div>
 
         </div>
     </div>
 </div>
-<div th:fragment="recycle" class="modal fade" id="recycleModal">
+<div th:fragment="recycle" class="modal fade" id="recycleModal" role="dialog" aria-modal="true"
+     aria-labelledby="recycleModalTitle" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title">提示信息</h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title" id="recycleModalTitle">确认移入回收站</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="关闭">&times;</button>
             </div>
             <div class="modal-body">您确定要放入回收站吗？</div>
             <!-- 模态框底部 -->
             <div class="modal-footer">
                 <input type="hidden" id="tagid"/>
                 <button type="button" class="btn btn-outline-secondary"
-                        data-dismiss="modal">关闭
+                        data-dismiss="modal">取消
                 </button>
-                <button type="button" class="btn btn-outline-primary" onclick="recycle()">确定</button>
+                <button type="button" class="btn btn-danger" onclick="recycle()">移入回收站</button>
             </div>
 
         </div>
@@ -123,33 +160,57 @@
 
 <!-- 顶部栏 -->
 <head th:fragment="head(title)">
-    <title thSys:text="${title}"></title>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+    <title th:text="${title + ' · 博客管理'}">博客管理</title>
     <meta charset="utf-8">
+    <meta name="_csrf" th:content="${csrfToken}">
+    <meta name="_csrf_header" th:content="${csrfHeaderName}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon"
-          th:href="${#maps.containsKey(options,'ico_logo') == false ? '/static/img/favicon.ico' : options['ico_logo'] }"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f7f5">
+    <th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}"/>
     <link rel="stylesheet" type="text/css" th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/plugins/vali/css/main.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/plugins/font-awesome-4.7.0/css/font-awesome.min.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/plugins/toast/jquery.toast.css}">
     <link rel="stylesheet" th:href="@{/plugins/simplemde/simplemde.min.css}">
-    <link rel="stylesheet" th:href="@{//cdn.jsdelivr.net/highlight.js/latest/styles/github.min.css}">
+    <link rel="stylesheet" th:href="@{/css/github.min.css}">
     <link rel="stylesheet" th:href="@{/plugins/bootstrap-fileinput/css/fileinput.min.css}">
     <link rel="stylesheet" th:href="@{/css/attachment.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+    <!-- 后台共用工作台结构，配色随当前站点主题切换；主题文件只覆盖令牌。 -->
+    <link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<header th:fragment="header" class="app-header"><a class="app-header__logo" href="/admin">just do yourself</a>
-    <a class="app-sidebar__toggle" href="#" data-toggle="sidebar" aria-label="Hide Sidebar"></a>
-    <ul class="app-nav">
-        <a class="app-nav__item" href="/" th:target="_blank" aria-label="Show notifications"><i
-                class="fa fa-paper-plane fa-lg"></i></a>
-        <!-- User Menu-->
-        <li class="dropdown"><a class="app-nav__item" href="#" data-toggle="dropdown" aria-label="Open Profile Menu"><i
-                class="fa fa-user fa-lg"></i></a>
+<header th:fragment="header" class="app-header">
+    <a class="admin-skip-link" href="#admin-page-title">跳至页面内容</a>
+    <a class="app-sidebar__toggle" href="#" data-toggle="sidebar" aria-label="收起侧边栏"
+       aria-controls="admin-sidebar" aria-expanded="true"></a>
+    <!-- 窄屏和侧栏收起时显示的站点名（宽屏侧栏顶部已有一份） -->
+    <a class="admin-topbar__brand" href="/admin" aria-label="返回管理后台首页">
+        <img class="admin-brand-avatar"
+             th:src="${#strings.isEmpty(session.user_session.userPortrait)} ? @{/images/avatar-default.svg} : ${session.user_session.userPortrait}" th:attr="data-avatar-fallback=@{/images/avatar-default.svg}"
+             alt="">
+        <span class="admin-topbar__title" th:text="${session.user_session.userDisplayName}">Blog</span>
+    </a>
+    <span class="admin-topbar__context" aria-hidden="true">博客工作台 <i class="fa fa-angle-right"></i> <span data-admin-context>概览</span></span>
+    <span class="admin-topbar__spacer"></span>
+    <button class="admin-command-trigger" type="button" data-admin-command aria-label="查找后台页面" title="查找页面（Ctrl / ⌘ K）"><i class="fa fa-search"></i><span>查找后台页面</span><kbd data-admin-command-shortcut>Ctrl K</kbd></button>
+    <a class="btn btn-primary btn-sm admin-topbar__write" href="/admin/article/new"><i class="fa fa-pencil"></i>写文章</a>
+    <ul class="app-nav" aria-label="快捷操作">
+        <li><a class="app-nav__item admin-view-site" href="/" target="_blank" rel="noopener" aria-label="在新窗口查看博客"
+               title="查看博客"><i class="fa fa-external-link"></i><span>查看博客</span></a></li>
+        <li class="dropdown"><a class="app-nav__item" href="#" data-toggle="dropdown" aria-label="打开账户菜单"
+                                aria-haspopup="true" title="账户"><img class="admin-brand-avatar"
+                th:src="${#strings.isEmpty(session.user_session.userPortrait)} ? @{/images/avatar-default.svg} : ${session.user_session.userPortrait}" th:attr="data-avatar-fallback=@{/images/avatar-default.svg}"
+                alt=""></a>
             <ul class="dropdown-menu settings-menu dropdown-menu-right">
-                <li><a class="dropdown-item" href="/admin/option"><i class="fa fa-cog fa-lg"></i> 设置</a></li>
-                <li><a class="dropdown-item" href="/admin/profile"><i class="fa fa-user fa-lg"></i> 个人资料</a></li>
-                <li><a class="dropdown-item" href="/admin/exitLogon"><i class="fa fa-sign-out fa-lg"></i> 退出</a></li>
+                <li><a class="dropdown-item" href="/admin/option"><i class="fa fa-cog"></i>博客设置</a></li>
+                <li><a class="dropdown-item" href="/admin/profile"><i class="fa fa-user"></i>个人资料</a></li>
+                <li><div class="dropdown-divider"></div></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="submitCsrfPost('/admin/exitLogon')"><i class="fa fa-sign-out"></i>退出登录</a></li>
             </ul>
         </li>
     </ul>
@@ -157,126 +218,111 @@
 <div th:fragment="sidebar">
     <!-- Navbar-->
     <!-- 侧边栏-->
-    <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
-    <aside class="app-sidebar">
-        <div class="app-sidebar__user"><img width="60px" class="app-sidebar__user-avatar"
-                                            th:src="${session.user_session.userPortrait == null ? '/static/img/portrait.jpg' : session.user_session.userPortrait}"
-                                            alt="User Image">
-            <div>
-                <p class="app-sidebar__user-name" th:text="${session.user_session.userDisplayName}"></p>
-            </div>
-        </div>
+    <div class="app-sidebar__overlay" data-toggle="sidebar" role="button"
+         aria-label="关闭导航菜单" aria-hidden="true" tabindex="-1"></div>
+    <aside class="app-sidebar" id="admin-sidebar" aria-label="管理后台主导航">
+        <a class="admin-sidebar__brand" href="/admin" aria-label="返回管理后台首页">
+            <img class="admin-brand-avatar"
+                 th:src="${#strings.isEmpty(session.user_session.userPortrait)} ? @{/images/avatar-default.svg} : ${session.user_session.userPortrait}" th:attr="data-avatar-fallback=@{/images/avatar-default.svg}"
+                 alt="">
+            <span class="admin-brand-copy">
+                <strong th:text="${session.user_session.userDisplayName}">Blog</strong>
+                <small>记录生活，分享所见</small>
+            </span>
+        </a>
+        <!-- 2026-10-07 重新归类：内容（写的、要审的）/ 站点（前台怎么呈现）/ 小程序 / 系统。
+             只有小程序八项保留折叠；「写文章」在顶栏和手机底部导航，写文章时这里高亮「文章」 -->
         <ul class="app-menu">
-            <li><a class="app-menu__item" href="/admin"><i class="app-menu__icon fa fa-dashboard"></i><span
+            <li><a class="app-menu__item" href="/admin"><i class="app-menu__icon fa fa-tachometer"></i><span
                     class="app-menu__label">仪表盘</span></a></li>
+            <li class="app-menu__section"><span>内容</span></li>
+            <li><a class="app-menu__item" href="/admin/article"><i class="app-menu__icon fa fa-file-text-o"></i><span
+                    class="app-menu__label">文章</span></a></li>
+            <li><a class="app-menu__item" href="/admin/category"><i class="app-menu__icon fa fa-folder-o"></i><span
+                    class="app-menu__label">分类</span></a></li>
+            <li><a class="app-menu__item" href="/admin/tag"><i class="app-menu__icon fa fa-tags"></i><span
+                    class="app-menu__label">标签</span></a></li>
+            <li><a class="app-menu__item" href="/admin/page"><i class="app-menu__icon fa fa-clone"></i><span
+                    class="app-menu__label">独立页面</span></a></li>
+            <li><a class="app-menu__item" href="/admin/comments"><i class="app-menu__icon fa fa-comment-o"></i><span
+                    class="app-menu__label">评论</span></a></li>
+            <li><a class="app-menu__item" href="/admin/image"><i class="app-menu__icon fa fa-picture-o"></i><span
+                    class="app-menu__label">附件</span></a></li>
+            <li class="app-menu__section"><span>站点</span></li>
+            <li><a class="app-menu__item" href="/admin/themes"><i class="app-menu__icon fa fa-paint-brush"></i><span
+                    class="app-menu__label">主题</span></a></li>
+            <li><a class="app-menu__item" href="/admin/menus"><i class="app-menu__icon fa fa-bars"></i><span
+                    class="app-menu__label">导航菜单</span></a></li>
+            <li><a class="app-menu__item" href="/admin/links"><i class="app-menu__icon fa fa-link"></i><span
+                    class="app-menu__label">友情链接</span></a></li>
+            <li><a class="app-menu__item" href="/admin/music"><i class="app-menu__icon fa fa-music"></i><span
+                    class="app-menu__label">音乐</span></a></li>
+            <li class="app-menu__section"><span>小程序</span></li>
             <li class="treeview"><a class="app-menu__item" href="#" data-toggle="treeview"><i
-                    class="app-menu__icon fa fa-book"></i><span class="app-menu__label">文章</span><i
+                    class="app-menu__icon fa fa-cutlery"></i><span class="app-menu__label">炊想</span><i
                     class="treeview-indicator fa fa-angle-right"></i></a>
                 <ul class="treeview-menu">
-                    <li><a class="treeview-item" href="/admin/article"><i class="icon fa fa-circle-o"></i>所有文章</a></li>
-                    <li><a class="treeview-item" href="/admin/article/new"><i class="icon fa fa-circle-o"></i>写文章</a>
-                    </li>
-                    <li><a class="treeview-item" href="/admin/category"><i class="icon fa fa-circle-o"></i>分类目录</a></li>
-                    <li><a class="treeview-item" href="/admin/tag"><i class="icon fa fa-circle-o"></i>标签</a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp"><i class="app-menu__icon fa fa-line-chart"></i><span
+                            class="app-menu__label">概览</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/users"><i class="app-menu__icon fa fa-users"></i><span
+                            class="app-menu__label">用户</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/recipes"><i class="app-menu__icon fa fa-book"></i><span
+                            class="app-menu__label">菜谱</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/orders"><i class="app-menu__icon fa fa-shopping-bag"></i><span
+                            class="app-menu__label">订单</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/generations"><i class="app-menu__icon fa fa-history"></i><span
+                            class="app-menu__label">调用记录</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/feedback"><i class="app-menu__icon fa fa-envelope-o"></i><span
+                            class="app-menu__label">反馈</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/notices"><i class="app-menu__icon fa fa-bullhorn"></i><span
+                            class="app-menu__label">首页公告</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/ip-bans"><i class="app-menu__icon fa fa-ban"></i><span
+                            class="app-menu__label">IP 封禁</span></a></li>
+                    <li><a class="treeview-item" href="/admin/miniapp/logs"><i class="app-menu__icon fa fa-list-alt"></i><span
+                            class="app-menu__label">操作日志</span></a></li>
                 </ul>
             </li>
-            <li><a class="app-menu__item" href="/admin/comments"><i
-                    class="app-menu__icon fa fa-comments"></i><span class="app-menu__label">评论</span></a></li>
-            <li><a class="app-menu__item" href="/admin/attachment"><i
-                    class="app-menu__icon fa fa-file-image-o"></i><span class="app-menu__label">附件</span></a></li>
-            <li class="treeview"><a class="app-menu__item" href="#" data-toggle="treeview"><i
-                    class="app-menu__icon fa fa-paint-brush"></i><span class="app-menu__label">外观</span><i
-                    class="treeview-indicator fa fa-angle-right"></i></a>
+            <li class="app-menu__section"><span>应用管理</span></li>
+            <li class="treeview"><a class="app-menu__item" href="#" data-toggle="treeview"><i class="app-menu__icon fa fa-comments"></i><span class="app-menu__label">Chat</span><i class="treeview-indicator fa fa-angle-right"></i></a>
                 <ul class="treeview-menu">
-                    <li><a class="treeview-item" href="/admin/menus"><i class="icon fa fa-circle-o"></i>菜单</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/dashboard">Chat 概览</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/users">用户管理</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/sessions">会话管理</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/shares">分享管理</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/coupons">会员券</a></li>
+                    <li><a class="treeview-item" href="/admin/chat/feedback">反馈处理</a></li>
                 </ul>
             </li>
-            <li class="treeview"><a class="app-menu__item" href="#" data-toggle="treeview"><i
-                    class="app-menu__icon fa fa-user-circle"></i><span class="app-menu__label">用户</span><i
-                    class="treeview-indicator fa fa-angle-right"></i></a>
-                <ul class="treeview-menu">
-                    <li><a class="treeview-item" href="/admin/profile"><i class="icon fa fa-circle-o"></i>个人资料</a></li>
-                </ul>
-            </li>
-            <li class="treeview"><a class="app-menu__item" href="#" data-toggle="treeview"><i
-                    class="app-menu__icon fa fa-cog"></i><span class="app-menu__label">设置</span><i
-                    class="treeview-indicator fa fa-angle-right"></i></a>
-                <ul class="treeview-menu">
-                    <li><a class="treeview-item" href="/admin/option"><i class="icon fa fa-circle-o"></i>博客设置</a></li>
-                </ul>
-            </li>
+            <li><a class="app-menu__item" href="/admin/zjh"><i class="app-menu__icon fa fa-gamepad"></i><span class="app-menu__label">炸金花</span></a></li>
+            <li class="app-menu__section"><span>系统</span></li>
+            <li><a class="app-menu__item" href="/admin/option"><i class="app-menu__icon fa fa-sliders"></i><span
+                    class="app-menu__label">博客设置</span></a></li>
+            <li><a class="app-menu__item" href="/admin/profile"><i class="app-menu__icon fa fa-user-o"></i><span
+                    class="app-menu__label">个人资料</span></a></li>
         </ul>
+        <div class="admin-sidebar__foot">
+            <a class="app-menu__item" href="/" target="_blank" rel="noopener"><i class="app-menu__icon fa fa-external-link"></i><span
+                    class="app-menu__label">查看博客</span></a>
+
+        </div>
     </aside>
+    <!-- 窄屏（<1200px）底部导航：常用四项 + 打开完整菜单 -->
+    <nav class="admin-tabbar" aria-label="快捷导航">
+        <a class="admin-tabbar__item" href="/admin" data-match="/admin"><i class="fa fa-tachometer"></i><span>仪表盘</span></a>
+        <a class="admin-tabbar__item" href="/admin/article" data-match="/admin/article"><i class="fa fa-file-text-o"></i><span>文章</span></a>
+        <a class="admin-tabbar__item admin-tabbar__item--primary" href="/admin/article/new" data-match="/admin/article/new"><i
+                class="fa fa-plus"></i><span>写文章</span></a>
+        <a class="admin-tabbar__item" href="/admin/comments" data-match="/admin/comments"><i class="fa fa-comment-o"></i><span>评论</span></a>
+        <button type="button" class="admin-tabbar__item admin-tabbar__menu" data-toggle="sidebar" aria-controls="admin-sidebar"
+                aria-expanded="false"><i class="fa fa-bars"></i><span>菜单</span></button>
+    </nav>
+    <nav class="admin-tabbar admin-tabbar--miniapp" aria-label="小程序快捷导航">
+        <a class="admin-tabbar__item" href="/admin/miniapp" data-match="/admin/miniapp"><i class="fa fa-line-chart"></i><span>概览</span></a>
+        <a class="admin-tabbar__item" href="/admin/miniapp/users" data-match="/admin/miniapp/users"><i class="fa fa-users"></i><span>用户</span></a>
+        <a class="admin-tabbar__item" href="/admin/miniapp/recipes" data-match="/admin/miniapp/recipes"><i class="fa fa-book"></i><span>菜谱</span></a>
+        <a class="admin-tabbar__item" href="/admin/miniapp/orders" data-match="/admin/miniapp/orders"><i class="fa fa-shopping-bag"></i><span>订单</span></a>
+        <button type="button" class="admin-tabbar__item admin-tabbar__menu" data-toggle="sidebar" aria-controls="admin-sidebar" aria-expanded="false"><i class="fa fa-bars"></i><span>菜单</span></button>
+    </nav>
 </div>
-<th:block th:if="${article.articleComment} ==0 " th:fragment="comment">
-    <script th:inline="javascript" type="text/javascript">
-        $(function () {
-            //获取拦截器传来的设置项
-            /*<![CDATA[*/
-            var options =/*[[${options}]]*/;
-            /*]]>*/
-            if (options.platform_comment == "gitalk") {
-                $(".post-content").append("<div id='gitalk-container'></div>");
-                var gitalk = new Gitalk({
-                    clientID: options.comment_gitalk_clientid,
-                    clientSecret: options.comment_gitalk_clientSecret,
-                    repo: options.comment_gitalk_repo,
-                    owner: options.comment_gitalk_owner,
-                    admin: [options.comment_gitalk_admin],
-                    id: location.pathname,      // Ensure uniqueness and length less than 50
-                    distractionFreeMode: false  // Facebook-like distraction free mode
-                })
-                gitalk.render('gitalk-container')
-            } else if (options.platform_comment == "valine") {
-                $(".post-content").append("<div id='vcomments'></div>");
-                new Valine({
-                    el: '#vcomments',
-                    appId: options.comment_valine_appid,
-                    appKey: options.comment_valine_appkey,
-                    notify: false,
-                    verify: false,
-                    placeholder: options.comment_valine_hint,
-                    avatar: options.comment_valine_portrait,
-                    //visitor: true
-                })
-            }
-        });
-    </script>
-</th:block>
-<th:block th:fragment="comm_comment">
-    <script th:inline="javascript" type="text/javascript">
-        $(function () {
-            //获取拦截器传来的设置项
-            /*<![CDATA[*/
-            var options =/*[[${options}]]*/;
-            /*]]>*/
-            if (options.platform_comment == "gitalk") {
-                $(".post-content").append("<div id='gitalk-container'></div>");
-                var gitalk = new Gitalk({
-                    clientID: options.comment_gitalk_clientid,
-                    clientSecret: options.comment_gitalk_clientSecret,
-                    repo: options.comment_gitalk_repo,
-                    owner: options.comment_gitalk_owner,
-                    admin: [options.comment_gitalk_admin],
-                    id: location.pathname,      // Ensure uniqueness and length less than 50
-                    distractionFreeMode: false  // Facebook-like distraction free mode
-                })
-                gitalk.render('gitalk-container')
-            } else if (options.platform_comment == "valine") {
-                $(".post-content").append("<div id='vcomments'></div>");
-                new Valine({
-                    el: '#vcomments',
-                    appId: options.comment_valine_appid,
-                    appKey: options.comment_valine_appkey,
-                    notify: false,
-                    verify: false,
-                    placeholder: options.comment_valine_hint,
-                    avatar: options.comment_valine_portrait,
-                    //visitor: true
-                })
-            }
-        });
-    </script>
-</th:block>
 </body>
 </html>

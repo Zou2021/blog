@@ -1,63 +1,65 @@
 package com.zou.blog.model.domain;
 
-public class Menu {
-	private Integer menuId;
+import java.io.Serializable;
 
-	private String menuIcon;
+public class Menu implements Serializable {
+    private Integer menuId;
 
-	private String menuName;
+    private String menuIcon;
 
-	private Integer menuSort;
+    private String menuName;
 
-	private String menuTarget;
+    private Integer menuSort;
 
-	private String menuUrl;
+    private String menuTarget;
 
-	public Integer getMenuId() {
-		return menuId;
-	}
+    private String menuUrl;
 
-	public void setMenuId(Integer menuId) {
-		this.menuId = menuId;
-	}
+    public Integer getMenuId() {
+        return menuId;
+    }
 
-	public String getMenuIcon() {
-		return menuIcon;
-	}
+    public void setMenuId(Integer menuId) {
+        this.menuId = menuId;
+    }
 
-	public void setMenuIcon(String menuIcon) {
-		this.menuIcon = menuIcon == null ? null : menuIcon.trim();
-	}
+    public String getMenuIcon() {
+        return menuIcon;
+    }
 
-	public String getMenuName() {
-		return menuName;
-	}
+    public void setMenuIcon(String menuIcon) {
+        this.menuIcon = menuIcon == null ? null : menuIcon.trim();
+    }
 
-	public void setMenuName(String menuName) {
-		this.menuName = menuName == null ? null : menuName.trim();
-	}
+    public String getMenuName() {
+        return menuName;
+    }
 
-	public Integer getMenuSort() {
-		return menuSort;
-	}
+    public void setMenuName(String menuName) {
+        this.menuName = menuName == null ? null : menuName.trim();
+    }
 
-	public void setMenuSort(Integer menuSort) {
-		this.menuSort = menuSort;
-	}
+    public Integer getMenuSort() {
+        return menuSort;
+    }
 
-	public String getMenuTarget() {
-		return menuTarget;
-	}
+    public void setMenuSort(Integer menuSort) {
+        this.menuSort = menuSort;
+    }
 
-	public void setMenuTarget(String menuTarget) {
-		this.menuTarget = menuTarget == null ? null : menuTarget.trim();
-	}
+    public String getMenuTarget() {
+        return menuTarget;
+    }
 
-	public String getMenuUrl() {
-		return menuUrl;
-	}
+    public void setMenuTarget(String menuTarget) {
+        this.menuTarget = menuTarget == null ? null : menuTarget.trim();
+    }
 
-	public void setMenuUrl(String menuUrl) {
-		this.menuUrl = menuUrl == null ? null : menuUrl.trim();
-	}
+    public String getMenuUrl() {
+        return menuUrl;
+    }
+
+    public void setMenuUrl(String menuUrl) {
+        this.menuUrl = menuUrl == null ? null : menuUrl.trim();
+    }
 }

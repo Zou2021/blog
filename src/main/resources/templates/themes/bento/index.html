@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head('首页', null)}"></head>
+<body class="bt-page bt-home" th:classappend="${articles != null and articles.pageNum > 1} ? 'bt-continuation'">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+<main class="bt-shell">
+    <header class="bt-workspace-head" th:if="${articles == null or articles.pageNum <= 1}">
+        <div><p class="bt-eyebrow"><span class="bt-status-dot" aria-hidden="true"></span> 小邹的个人工作台 <span>WORKSPACE / 01</span></p><h1>认真记录，<br class="bt-mobile-break">慢慢创造<span>.</span></h1></div>
+        <p class="bt-workspace-note">把技术实践整理成手记，<br>也把生活里有意思的事留在这里。</p>
+    </header>
+    <section class="bt-grid bt-dashboard" aria-label="创作工作台" th:if="${articles == null or articles.pageNum <= 1}">
+        <th:block th:if="${articles != null and !#lists.isEmpty(articles.list)}" th:with="lead=${articles.list[0]}">
+            <a class="bt-tile bt-span-8 bt-hero" th:href="@{'/post/'+${lead.articleUrl}}">
+                <span class="bt-hero-copy">
+                    <span class="bt-tile-label"><span>01 / 最新手记</span><span class="bt-hero-topic" th:text="${lead.categorysName != null and !#strings.isEmpty(lead.categorysName) ? #strings.arraySplit(lead.categorysName, ',')[0] : '随笔'}">随笔</span></span>
+                    <span class="bt-hero-title" th:text="${lead.articleTitle}">文章标题</span>
+                    <span class="bt-hero-summary" th:if="${lead.articleSummary != null and !#strings.isEmpty(lead.articleSummary)}" th:text="${lead.articleSummary}">摘要</span>
+                    <span class="bt-hero-meta"><time th:text="${#dates.format(lead.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time><span th:text="${lead.articleViews != null ? lead.articleViews : 0} + ' 阅读'">0 阅读</span><span class="bt-hero-cta">打开手记 <i class="fa fa-arrow-up" aria-hidden="true"></i></span></span>
+                </span>
+                <span class="bt-hero-cover" aria-hidden="true" th:if="${lead.articleThumbnail != null and !#strings.isEmpty(lead.articleThumbnail)}"><img th:src="${lead.articleThumbnail}" alt="" loading="eager" fetchpriority="high" decoding="async"></span>
+            </a>
+        </th:block>
+        <section class="bt-tile bt-span-4 bt-profile">
+            <div class="bt-profile-top"><span class="bt-tile-label">关于创作者</span><span class="bt-profile-sign" aria-hidden="true">↗</span></div>
+            <img class="bt-profile-avatar" src="/images/avatar-default.svg" alt="" width="72" height="72">
+            <h2 class="bt-profile-name">你好，我是小邹<span class="bt-accent">.</span></h2>
+            <p class="bt-profile-bio">从 Java 出发，向系统深处走，也向 AI 时代延伸。</p>
+            <div class="bt-profile-actions"><a class="bt-btn bt-btn-primary" th:href="@{/links}">来聊一聊 <i class="fa fa-arrow-right" aria-hidden="true"></i></a><a class="bt-btn" th:href="@{/archives}">全部手记</a></div>
+        </section>
+        <section class="bt-tile bt-span-4 bt-stats" aria-label="站点数据"><div><b th:text="${articles != null ? articles.total : 0}">0</b><span>篇手记</span></div><div><b th:text="${totalCommentCount != null ? totalCommentCount : 0}">0</b><span>次交流</span></div><div><b th:text="${categoryCount != null ? categoryCount : 0}">0</b><span>个专题</span></div></section>
+        <section class="bt-tile bt-span-12 home-project-card bt-projects"><div class="bt-tile-head"><span class="bt-tile-label">02 / 正在做</span><span class="bt-tile-note">把想法变成用得上的小工具</span></div><th:block th:replace="~{components/home :: projects}"></th:block></section>
+    </section>
+    <section class="bt-section" id="bt-notes"><div class="bt-section-head"><div><p class="bt-eyebrow" th:text="${articles != null and articles.pageNum > 1} ? 'THE NOTEBOOK / CONTINUED' : '03 / THE NOTEBOOK'">03 / THE NOTEBOOK</p><h2 th:if="${articles == null or articles.pageNum <= 1}">最近整理的手记</h2><h1 class="bt-continuation-title" th:if="${articles != null and articles.pageNum > 1}">手记<span th:text="'· 第 ' + ${articles.pageNum} + ' 页'">· 第 2 页</span></h1></div><a th:href="@{/archives}">浏览全部 <i class="fa fa-arrow-right" aria-hidden="true"></i></a></div>
+        <div class="bt-grid" th:if="${articles != null and !#lists.isEmpty(articles.list)}"><article class="bt-tile bt-span-4 bt-post" th:each="article, stat : ${articles.list}" th:if="${articles.pageNum > 1 or stat.index > 0}"><div class="bt-post-top"><span class="bt-post-index" th:text="${#numbers.formatInteger(articles.pageNum > 1 ? stat.count : stat.index, 2)}">01</span><span class="bt-chip" th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">随笔</span></div><h3 class="bt-post-title"><a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a></h3><p class="bt-post-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">摘要</p><div class="bt-post-meta"><time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time><span th:text="${article.articleViews != null ? article.articleViews : 0} + ' 阅读'">0 阅读</span><i class="fa fa-arrow-up" aria-hidden="true"></i></div></article></div>
+        <section class="bt-tile bt-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}"><h2>暂时没有文章</h2><p>新的技术手记发布后会出现在这里。</p></section>
+        <nav class="bt-pagination" th:if="${articles != null and articles.pages > 1}" aria-label="分页"><a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="bt-btn" th:href="@{/page/{page}(page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a><span class="bt-page-now"><b th:text="${articles.pageNum}">1</b> / <span th:text="${articles.pages}">1</span></span><a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="bt-btn" th:href="@{/page/{page}(page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a></nav>
+    </section>
+    <details class="bt-life-panel bt-section" open th:if="${articles == null or articles.pageNum <= 1}"><summary><span><span class="bt-eyebrow">04 / OFF THE CLOCK</span><strong>工作台之外，生活也在继续</strong></span><i class="fa fa-plus" aria-hidden="true"></i></summary><div class="bt-grid bt-life-grid"><section class="bt-tile bt-span-4 bt-tint-sky bt-weather-tile"><span class="bt-tile-label">此刻天气</span><th:block th:replace="~{components/chrome :: weatherHome}"></th:block></section><section class="bt-tile bt-span-4 bt-tint-peach"><span class="bt-tile-label">在一起</span><th:block th:replace="~{components/home :: sideLove}"></th:block></section><section class="bt-tile bt-span-4 bt-tint-lemon"><span class="bt-tile-label">每日一句</span><th:block th:replace="~{components/home :: sideQuote}"></th:block></section></div></details>
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block><th:block th:replace="~{components/home :: homeScripts}"></th:block>
+</body></html>

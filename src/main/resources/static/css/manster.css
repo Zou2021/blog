@@ -46,12 +46,12 @@ body {
 .m-font-size-title-large{
 	font-size: 40px;
 	color: #ffffff;
-	font-family: STSong;
+	font-family: var(--blog-font-sans);
 }
 .m-font-size-title-mediul{
 	font-size: 30px;
 	color: #ffffff;
-	font-family: STSong;
+	font-family: var(--blog-font-sans);
 }
 .m-font-size-title{
 	font-size: 450%;
@@ -68,13 +68,13 @@ body {
 .m-font-size-blog-text{
 	font-size: 18px;
 	color: #ffffff;
-	font-family: STSong;
+	font-family: var(--blog-font-sans);
 }
 
 .m-font-size-text-friends{
 	font-size: 16px;
 	color: #000000;
-	font-family: STSong;
+	font-family: var(--blog-font-sans);
 }
 .m-font-size-text-mini{
 	font-size: 16px;
@@ -84,7 +84,7 @@ body {
 	font-size: 24px;
 	color: #fffffc;
 	align-content: center;
-	font-family:'STXingkai';
+	font-family: var(--blog-font-sans);
 }
 
 /* 导航 */

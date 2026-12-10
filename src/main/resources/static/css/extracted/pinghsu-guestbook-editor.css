@@ -1,0 +1,43 @@
+
+                        #comment-editable {
+                            min-height: 200px;
+                            font-family: var(--blog-font-sans);
+                            font-size: 16px;
+                            width: 100%;
+                            box-sizing: border-box;
+                            border: 1px solid #4dd0e1;
+                            border-radius: 10px;
+                            padding: 15px;
+                            outline: none;
+                            overflow-y: auto;
+                            white-space: pre-wrap;
+                            text-align: left;
+                            background: #ffffff;
+                            transition: all 0.3s;
+                            margin-bottom: 10px;
+                        }
+
+                        #comment-editable:empty:before {
+                            content: attr(placeholder);
+                            color: #aaa;
+                        }
+
+                        /* 确保表情内联显示 */
+                        .emoji-inline {
+                            display: inline-block !important;
+                            vertical-align: middle !important;
+                            margin: 0 2px !important;
+                        }
+
+                        /* emoji-size: pc-38px */
+                        @media (min-width: 768px) {
+                            .emoji-inline,
+                            .emoji-item img,
+                            .comment-content img[src*="/emoji/"] {
+                                width: 38px !important;
+                                height: 38px !important;
+                                object-fit: contain !important;
+                                display: inline-block !important;
+                                vertical-align: middle !important;
+                            }
+                        }

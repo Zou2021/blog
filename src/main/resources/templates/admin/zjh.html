@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/module/macros :: head('炸金花管理')}"></head>
+<body class="app sidebar-mini rtl">
+<div th:replace="~{admin/module/macros :: header}"></div><div th:replace="~{admin/module/macros :: sidebar}"></div>
+<link rel="stylesheet" th:href="@{/css/admin-modules/workspace.css}">
+<main class="app-content module-workspace" id="game-management">
+<h1>炸金花管理</h1>
+<nav class="module-tabs" aria-label="管理内容">
+<button data-view="overview">概览</button><button data-view="users">用户</button><button data-view="rooms">房间</button>
+<button data-view="rounds">对局</button><button data-view="chats">聊天</button><button data-view="audit">操作审计</button>
+</nav>
+<form id="module-filter"><label>关键词<input name="query" type="search"></label><label id="state-label">状态<select name="state"></select></label><button>查询</button></form>
+<p id="module-state" role="status"></p><div id="module-results"></div>
+<nav id="module-pages" aria-label="分页"><button id="previous">上一页</button><span></span><button id="next">下一页</button></nav>
+<dialog id="user-action"><form id="change-user"><h2></h2><p id="target-user"></p>
+<label id="value-label"><span></span><input name="value" autocomplete="off"></label>
+<label>原因<textarea name="reason" required minlength="2" maxlength="120"></textarea></label><p role="alert"></p>
+<button type="button" id="cancel-change">取消</button><button type="submit">确认操作</button></form></dialog>
+</main><div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-modules/request.js}"></script><script th:src="@{/js/admin-modules/game.js}"></script>
+</body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 画报页脚：在内容区底部，天气一条 + 三个快捷入口；版权在边栏里。 */-->
+<th:block th:fragment="footer">
+    <footer class="pc-footer">
+        <div class="pc-footer-signoff"><span>STAY CURIOUS<span class="pc-blue">.</span></span><small>读到这里，也许是另一个想法的开始。</small></div>
+        <div class="pc-footer-weather">
+            <th:block th:replace="~{components/chrome :: weatherFooter}"></th:block>
+        </div>
+        <nav class="pc-footer-links" aria-label="页脚导航">
+            <a href="/feed"><i class="fa fa-external-link" aria-hidden="true"></i> RSS</a>
+            <a th:href="@{/archives}"><i class="fa fa-folder-open-o" aria-hidden="true"></i> 归档</a>
+            <a href="/sitemap.xml"><i class="fa fa-link" aria-hidden="true"></i> 站点地图</a>
+        </nav>
+    </footer>
+    <th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+    <th:block th:replace="~{components/chrome :: footerScripts}"></th:block>
+</th:block>
+</body>
+</html>

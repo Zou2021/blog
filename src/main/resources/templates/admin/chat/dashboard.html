@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/module/macros :: head('Chat 管理')}"></head>
+<body class="app sidebar-mini rtl">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<link rel="stylesheet" th:href="@{/css/admin-modules/chat-dashboard.css}">
+<link rel="stylesheet" th:href="@{/css/admin-modules/workspace.css}">
+<div th:replace="~{admin/module/macros :: header}"></div>
+<div th:replace="~{admin/module/macros :: sidebar}"></div>
+<main class="app-content"><div id="app" class="module-workspace" v-cloak>
+
+                <div class="page-header">
+                    <div>
+                        <h1>数据概览</h1>
+                    </div>
+                </div>
+
+                <p v-if="statsLoading" class="records-status" role="status">正在读取统计…</p>
+                <div v-else-if="statsError" class="records-status" role="alert">统计加载失败。<button type="button" class="records-reload" @click="loadStatistics">重试</button></div>
+                <div v-else class="stats-grid">
+                    <a class="stat-card" href="/admin/chat/users">
+                        <div class="stat-icon blue"><i class="el-icon-user"></i></div>
+                        <div class="stat-info">
+                            <h3>{{ stats.totalUsers || 0 }}</h3>
+                            <p>总用户数</p>
+                            <div class="stat-trend up" v-if="stats.todayNewUsers > 0">
+                                <i class="el-icon-top"></i> 今日新增 {{ stats.todayNewUsers }}
+                            </div>
+                        </div>
+                    </a>
+                    <a class="stat-card" href="/admin/chat/sessions">
+                        <div class="stat-icon green"><i class="el-icon-chat-dot-round"></i></div>
+                        <div class="stat-info">
+                            <h3>{{ stats.totalSessions || 0 }}</h3>
+                            <p>总会话数</p>
+                            <div class="stat-trend up" v-if="stats.todayNewSessions > 0">
+                                <i class="el-icon-top"></i> 今日新增 {{ stats.todayNewSessions }}
+                            </div>
+                        </div>
+                    </a>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="el-icon-message"></i></div>
+                        <div class="stat-info">
+                            <h3>{{ stats.totalMessages || 0 }}</h3>
+                            <p>总消息数</p>
+                            <div class="stat-trend up" v-if="stats.todayNewMessages > 0">
+                                <i class="el-icon-top"></i> 今日新增 {{ stats.todayNewMessages }}
+                            </div>
+                        </div>
+                    </div>
+                    <a class="stat-card" href="/admin/chat/shares">
+                        <div class="stat-icon purple"><i class="el-icon-share"></i></div>
+                        <div class="stat-info">
+                            <h3>{{ stats.totalShares || 0 }}</h3>
+                            <p>分享链接数</p>
+                        </div>
+                    </a>
+                </div>
+
+                <section v-if="!statsLoading && !statsError" class="chart-section">
+                    <div class="chart-switch" role="group" aria-label="统计图表">
+                        <button type="button" :aria-pressed="String(chartView==='growth')" @click="selectChart('growth')">用户增长</button>
+                        <button type="button" :aria-pressed="String(chartView==='models')" @click="selectChart('models')">模型使用</button>
+                    </div>
+                    <div v-show="chartView==='growth'" class="chart-card">
+                        <h3><i class="el-icon-data-line"></i> 用户增长趋势（近7天）</h3>
+                        <p v-if="!(stats.userGrowthTrend || []).length" class="records-status">暂无用户增长记录。</p>
+                        <div v-show="(stats.userGrowthTrend || []).length" id="userTrendChart" class="chart-container"></div>
+                    </div>
+                    <div v-show="chartView==='models'" class="chart-card">
+                        <h3><i class="el-icon-pie-chart"></i> 模型使用分布</h3>
+                        <p v-if="!(stats.modelUsageStats || []).length" class="records-status">暂无模型使用记录。</p>
+                        <div v-show="(stats.modelUsageStats || []).length" id="modelChart" class="chart-container"></div>
+                    </div>
+                </section>
+
+
+
+
+
+</div></main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-modules/request.js}"></script>
+<script th:src="@{/js/admin-modules/records.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                stats: {}, statsLoading: true, statsError: false, chartView: 'growth',
+                userTrendChart: null,
+                modelChart: null,
+                sidebarOpen: false
+            },
+            mounted() {
+                this.loadStatistics();
+                window.addEventListener('resize', this.handleResize);
+            },
+            beforeDestroy() {
+                window.removeEventListener('resize', this.handleResize);
+                if (this.userTrendChart) this.userTrendChart.dispose();
+                if (this.modelChart) this.modelChart.dispose();
+            },
+            methods: {
+                async loadStatistics() {
+                    this.statsLoading = true;
+                    this.statsError = false;
+                    try {
+                        const response = await managedFetch('/admin/chat/api/statistics');
+                        const result = await response.json();
+                        if (!response.ok || result.code !== 200 || !result.data) throw new Error('统计不可用');
+                        this.stats = result.data;
+                    } catch (error) {
+                        this.statsError = true;
+                    } finally {
+                        this.statsLoading = false;
+                        if (!this.statsError) this.selectChart(this.chartView);
+                    }
+                },
+                selectChart(view) {
+                    this.chartView = view;
+                    this.$nextTick(() => {
+                        if (view === 'growth' && this.stats.userGrowthTrend?.length) {
+                            if (!this.userTrendChart) this.initUserTrendChart();
+                            this.userTrendChart?.resize();
+                        } else if (view === 'models' && this.stats.modelUsageStats?.length) {
+                            if (!this.modelChart) this.initModelChart();
+                            this.modelChart?.resize();
+                        }
+                    });
+                },
+                initUserTrendChart() {
+                    const chartDom = document.getElementById('userTrendChart');
+                    if (!chartDom) return;
+                    this.userTrendChart = echarts.init(chartDom);
+                    const trend = this.stats.userGrowthTrend || [];
+                    const option = {
+                        tooltip: { trigger: 'axis' },
+                        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            data: trend.map(item => item.date),
+                            axisLine: { lineStyle: { color: '#909399' } }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            axisLine: { lineStyle: { color: '#909399' } },
+                            splitLine: { lineStyle: { color: '#ebeef5' } }
+                        },
+                        series: [{
+                            name: '新增用户',
+                            type: 'line',
+                            smooth: true,
+                            symbol: 'circle',
+                            symbolSize: 8,
+                            lineStyle: { color: '#486b90', width: 3 },
+                            itemStyle: { color: '#486b90', borderWidth: 2, borderColor: '#fff' },
+                            areaStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                    { offset: 0, color: 'rgba(99,102,241,0.3)' },
+                                    { offset: 1, color: 'rgba(99,102,241,0.05)' }
+                                ])
+                            },
+                            data: trend.map(item => item.count)
+                        }]
+                    };
+                    this.userTrendChart.setOption(option);
+                },
+                initModelChart() {
+                    const chartDom = document.getElementById('modelChart');
+                    if (!chartDom) return;
+                    this.modelChart = echarts.init(chartDom);
+                    const modelStats = this.stats.modelUsageStats || [];
+                    const modelNames = {
+                        'kimi-k2.6': 'Kimi K2.6（官方）',
+                        'moonshotai/kimi-k2.6': 'Kimi K2.6（官方）',
+                        'moonshotai/kimi-k3': 'Kimi K3',
+                        'kimi-k3': 'Kimi K3（官方）',
+                        'deepseek-ai/deepseek-v4-pro-0813': 'DeepSeek V4 Pro',
+                        'z-ai/glm-5.3': 'GLM 5.3',
+                        'z-ai/glm-5.3-flash': 'GLM 5.3 Flash'
+                    };
+                    const colors = ['#486b90', '#22c55e', '#f59e0b', '#f43f5e', '#4f46e5', '#13c2c2', '#eb2f96'];
+                    const option = {
+                        tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+                        legend: {
+                            orient: window.innerWidth < 768 ? 'horizontal' : 'vertical',
+                            right: window.innerWidth < 768 ? 'center' : '5%',
+                            top: window.innerWidth < 768 ? 'bottom' : 'center',
+                            textStyle: { color: '#606266', fontSize: window.innerWidth < 768 ? 10 : 12 }
+                        },
+                        series: [{
+                            type: 'pie',
+                            radius: window.innerWidth < 768 ? ['30%', '60%'] : ['40%', '70%'],
+                            center: window.innerWidth < 768 ? ['50%', '45%'] : ['35%', '50%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 8,
+                                borderColor: '#fff',
+                                borderWidth: 2
+                            },
+                            label: { show: false },
+                            emphasis: {
+                                label: { show: true, fontSize: 14, fontWeight: 'bold' }
+                            },
+                            data: modelStats.map((item, index) => ({
+                                name: modelNames[item.model] || item.model || '未知',
+                                value: item.count,
+                                itemStyle: { color: colors[index % colors.length] }
+                            }))
+                        }]
+                    };
+                    this.modelChart.setOption(option);
+                },
+                handleResize() {
+                    if (this.userTrendChart) this.userTrendChart.resize();
+                    if (this.modelChart) {
+                        this.modelChart.dispose();
+                        this.initModelChart();
+                    }
+                },
+                toggleSidebar() {
+                    this.sidebarOpen = !this.sidebarOpen;
+                },
+                closeSidebar() {
+                    this.sidebarOpen = false;
+                },
+
+            }
+        });
+    </script>
+
+</body></html>

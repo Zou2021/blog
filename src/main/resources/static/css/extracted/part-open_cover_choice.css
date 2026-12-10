@@ -1,0 +1,133 @@
+/* 文章缩略图选择器（七牛 blog_cover/）。只在 layer 弹窗的 iframe 里使用。 */
+.cover-choice {
+	margin: 0;
+	padding: 0 16px 16px;
+	background: var(--admin-canvas, #f7f8fb);
+	color: var(--admin-text, #1f2937);
+	font-size: 14px;
+}
+
+.cover-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 14px 0 12px;
+	background: var(--admin-canvas, #f7f8fb);
+	border-bottom: 1px solid var(--admin-border, #e5e7eb);
+}
+
+.cover-summary code {
+	color: var(--admin-primary, #4968f2);
+}
+
+.cover-hint {
+	margin-left: 8px;
+	color: var(--admin-text-muted, #6b7280);
+	font-size: 12px;
+}
+
+.cover-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cover-filter {
+	width: 170px;
+}
+
+.cover-error,
+.cover-empty {
+	margin-top: 16px;
+}
+
+.cover-empty {
+	color: var(--admin-text-muted, #6b7280);
+}
+
+.cover-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 12px;
+	margin-top: 14px;
+}
+
+.cover-item {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px;
+	border: 2px solid transparent;
+	border-radius: var(--admin-radius-md, 10px);
+	background: var(--admin-surface, #fff);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+	cursor: pointer;
+	text-align: center;
+	transition: border-color .15s ease, transform .15s ease;
+}
+
+.cover-item[hidden] {
+	display: none;
+}
+
+.cover-item img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	border-radius: 6px;
+	background: var(--admin-surface-muted, #eef1f6);
+}
+
+.cover-name {
+	color: var(--admin-text-body, #4b5563);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.cover-item:focus-visible {
+	outline: none;
+}
+
+.cover-item.is-selected {
+	border-color: var(--admin-primary, #4968f2);
+	box-shadow: var(--admin-focus, 0 0 0 3px rgba(73, 104, 242, .18));
+}
+
+.cover-item.is-selected .cover-name {
+	color: var(--admin-primary, #4968f2);
+	font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cover-item:hover {
+		border-color: var(--admin-primary-soft, #93a5f8);
+		transform: translateY(-1px);
+	}
+}
+
+@media (max-width: 480px) {
+	/* 窄屏上说明会折成两行，把顶部栏撑到弹窗高度的 1/5；这句话在选中即关闭的交互里并不必要。 */
+	.cover-hint {
+		display: none;
+	}
+
+	.cover-toolbar {
+		gap: 8px;
+		padding: 10px 0 8px;
+	}
+
+	.cover-grid {
+		grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+		gap: 8px;
+	}
+
+	.cover-filter {
+		width: 130px;
+	}
+}

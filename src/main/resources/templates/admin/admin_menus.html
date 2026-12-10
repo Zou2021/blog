@@ -1,24 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
-<div th:replace="admin/module/macros :: head('菜单管理')"></div>
-<body class="app sidebar-mini rtl">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('菜单管理')}"></div>
+<body class="app sidebar-mini rtl admin-directory-page admin-menus-page">
 	<main class="app-content">
-	<div th:replace="admin/module/macros :: header"></div>
-	<div th:replace="admin/module/macros :: sidebar"></div>
-	<div class="app-title">
+	<div th:replace="~{admin/module/macros :: header}"></div>
+	<div th:replace="~{admin/module/macros :: sidebar}"></div>
+	<div class="app-title" id="admin-page-title" tabindex="-1">
 		<div>
-			<h1>菜单管理</h1>
+			<p class="admin-page-kicker">站点外观</p>
+            <h1><i class="fa fa-bars"></i> 菜单管理</h1>
+            <p>整理导航入口，让读者更容易发现博客内容。</p>
 		</div>
-		<ul class="app-breadcrumb breadcrumb">
-			<li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
-			<li class="breadcrumb-item"><a href="#">菜单管理</a></li>
-		</ul>
 	</div>
 	<div class="row">
 		<div class="col-md-12">
 			<div class="tile">
 				<div class="row">
-					<div class="col-lg-5">
+					<div class="col-lg-5 col-xl-4">
 					<th:block th:if="${menu} == null">
 					<h4 class="tile-title">添加菜单</h4>
 					</th:block>
@@ -52,14 +50,14 @@
 								</select>
 							</div>
 							<div class="tile-footer">
-								<button class="btn btn-sm btn-outline-primary" type="submit">保存菜单</button>
+								<button class="btn btn-sm btn-primary" type="submit">保存菜单</button>
 							<th:block th:if="${menu} != null">
 									<a class="btn btn-sm btn-outline-info" href="/admin/menus">返回添加</a>
 								</th:block>
 							</div>
 						</form>
 					</div>
-					<div class="col-lg-7">
+					<div class="col-lg-7 col-xl-8">
 						<h4 class="tile-title">所有菜单</h4>
 						<div class="table-responsive">
 							<table class="table">
@@ -81,7 +79,7 @@
 										<td><a class="btn btn-sm btn-outline-primary"
 											th:href="@{/admin/menus/edit(menuId=${menu.menuId})}">修改</a>
 											<button class="btn btn-sm btn-outline-danger"
-												th:onclick="'javascript:showModel('+${menu.menuId}+')'">删除</button>
+												th:attr="data-name=${menu.menuName}" th:onclick="'javascript:showModel('+${menu.menuId}+', this)'">删除</button>
 										</td>
 									</tr>
 								</tbody>
@@ -95,18 +93,18 @@
 	</div>
 	</main>
 	<!-- 删除确认弹出层 -->
-	<div th:replace="admin/module/macros :: remove"></div>
-	<div th:replace="admin/module/macros :: comm" ></div>
-	<div th:replace="admin/module/macros :: bootstrapValidator"></div>
+	<div th:replace="~{admin/module/macros :: remove}"></div>
+	<div th:replace="~{admin/module/macros :: comm}" ></div>
+	<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
 	<script type="text/javascript">
 	$(function(){
 		$("form").bootstrapValidator({
 			message: 'This value is not valid',
-           　		feedbackIcons: {
-               　　　　　　　　valid: 'glyphicon glyphicon-ok',
-               　　　　　　　　invalid: 'glyphicon glyphicon-remove',
-               　　　　　　　　validating: 'glyphicon glyphicon-refresh'
-           　　　　　　　　   },
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
             fields: {
             	menuName: {
                    message: '名称验证失败',
@@ -135,13 +133,17 @@
            }
 		});
 	});
-	function showModel(menuId) {
-		$("#menuId").val(menuId);
+	// 要删除的 id 单独记着：以前写进左边表单的隐藏 menuId，点了删除又取消、再「保存」会把那一条覆盖掉
+	var pendingRemoveId = null;
+	function showModel(menuId, button) {
+		pendingRemoveId = menuId;
+		var name = button && button.getAttribute('data-name');
+		$('#removeModal .modal-body').text(name ? '确定要删除菜单「' + name + '」吗？此操作不可撤销。' : '您确定要删除吗？(不可逆)');
 		$("#removeModal").modal();
 	}
 	function remove() {
-		window.location.href = "/admin/menus/remove?menuId="
-				+ $("#menuId").val();
+		if (pendingRemoveId == null) return;
+		submitCsrfPost("/admin/menus/remove", {menuId: pendingRemoveId});
 	}
 	</script>
 </body>

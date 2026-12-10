@@ -1,6 +1,8 @@
 package com.zou.blog.model.domain;
 
-public class ArticleCategory {
+import java.io.Serializable;
+
+public class ArticleCategory implements Serializable {
 	private Integer articleId;
 
 	private Long categoryId;

@@ -1,155 +1,199 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
-<div th:replace="admin/module/macros :: head('友链管理')"></div>
-<body class="app sidebar-mini rtl">
-	<main class="app-content">
-	<div th:replace="admin/module/macros :: header"></div>
-	<div th:replace="admin/module/macros :: sidebar"></div>
-	<div class="app-title">
-		<div>
-			<h1>友情链接</h1>
-		</div>
-		<ul class="app-breadcrumb breadcrumb">
-			<li class="breadcrumb-item"><a href="/admin"><i
-					class="fa fa-home fa-lg"></i></a></li>
-			<li class="breadcrumb-item"><a href="/admin/links">友情链接</a></li>
-		</ul>
-	</div>
-	<div class="row">
-		<div class="col-md-12">
-			<div class="tile">
-				<div class="row">
-					<div class="col-lg-5">
-						<th:block th:if="${link} == null ">
-							<h4 class="tile-title">添加友情链接</h4>
-						</th:block>
-						<th:block th:if="${link} != null">
-							<h4 class="tile-title">修改友情链接</h4>
-						</th:block>
-						<form id="linkFrom" action="/admin/links/save" method="post"
-							autocomplete="off">
-							<input type="hidden" name="linkId" id="linkid"
-								th:value="${link!=null ? link.linkId :''}">
-							<div class="form-group">
-								<label class="col-form-label">*网站名称<span
-									data-toggle="tooltip" data-placement="top" title="好友的网站名称"
-									style="cursor: pointer"> <i
-										class="fa fa-question-circle" aria-hidden="true"></i>
-								</span></label> <input class="form-control" id="linkName"
-									th:value="${link!=null ? link.linkName :''}" name="linkName"
-									type="text">
-							</div>
-							<div class="form-group">
-								<label class="col-form-label">*网址<span
-									data-toggle="tooltip" data-placement="top"
-									title="*需要加上http://或https://" style="cursor: pointer"> <i
-										class="fa fa-question-circle" aria-hidden="true"></i>
-								</span></label> <input class="form-control" id="linkUrl"
-									th:value="${link!=null ? link.linkUrl : ''}" name="linkUrl"
-									type="text">
-							</div>
-							<div class="form-group">
-								<label class="col-form-label">LOGO<span
-									data-toggle="tooltip" data-placement="top"
-									title="LOGO链接地址，需要加上http://或https://" style="cursor: pointer">
-										<i class="fa fa-question-circle" aria-hidden="true"></i>
-								</span></label> <input class="form-control" id="linkLogo"
-									th:value="${link!=null ? link.linkLogo : ''}" name="linkLogo"
-									type="text">
-							</div>
-							<div class="form-group">
-								<label class="col-form-label">描述<span
-									data-toggle="tooltip" data-placement="top" title="网站的描述"
-									style="cursor: pointer"> <i
-										class="fa fa-question-circle" aria-hidden="true"></i>
-								</span></label>
-								<textarea class="form-control" rows="3" id="linkDescribe"
-									th:text="${link != null ? link.linkDescribe : ''}"
-									th:value="${link != null ? link.linkDescribe : ''}"
-									name="linkDescribe" style="resize: none"></textarea>
-							</div>
-							<div class="tile-footer">
-								<button class="btn btn-sm btn-outline-primary" type="submit">保存链接</button>
-								<th:block th:if="${link} != null">
-									<a class="btn btn-sm btn-outline-info" href="/admin/links">返回添加</a>
-								</th:block>
-							</div>
-						</form>
-					</div>
-					<div class="col-lg-7">
-						<h4 class="tile-title">所有友情链接</h4>
-						<div class="table-responsive">
-							<table class="table table-striped table-hover table-condensed">
-								<thead>
-									<tr>
-										<td>网站名称</td>
-										<td>网址</td>
-										<td>描述</td>
-										<td>操作</td>
-									</tr>
-								</thead>
-								<tbody>
-									<tr th:each="link : ${links}">
-										<td th:text="${link.linkName}"></td>
-										<td th:text="${link.linkUrl}"></td>
-										<td th:text="${link.linkDescribe}"></td>
-										<td><a class="btn btn-sm btn-outline-primary"
-											th:href="@{/admin/links/edit(linkId=${link.linkId})}">修改</a>
-											<button class="btn btn-sm btn-outline-danger"
-												th:onclick="'javascript:showModel('+${link.linkId}+')'">删除</button>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	</main>
-	<div th:replace="admin/module/macros :: remove"></div>
-	<div th:replace="admin/module/macros :: comm"></div>
-	<div th:replace="admin/module/macros :: bootstrapValidator"></div>
-	<script type="text/javascript">
-	$(function(){
-		$("form").bootstrapValidator({
-			message: 'This value is not valid',
-           　		feedbackIcons: {
-               　　　　　　　　valid: 'glyphicon glyphicon-ok',
-               　　　　　　　　invalid: 'glyphicon glyphicon-remove',
-               　　　　　　　　validating: 'glyphicon glyphicon-refresh'
-           　　　　　　　　   },
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('友链管理')}"></div>
+<body class="app sidebar-mini rtl admin-directory-page admin-links-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_links.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">博客连接</p>
+            <h1><i class="fa fa-link"></i> 友链管理</h1>
+            <p>收藏值得阅读的站点，和朋友们保持连接。</p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <section class="tile" aria-labelledby="pending-title">
+        <h2 class="tile-title" id="pending-title">待审核申请</h2>
+        <p th:if="${#lists.isEmpty(applications)}">暂无待审核申请。</p>
+        <p th:unless="${#lists.isEmpty(applications)}">请核对对方友链页已添加本站，再决定是否收录。每次显示最早的 50 条申请。</p>
+        <div th:each="app : ${applications}" class="friend-review">
+            <strong th:text="${app.linkName}"></strong>
+            <a th:href="${app.linkUrl}" th:text="${app.linkUrl}" target="_blank" rel="noopener noreferrer"></a>
+            <p th:text="${app.linkDescribe}"></p>
+            <a th:href="${app.linkLogo}" target="_blank" rel="noopener noreferrer">查看头像</a>
+            <form method="post" th:action="@{/admin/links/review}">
+                <input type="hidden" name="id" th:value="${app.linkId}">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <button name="approve" value="true" class="review-choice">通过并收录</button>
+                <button name="approve" value="false" class="review-choice">拒绝</button>
+            </form>
+        </div>
+    </section>
+    <div class="tile">
+        <form class="link-search-form" action="/admin/links" method="get">
+            <div class="link-search-field">
+                <label class="sr-only" for="linkKeyword">搜索友链</label>
+                <input class="form-control" id="linkKeyword" name="keyword" type="search"
+                       placeholder="搜索名称、网址或描述" th:value="${keyword}">
+            </div>
+            <div class="link-form-actions">
+                <button class="btn btn-outline-primary" type="submit">
+                    <i class="fa fa-search"></i> 搜索
+                </button>
+                <a class="btn btn-outline-secondary" href="/admin/links">
+                    <i class="fa fa-refresh"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="link-layout">
+        <div class="tile">
+            <h4 class="tile-title" th:text="${link == null ? '添加友链' : '编辑友链'}">添加友链</h4>
+            <form id="linkForm" action="/admin/links/save" method="post" autocomplete="off">
+                <input type="hidden" name="linkId" id="linkId" th:value="${link != null ? link.linkId : ''}">
+                <div class="form-group">
+                    <label class="col-form-label" for="linkName">网站名称</label>
+                    <input class="form-control" id="linkName" name="linkName" type="text" maxlength="255"
+                           required th:value="${link != null ? link.linkName : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="linkUrl">网址</label>
+                    <input class="form-control" id="linkUrl" name="linkUrl" type="text" maxlength="255"
+                           placeholder="https://example.com" required
+                           th:value="${link != null ? link.linkUrl : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="linkLogo">Logo / 头像 URL</label>
+                    <input class="form-control" id="linkLogo" name="linkLogo" type="text" maxlength="255"
+                           placeholder="https://example.com/avatar.png"
+                           th:value="${link != null ? link.linkLogo : ''}">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="linkDescribe">描述</label>
+                    <textarea class="form-control" rows="4" id="linkDescribe" name="linkDescribe"
+                              maxlength="255" style="resize: vertical"
+                              th:text="${link != null ? link.linkDescribe : ''}"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="linkSort">排序值</label>
+                    <input class="form-control" id="linkSort" name="linkSort" type="number" step="1"
+                           min="-2147483648" max="2147483647" aria-describedby="linkSortHelp"
+                           th:value="${link?.linkSort ?: 1}">
+                    <small class="form-text text-muted" id="linkSortHelp">默认 1，数值越大越靠前。同分时，后创建的友链排在前面。</small>
+                </div>
+                <div class="tile-footer link-form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fa fa-save"></i> 保存友链
+                    </button>
+                    <a class="btn btn-outline-secondary" href="/admin/links" th:if="${link != null}">
+                        <i class="fa fa-plus"></i> 添加新友链
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="tile">
+            <h4 class="tile-title">友链列表</h4>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>Logo</th>
+                        <th>网站</th>
+                        <th>描述</th>
+                        <th>排序值</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${links == null or #lists.isEmpty(links)}">
+                        <td colspan="5">
+                            <div class="link-empty">暂无友链，先在左侧添加一条。</div>
+                        </td>
+                    </tr>
+                    <tr th:each="item : ${links}">
+                        <td data-label="Logo">
+                            <span class="link-logo-preview">
+                                <img th:if="${item.linkLogo != null and item.linkLogo != ''}"
+                                     th:src="${item.linkLogo}" th:alt="${item.linkName}">
+                                <span th:if="${item.linkLogo == null or item.linkLogo == ''}"
+                                      th:text="${item.linkName != null and item.linkName != '' ? #strings.substring(item.linkName, 0, 1) : '友'}">友</span>
+                            </span>
+                        </td>
+                        <td data-label="网站" class="link-name-cell">
+                            <strong th:text="${item.linkName}">朋友站点</strong>
+                            <a class="link-url" th:href="${item.linkUrl}" th:text="${item.linkUrl}"
+                               target="_blank" rel="noopener noreferrer">https://example.com</a>
+                        </td>
+                        <td data-label="描述">
+                            <div class="link-desc" th:text="${item.linkDescribe}">去朋友那里坐坐。</div>
+                        </td>
+                        <td data-label="排序值" th:text="${item.linkSort ?: 1}">1</td>
+                        <td data-label="操作">
+                            <div class="link-row-actions">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   th:href="@{/admin/links/edit(linkId=${item.linkId},keyword=${keyword})}">
+                                    <i class="fa fa-edit"></i> 编辑
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" type="button"
+                                        th:attr="data-link-id=${item.linkId},data-link-name=${item.linkName}"
+                                        onclick="showModel(this)">
+                                    <i class="fa fa-trash"></i> 删除
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: remove}"></div>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
+<script type="text/javascript">
+    var pendingRemoveLinkId = null;
+
+    function showModel(button) {
+        pendingRemoveLinkId = button.getAttribute('data-link-id');
+        var linkName = button.getAttribute('data-link-name') || '';
+        $('#removeModal .modal-body').text('确定要删除友链“' + linkName + '”吗？此操作不可撤销。');
+        $('#removeModal').modal();
+    }
+
+    function remove() {
+        submitCsrfPost('/admin/links/remove', {linkId: pendingRemoveLinkId});
+    }
+
+    $(function () {
+        $('#linkForm').bootstrapValidator({
+            message: 'This value is not valid',
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
             fields: {
-        	   linkName: {
-                   message: '网站名称验证失败',
-                   validators: {
-                       notEmpty: {
-                           message: '网站名称不能为空'
-                       }
-                   }
-               },
-               linkUrl: {
-            	   message: '网址验证失败',
-                   validators: {
-                       notEmpty: {
-                           message: '网址不能为空'
-                       }
-                   }
-               }
-           }
-		});
-	});
-		function showModel(linkId) {
-			$("#linkid").val(linkId);
-			$("#removeModal").modal();
-		}
-		function remove() {
-			window.location.href = "/admin/links/remove?linkId="
-					+ $("#linkid").val();
-		}
-		
-		
-	</script>
+                linkName: {
+                    validators: {
+                        notEmpty: {message: '网站名称不能为空'}
+                    }
+                },
+                linkUrl: {
+                    validators: {
+                        notEmpty: {message: '网址不能为空'}
+                    }
+                }
+            }
+        });
+    });
+</script>
 </body>
 </html>

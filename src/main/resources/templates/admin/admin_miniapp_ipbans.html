@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('IP 封禁')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-ipbans-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-ban"></i> IP 封禁</h1>
+            <p>手动封禁：该 IP 的所有请求都会被拒绝，名下账号同时禁用。来源「自动」的是同一 IP 24 小时内注册超过上限（见概览「配额」）留下的记录：
+                <b>只拦注册</b>（不能注册、不能发注册验证码），不影响已有账号登录和使用，到期自动解除。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">IP 封禁</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="miniapp-layout">
+        <div class="tile">
+            <h4 class="tile-title">手动封禁</h4>
+            <form id="banForm" method="post" th:action="@{/admin/miniapp/ip-bans}" autocomplete="off"
+                  onsubmit="return confirm('确定封禁这个 IP 吗？该 IP 名下的所有账号会同时被禁用。')">
+                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                <div class="form-group">
+                    <label class="col-form-label" for="banIp">IP 地址</label>
+                    <input class="form-control miniapp-mono" id="banIp" name="ip" type="text" maxlength="45" required
+                           placeholder="例如 1.2.3.4">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="banReason">原因</label>
+                    <input class="form-control" id="banReason" name="reason" type="text" maxlength="255"
+                           placeholder="例如 批量注册 / 刷接口">
+                </div>
+                <div class="tile-footer miniapp-form-actions">
+                    <button class="btn btn-outline-danger" type="submit"><i class="fa fa-ban"></i> 封禁并禁用其账号</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="tile">
+            <h4 class="tile-title">封禁列表 <small class="miniapp-muted" th:if="${bans != null}" th:text="'共 ' + ${bans.total} + ' 条'"></small></h4>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table miniapp-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>IP</th>
+                        <th>原因</th>
+                        <th>来源</th>
+                        <th>封禁时间 / 到期</th>
+                        <th>影响账号</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${bans == null or bans.empty}">
+                        <td colspan="6"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到封禁记录。' : '目前没有被封禁的 IP。'">目前没有被封禁的 IP。</div></td>
+                    </tr>
+                    <tr th:each="b : ${bans.list}">
+                        <td data-label="IP" class="miniapp-mono admin-nowrap" th:text="${b.ip}">ip</td>
+                        <td data-label="原因"><div class="miniapp-break" th:text="${b.reason}">原因</div></td>
+                        <td data-label="来源" class="admin-nowrap">
+                            <span class="badge badge-warning" th:if="${b.source == 'AUTO'}" title="注册超限：只拦注册，不影响已有账号">自动 · 只拦注册</span>
+                            <span class="badge badge-info" th:if="${b.source == 'ADMIN'}" th:text="${b.createdBy != null ? '手动 · ' + b.createdBy : '手动'}">手动</span>
+                            <span class="badge badge-secondary" th:if="${b.source != 'AUTO' and b.source != 'ADMIN'}" th:text="${b.source}">?</span>
+                        </td>
+                        <td data-label="封禁时间 / 到期" class="admin-nowrap">
+                            <div th:text="${b.bannedAtText}">time</div>
+                            <div class="miniapp-muted" th:if="${b.expired}">已到期</div>
+                            <div class="miniapp-muted" th:if="${!b.expired and b.expiresAtText != ''}" th:text="${b.expiresAtText} + ' 到期'">time 到期</div>
+                            <div class="miniapp-muted" th:if="${!b.expired and b.expiresAtText == ''}">永久</div>
+                        </td>
+                        <td data-label="影响账号" class="admin-nowrap">
+                            <span th:unless="${b.auto}" th:text="${b.affectedUsers != null ? b.affectedUsers : 0}">0</span>
+                            <span class="miniapp-muted" th:if="${b.auto}"
+                                  th:title="'该 IP 名下 ' + ${b.affectedUsers != null ? b.affectedUsers : 0} + ' 个账号，均可正常使用'">不影响已有账号</span>
+                        </td>
+                        <td data-label="操作">
+                            <form method="post" class="miniapp-inline-form miniapp-unban-form"
+                                  th:action="@{/admin/miniapp/ip-bans/{id}/remove(id=${b.id})}"
+                                  th:attr="data-confirm=|确定解封 ${b.ip} 吗？|"
+                                 >
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="page" th:value="${bans.pageNum}">
+                                <label class="miniapp-check">
+                                    <input type="checkbox" name="reenableUsers" value="true" checked> 同时恢复被禁用的账号
+                                </label>
+                                <button class="btn btn-sm btn-outline-primary" type="submit"><i class="fa fa-unlock"></i> 解封</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${bans != null}" th:replace="~{admin/module/macros :: pageMiniapp(${bans}, '/admin/miniapp/ip-bans', '')}"></div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

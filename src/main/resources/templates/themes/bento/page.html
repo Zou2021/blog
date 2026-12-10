@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head(${article.articleTitle}, null)}"></head>
+<body class="bt-page bt-custom">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+
+<main class="bt-shell">
+    <header class="bt-tile bt-page-head bt-tone-0">
+        <span class="bt-tile-label">NOTEBOOK / 独立手记</span>
+        <h1 class="bt-page-title post-title" th:text="${article.articleTitle}">页面</h1>
+        <p class="bt-page-lead"><time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}"></time> · <span th:text="${article.articleViews} + ' 阅读'"></span></p>
+    </header>
+    <article class="bt-tile bt-reading bt-custom-main main-content">
+        <div id="post-content" class="bt-prose post-content">
+            <div id="article-content" th:utext="${article.articleContent}"></div>
+        </div>
+        <p class="bt-page-comment-entry" th:if="${article.articleComment == 0}">
+            <a class="bt-btn" th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'"><i class="fa fa-comments" aria-hidden="true"></i> 查看评论与留言</a>
+        </p>
+    </article>
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+
+<script th:src="@{/js/article-code-blocks.js}"></script>
+<script type="module" th:src="@{/js/article-mermaid.js}"></script>
+<script th:src="@{/js/article-math.js}" defer></script>
+</body>
+</html>

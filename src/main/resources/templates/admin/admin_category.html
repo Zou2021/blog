@@ -1,43 +1,42 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
-<div th:replace="admin/module/macros :: head('分类管理')"></div>
-<body class="app sidebar-mini rtl">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('分类管理')}"></div>
+<body class="app sidebar-mini rtl admin-taxonomy-page admin-category-page">
 	<main class="app-content">
-	<div th:replace="admin/module/macros :: header"></div>
-	<div th:replace="admin/module/macros :: sidebar"></div>
-	<div class="app-title">
+	<div th:replace="~{admin/module/macros :: header}"></div>
+	<div th:replace="~{admin/module/macros :: sidebar}"></div>
+	<div class="app-title" id="admin-page-title" tabindex="-1">
 		<div>
-			<h1>分类目录</h1>
+			<p class="admin-page-kicker">内容整理</p>
+            <h1><i class="fa fa-folder-open-o"></i> 分类目录</h1>
+            <p>用清晰的分类，为文章建立阅读脉络。</p>
 		</div>
-		<ul class="app-breadcrumb breadcrumb">
-			<li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
-			<li class="breadcrumb-item"><a href="/admin/category">分类目录</a></li>
-		</ul>
 	</div>
 	<div class="row">
 		<div class="col-md-12">
 			<div class="tile">
 				<div class="row">
-					<div class="col-lg-5">
+					<div class="col-lg-5 col-xl-4">
 						<th:block th:if="${category} == null ">
 							<h4 class="tile-title">添加分类</h4>
 						</th:block>
 						<th:block th:if="${category} != null">
 							<h4 class="tile-title">修改分类</h4>
 						</th:block>
-						<form action="/admin/category/save" method="post"
+						<p role="alert" th:if="${categoryError}" th:text="${categoryError}"></p>
+                    <form action="/admin/category/save" method="post"
 							autocomplete="off">
 							<input type="hidden" name="categoryId" id="categoryid"
 								th:value="${category!=null ? category.categoryId :''}">
 							<div class="form-group">
-								<label class="col-form-label" for="inputDefault">*名称</label> <input
-									class="form-control" id="inputDefault"
+								<label class="col-form-label" for="categoryName">*名称</label> <input
+									class="form-control" id="categoryName"
 									th:value="${category != null ? category.categoryName : ''}"
 									name="categoryName" type="text">
 							</div>
 							<div class="form-group">
-								<label class="col-form-label" for="inputDefault">*路径名称</label> <input
-									class="form-control" id="inputDefault"
+								<label class="col-form-label" for="categoryUrl">*路径名称</label> <input
+									class="form-control" id="categoryUrl"
 									th:value="${category != null ? category.categoryUrl : ''}"
 									type="text" name="categoryUrl">
 							</div>
@@ -47,23 +46,27 @@
 									style="cursor: pointer"> <i
 										class="fa fa-question-circle" aria-hidden="true"></i>
 								</span></label>
-								<textarea class="form-control" rows="3" id=""
+								<textarea class="form-control" rows="3"
 									th:text="${category != null ? category.categoryDescribe : ''}"
 									th:value="${category != null ? category.categoryDescribe : ''}"
 									name="categoryDescribe" style="resize: none"></textarea>
 							</div>
 							<div class="tile-footer">
-								<button class="btn btn-sm btn-outline-primary" type="submit">保存分类</button>
+								<button class="btn btn-sm btn-primary" type="submit">保存分类</button>
 								<th:block th:if="${category} != null">
 									<a class="btn btn-sm btn-outline-info" href="/admin/category">返回添加</a>
 								</th:block>
 							</div>
 						</form>
 					</div>
-					<div class="col-lg-7">
-						<h4 class="tile-title">所有分类</h4>
+					<div class="col-lg-7 col-xl-8">
+						<div class="admin-list-head">
+							<h4 class="tile-title">所有分类 <span class="admin-filter-count" th:text="${#lists.size(Categorys)}">0</span></h4>
+							<input type="search" class="form-control form-control-sm admin-list-filter" placeholder="筛选分类"
+								   aria-label="筛选分类" data-filter-target="#categoryTable" data-filter-empty="没有匹配的分类">
+						</div>
 						<div class="table-responsive">
-							<table class="table">
+							<table class="table" id="categoryTable">
 								<thead>
 									<tr>
 										<th>分类名称</th>
@@ -80,7 +83,7 @@
 										<td><a class="btn btn-sm btn-outline-primary"
 											th:href="@{/admin/category/edit(categoryId=${category.categoryId})}">修改</a>
 											<button class="btn btn-sm btn-outline-danger"
-												th:onclick="'javascript:showModel('+${category.categoryId}+')'">删除</button>
+												th:attr="data-name=${category.categoryName}" th:onclick="'javascript:showModel('+${category.categoryId}+', this)'">删除</button>
 										</td>
 									</tr>
 								</tbody>
@@ -94,18 +97,18 @@
 	</div>
 	</main>
 	<!-- 删除确认弹出层 -->
-	<div th:replace="admin/module/macros :: remove"></div>
-	<div th:replace="admin/module/macros :: comm"></div>
-	<div th:replace="admin/module/macros :: bootstrapValidator"></div>
+	<div th:replace="~{admin/module/macros :: remove}"></div>
+	<div th:replace="~{admin/module/macros :: comm}"></div>
+	<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
 	<script type="text/javascript">
 	$(function(){
 		$("form").bootstrapValidator({
 			message: 'This value is not valid',
-           　		feedbackIcons: {
-               　　　　　　　　valid: 'glyphicon glyphicon-ok',
-               　　　　　　　　invalid: 'glyphicon glyphicon-remove',
-               　　　　　　　　validating: 'glyphicon glyphicon-refresh'
-           　　　　　　　　   },
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
             fields: {
             	categoryName: {
                    message: '名称验证失败',
@@ -126,13 +129,17 @@
            }
 		});
 	});
-		function showModel(categoryId) {
-			$("#categoryid").val(categoryId);
+		// 要删除的 id 单独记着：以前写进左边表单的隐藏 categoryId，点了删除又取消、再「保存」会把那一条覆盖掉
+		var pendingRemoveId = null;
+		function showModel(categoryId, button) {
+			pendingRemoveId = categoryId;
+			var name = button && button.getAttribute('data-name');
+			$('#removeModal .modal-body').text(name ? '确定要删除分类「' + name + '」吗？此操作不可撤销。' : '您确定要删除吗？(不可逆)');
 			$("#removeModal").modal();
 		}
 		function remove() {
-			window.location.href = "/admin/category/remove?categoryId="
-					+ $("#categoryid").val();
+			if (pendingRemoveId == null) return;
+			submitCsrfPost("/admin/category/remove", {categoryId: pendingRemoveId});
 		}
 	</script>
 </body>

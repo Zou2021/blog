@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head(${article.articleTitle}, null)}"></head>
+<body class="pp-page pp-custom">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+
+<main class="pp-shell pp-narrow main-content">
+    <header class="pp-page-head">
+        <div>
+            <span class="pp-eyebrow">MARGINALIA / 书页之间</span>
+            <h1 class="pp-display pp-display-sm post-title" th:text="${article.articleTitle}">页面</h1>
+            <p class="pp-article-meta"><time th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"></time><span th:text="${article.articleViews} + ' 阅读'"></span></p>
+        </div>
+        <span class="pp-page-folio" aria-hidden="true">别册<br>PAGE</span>
+    </header>
+    <div id="post-content" class="pp-prose post-content">
+        <div id="article-content" th:utext="${article.articleContent}"></div>
+    </div>
+    <p class="pp-page-comment-entry" th:if="${article.articleComment == 0}">
+        <a class="pp-btn" th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'"><i class="fa fa-comments" aria-hidden="true"></i> 查看评论与留言</a>
+    </p>
+</main>
+
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<script th:src="@{/js/article-code-blocks.js}"></script>
+<script type="module" th:src="@{/js/article-mermaid.js}"></script>
+<script th:src="@{/js/article-math.js}" defer></script>
+</body>
+</html>

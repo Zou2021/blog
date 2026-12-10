@@ -1,0 +1,23 @@
+/* journal · Shared workspace proportions with a quiet theme accent. */
+:root {
+    --admin-canvas: var(--site-canvas, #f6f7f5);
+    --admin-surface: var(--site-surface, #ffffff);
+    --admin-surface-soft: var(--site-surface-soft, #f0f4f1);
+    --admin-surface-muted: #eaf0ec;
+    --admin-text: var(--site-ink, #1e2c29);
+    --admin-text-body: var(--site-body, #46554f);
+    --admin-text-muted: var(--site-muted, #6c7a73);
+    --admin-text-soft: var(--site-muted, #6c7a73);
+    --admin-border: var(--site-border, #dce4df);
+    --admin-divider: var(--site-surface-soft, #f0f4f1);
+    --admin-primary: var(--site-primary, #2c665b);
+    --admin-primary-hover: var(--site-primary-hover, #1e4b44);
+    --admin-primary-soft: #e8f1ed;
+    --admin-nav-bg: #182c2a;
+    --admin-nav-hover: #223d36;
+    --admin-nav-divider: #304a42;
+    --admin-nav-active-bg: #29473f;
+    --admin-radius-sm: 12px;
+    --admin-radius-md: 18px;
+    --admin-radius-lg: 24px;
+}

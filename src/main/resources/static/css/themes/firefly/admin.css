@@ -1,0 +1,12 @@
+/* 流萤管理工作台与前台使用相同的雾蓝、瓷白和靛蓝。 */
+:root {
+    --site-canvas:#f2f5f9; --site-surface:#fcfdff; --site-surface-soft:#eaf0f7;
+    --site-ink:#22364b; --site-body:#415366; --site-muted:#586b7f;
+    --site-border:#d5dfe9; --site-primary:#345676; --site-primary-hover:#294861;
+    --site-primary-soft:#e5eef8; --site-accent:#486b90; --site-focus:#486b90;
+    --admin-primary-soft:var(--site-primary-soft); --admin-accent:var(--site-accent);
+    --admin-surface-muted:#e8eef6; --admin-divider:#e0e7ee; --admin-accent-soft:#e5eef8;
+    --admin-nav-bg:#1d2d3d; --admin-nav-text:#e1eaf2; --admin-nav-muted:#b1c3d5;
+    --admin-nav-hover:#293e53; --admin-nav-divider:#35495d; --admin-nav-active-bg:#36526f;
+    --admin-focus:0 0 0 3px rgba(72,107,144,.22);
+}

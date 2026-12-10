@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="users">
+    <div class="action-buttons">
+        <el-button size="mini" @click="viewUserSessions(row)">查看会话</el-button>
+        <el-button size="mini" type="warning" :disabled="row.id === 1" @click="resetPassword(row)">重置密码</el-button>
+        <el-button size="mini" type="primary" :disabled="row.id === 1" @click="showRoleDialog(row)">修改角色</el-button>
+        <el-button size="mini" :type="row.status === 1 ? 'danger' : 'success'" :disabled="row.id === 1" @click="toggleStatus(row)">
+            {{ row.status === 1 ? '封禁' : '解禁' }}
+        </el-button>
+    </div>
+</th:block>
+
+<th:block th:fragment="sessions">
+    <el-button size="mini" @click="viewSession(row)">查看对话</el-button>
+    <el-button size="mini" type="danger" @click="deleteSession(row)">删除</el-button>
+</th:block>
+
+<th:block th:fragment="shares">
+    <el-button size="mini" @click="viewShare(row)">查看</el-button>
+    <el-button size="mini" type="danger" @click="deleteShare(row)">删除</el-button>
+</th:block>
+
+<th:block th:fragment="coupons">
+    <el-button v-if="row.status === 0" type="danger" size="mini" @click="invalidateCoupon(row)">作废</el-button>
+    <el-button v-if="row.status === 0" type="danger" size="mini" plain @click="deleteCoupon(row)">删除</el-button>
+    <span v-else style="color: #c0c4cc;">-</span>
+</th:block>
+
+<th:block th:fragment="feedback">
+    <div class="action-buttons">
+        <el-button
+                v-if="row.status === '待处理'"
+                type="success"
+                size="mini"
+                @click="handleStatus(row, '已处理')">
+            标记已处理
+        </el-button>
+        <el-button
+                v-if="row.status === '待处理'"
+                type="info"
+                size="mini"
+                @click="handleStatus(row, '无法复现')">
+            无法复现
+        </el-button>
+        <el-button
+                v-if="row.status !== '待处理'"
+                type="warning"
+                size="mini"
+                @click="handleStatus(row, '待处理')">
+            重置待处理
+        </el-button>
+    </div>
+</th:block>
+</body></html>

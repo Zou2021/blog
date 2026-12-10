@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序反馈')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-feedback-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-comment"></i> 小程序反馈</h1>
+            <p>用户在「我的 → 意见反馈」提交的内容。回复会显示在用户小程序「意见反馈 → 我的反馈」里，并在「我的」页出红点；只处理不回复点「已处理」。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">反馈</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile" th:with="extra=${'&handled=' + (handled ?: '')}">
+        <nav class="admin-filter-tabs" aria-label="反馈状态筛选">
+            <a th:href="@{/admin/miniapp/feedback}" th:classappend="${handled == null or handled == ''} ? 'active' : ''">全部</a>
+            <a th:href="@{/admin/miniapp/feedback(handled=0)}" th:classappend="${handled == '0'} ? 'active' : ''">待处理</a>
+            <a th:href="@{/admin/miniapp/feedback(handled=1)}" th:classappend="${handled == '1'} ? 'active' : ''">已处理</a>
+        </nav>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>ID</th>
+                    <th>用户</th>
+                    <th>内容</th>
+                    <th>联系方式</th>
+                    <th>状态</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${feedbackPage == null or feedbackPage.empty}">
+                    <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到反馈。' : '这里还没有反馈。'">这里还没有反馈。</div></td>
+                </tr>
+                <tr th:each="f : ${feedbackPage.list}">
+                    <td data-label="ID" class="admin-nowrap" th:text="${f.id}">1</td>
+                    <td data-label="用户">
+                        <strong th:text="${f.username != null ? f.username : ('#' + f.userId)}">user</strong>
+                        <div class="miniapp-muted" th:if="${f.recipeId != null}" th:text="'菜谱 #' + ${f.recipeId}">菜谱</div>
+                    </td>
+                    <td data-label="内容">
+                        <div class="miniapp-feedback-content" th:text="${f.content}">内容</div>
+                        <a class="btn btn-sm btn-link px-0" th:unless="${focusedFeedback == true}" th:href="@{/admin/miniapp/feedback(feedbackId=${f.id})}">查看往来</a>
+                        <div th:if="${focusedFeedback == true}">
+                            <div class="miniapp-feedback-reply" th:each="m : ${feedbackThread}">
+                                <div class="miniapp-feedback-reply-head">
+                                    <strong th:text="${m.kind == 'ORIGINAL' ? '反馈图片' : m.kind == 'ADMIN' ? '后台回复' : '用户补充'}">往来</strong>
+                                    <span th:text="${m.createdAtText}"></span>
+                                </div>
+                                <div class="miniapp-feedback-reply-text" th:if="${m.content != null and !m.content.isEmpty()}" th:text="${m.content}"></div>
+                                <div th:if="${m.imageCount > 0}" class="miniapp-feedback-images">
+                                    <a class="miniapp-feedback-photo" data-feedback-preview
+                                       th:each="i : ${#numbers.sequence(1, m.imageCount)}"
+                                       th:href="@{/admin/miniapp/feedback/{id}/images/{messageId}/{index}(id=${f.id},messageId=${m.id},index=${i})}"
+                                       th:aria-label="'预览图片 ' + ${i}" target="_blank" rel="noopener">
+                                        <i class="fa fa-picture-o" aria-hidden="true"></i>
+                                        <img th:src="@{/admin/miniapp/feedback/{id}/images/{messageId}/{index}/thumbnail(id=${f.id},messageId=${m.id},index=${i})}"
+                                             width="72" height="72" loading="lazy" decoding="async" alt="">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="miniapp-feedback-reply" th:if="${f.replied and focusedFeedback != true}">
+                            <div class="miniapp-feedback-reply-head">
+                                <i class="fa fa-reply"></i> 回复 · <span th:text="${f.repliedAtText}">time</span>
+                                <span class="badge badge-light" th:if="${f.replyRead}">用户已看</span>
+                                <span class="badge badge-info" th:unless="${f.replyRead}">用户未读</span>
+                            </div>
+                            <div class="miniapp-feedback-reply-text" th:text="${f.reply}">回复</div>
+                        </div>
+                    </td>
+                    <td data-label="联系方式"><span class="miniapp-break" th:text="${f.contact != null and f.contact != '' ? f.contact : '-'}">-</span></td>
+                    <td data-label="状态" class="admin-nowrap">
+                        <span class="badge badge-primary" th:if="${f.replied and f.handled}">已回复</span>
+                        <span class="badge badge-success" th:if="${f.handled and !f.replied}">已处理</span>
+                                <span class="badge badge-warning" th:unless="${f.handled}">待处理</span>
+                    </td>
+                    <td data-label="时间" class="admin-nowrap" th:text="${f.createdAtText}">time</td>
+                    <td data-label="操作" class="miniapp-feedback-actions">
+                        <details class="miniapp-reply-box" th:attr="open=${focusedFeedback == true} ? 'open' : null">
+                            <summary class="btn btn-sm btn-outline-primary"><i class="fa fa-reply"></i> <span th:text="${f.replied} ? '继续回复' : '回复'">回复</span></summary>
+                            <form method="post" enctype="multipart/form-data" class="miniapp-reply-form"
+                                  th:action="@{/admin/miniapp/feedback/{id}/reply(id=${f.id})}">
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="handled" th:value="${handled}">
+                                <input type="hidden" name="page" th:value="${feedbackPage.pageNum}">
+                                <input type="hidden" th:if="${focusedFeedback == true}" name="focused" value="true">
+                                <textarea class="form-control" name="reply" rows="3" maxlength="500"
+                                          placeholder="回复会显示在用户的「我的反馈」里，最多 500 字"></textarea>
+                                <label class="miniapp-muted">
+                                    附图（最多 3 张，每张 ≤ 1.5 MB）
+                                    <input class="form-control-file" type="file" name="images" accept="image/jpeg,image/png" multiple>
+                                </label>
+                                <div class="miniapp-feedback-images" data-feedback-files hidden></div>
+                                <button class="btn btn-sm btn-primary" type="submit"><i class="fa fa-paper-plane"></i> 发送回复</button>
+                            </form>
+                        </details>
+                        <form method="post" class="miniapp-inline-form" th:unless="${f.handled}"
+                              th:action="@{/admin/miniapp/feedback/{id}/handled(id=${f.id})}">
+                            <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                            <input type="hidden" name="handled" th:value="${handled}">
+                            <input type="hidden" name="page" th:value="${feedbackPage.pageNum}">
+                            <button class="btn btn-sm btn-outline-success" type="submit"><i class="fa fa-check"></i> 已处理</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${feedbackPage != null}" th:replace="~{admin/module/macros :: pageMiniapp(${feedbackPage}, '/admin/miniapp/feedback', ${extra})}"></div>
+    </div>
+</main>
+<dialog class="miniapp-feedback-viewer" id="feedback-image-viewer" aria-label="图片预览">
+    <button class="miniapp-feedback-viewer-close" type="button" aria-label="关闭图片预览">×</button>
+    <img alt="" hidden>
+    <i class="fa fa-circle-o-notch fa-spin miniapp-feedback-viewer-spinner" aria-hidden="true"></i>
+    <i class="fa fa-picture-o miniapp-feedback-viewer-error" role="img" aria-label="图片加载失败" hidden></i>
+</dialog>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-miniapp-feedback.js}" defer></script>
+</body>
+</html>

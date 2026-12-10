@@ -1,0 +1,35 @@
+
+        html, body {
+            min-height: 100%;
+            margin: 0;
+            background: #f4f6fb;
+            color: #1f2937;
+            font-family: var(--blog-font-sans);
+        }
+
+        .map-page {
+            width: min(960px, calc(100% - 32px));
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 28px 0;
+            display: grid;
+            align-content: center;
+            gap: 18px;
+        }
+
+        .map-page h1 {
+            margin: 0;
+            font-size: clamp(22px, 5vw, 34px);
+            line-height: 1.25;
+            text-align: center;
+        }
+
+        #map {
+            width: 100%;
+            height: clamp(340px, 62vw, 640px);
+            min-height: 320px;
+            margin: 0 auto;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 18px 50px rgba(31, 41, 55, .12);
+        }

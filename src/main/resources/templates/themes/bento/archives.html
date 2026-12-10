@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head('归档', null)}"></head>
+<body class="bt-page bt-archives">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+
+<main class="bt-shell">
+    <header class="bt-tile bt-page-head bt-tone-2">
+        <span class="bt-tile-label">INDEX / 手记索引</span>
+        <h1 class="bt-page-title">把写过的，整理好</h1>
+        <p class="bt-page-lead">按年份和月份收好，每一篇都是走过的一小步。</p>
+    </header>
+    <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（类名 archive-index-*），这里排成瓦片 -->
+    <section class="archive-index-list bt-archive" th:if="${not #strings.isEmpty(archivesHtml)}" aria-label="文章归档" th:utext="${archivesHtml}"></section>
+    <section class="bt-tile bt-empty" th:if="${#strings.isEmpty(archivesHtml)}">
+        <h2>暂时没有归档</h2><p>文章发布后会在这里按年份和月份自动整理。</p>
+    </section>
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+
+<script th:src="@{/js/archive-years.js}"></script>
+</body>
+</html>

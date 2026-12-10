@@ -1,0 +1,11 @@
+package com.total.ai;
+import org.junit.jupiter.api.Test;
+import java.nio.charset.StandardCharsets;
+import java.io.*;
+import static org.junit.jupiter.api.Assertions.*;
+class GeneratedImageMediaTest {
+ byte[] svg(String inside){return ("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\">"+inside+"</svg>").getBytes(StandardCharsets.UTF_8);}
+ @Test void svgIsPreservedAsSafeVector()throws Exception{byte[] bytes=svg("<defs><linearGradient id=\"a\"><stop offset=\"0\" stop-color=\"red\"/></linearGradient></defs><rect width=\"20\" height=\"20\" fill=\"url(#a)\"/>");GeneratedImageMedia m=GeneratedImageMedia.inspect(bytes);assertSame(bytes,m.bytes);assertEquals("image/svg+xml",m.contentType);assertEquals("svg",m.extension);assertEquals(1024,m.width);assertThrows(ImageOperationException.class,m::validateReference);}
+ @Test void activeOrExternalSvgNeverReachesStorage(){for(String content:new String[]{"<script>alert(1)</script>","<image href=\"https://example.com/a.png\"/>","<g onload=\"alert(1)\"/>","<foreignObject/>","<use href=\"https://example.com/a.svg#a\"/>","<rect style=\"fill:url(https://example.com/p)\"/>","<style>@import 'https://example.com/x';</style>"})assertThrows(IOException.class,()->GeneratedImageMedia.inspect(svg(content)));assertThrows(IOException.class,()->GeneratedImageMedia.inspect(("<?xml-stylesheet href=\"https://example.com/x\"?>"+new String(svg(""),StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8)));}
+ @Test void animatedGifPreservesAllFrames()throws Exception{java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(32,32,java.awt.image.BufferedImage.TYPE_INT_RGB);ByteArrayOutputStream out=new ByteArrayOutputStream();javax.imageio.ImageWriter writer=javax.imageio.ImageIO.getImageWritersByFormatName("gif").next();try(javax.imageio.stream.ImageOutputStream stream=javax.imageio.ImageIO.createImageOutputStream(out)){writer.setOutput(stream);writer.prepareWriteSequence(null);for(int i=0;i<3;i++)writer.writeToSequence(new javax.imageio.IIOImage(image,null,null),null);writer.endWriteSequence();}finally{writer.dispose();}byte[] bytes=out.toByteArray();GeneratedImageMedia m=GeneratedImageMedia.inspect(bytes);assertEquals(3,m.frames);assertEquals("gif",m.extension);assertSame(bytes,m.bytes);assertThrows(ImageOperationException.class,m::validateReference);}
+}

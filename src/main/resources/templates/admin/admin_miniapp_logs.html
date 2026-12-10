@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序操作日志')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-logs-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-history"></i> 操作日志</h1>
+            <p>后台操作（谁、从哪个 IP、做了什么）以及支付到账、退款、自动封禁、部署排空等系统事件，新的在前。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">操作日志</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile">
+        <form class="miniapp-filter-form" th:action="@{/admin/miniapp/logs}" method="get">
+            <div class="miniapp-filter-field">
+                <label class="sr-only" for="logKeyword">搜索日志</label>
+                <input class="form-control" id="logKeyword" name="keyword" type="search" maxlength="40"
+                       placeholder="用户名 / 订单号 / IP / 操作" th:value="${keyword}">
+            </div>
+            <div class="miniapp-filter-field miniapp-filter-field-narrow">
+                <label class="sr-only" for="logCategory">分类</label>
+                <select class="form-control" id="logCategory" name="category">
+                    <option value="" th:selected="${category == null or category == ''}">全部分类</option>
+                    <option value="ADMIN" th:selected="${category == 'ADMIN'}">后台操作</option>
+                    <option value="PAY" th:selected="${category == 'PAY'}">支付</option>
+                    <option value="RISK" th:selected="${category == 'RISK'}">风控</option>
+                    <option value="OPS" th:selected="${category == 'OPS'}">运维</option>
+                </select>
+            </div>
+            <div class="miniapp-form-actions">
+                <button class="btn btn-outline-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/miniapp/logs}"><i class="fa fa-refresh"></i> 重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="tile" th:with="extra=${'&category=' + (category ?: '') + '&keyword=' + #uris.escapeQueryParam(keyword ?: '')}">
+        <h4 class="tile-title">日志 <small class="miniapp-muted" th:if="${logs != null}" th:text="'共 ' + ${logs.total} + ' 条'"></small></h4>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>时间</th>
+                    <th>分类</th>
+                    <th>操作人</th>
+                    <th>操作</th>
+                    <th>对象</th>
+                    <th>详情</th>
+                    <th>IP</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${logs == null or logs.empty}">
+                    <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到日志。' : '还没有日志。'">还没有日志。</div></td>
+                </tr>
+                <tr th:each="l : ${logs.list}">
+                    <td data-label="时间" class="admin-nowrap" th:text="${l.createdAtText}">time</td>
+                    <td data-label="分类" class="admin-nowrap"><span class="badge" th:classappend="${l.categoryBadge}" th:text="${l.categoryText}">后台</span></td>
+                    <td data-label="操作人" class="admin-nowrap" th:text="${l.actor}">站长</td>
+                    <td data-label="操作" class="admin-nowrap"><strong th:text="${l.action}">赠送权益</strong></td>
+                    <td data-label="对象"><span class="miniapp-break" th:text="${l.target != null ? l.target : '-'}">-</span></td>
+                    <td data-label="详情"><span class="miniapp-break" th:text="${l.detail != null and l.detail != '' ? l.detail : '-'}">-</span></td>
+                    <td data-label="IP" class="admin-nowrap" th:text="${l.ip != null ? l.ip : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${logs != null}" th:replace="~{admin/module/macros :: pageMiniapp(${logs}, '/admin/miniapp/logs', ${extra})}"></div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

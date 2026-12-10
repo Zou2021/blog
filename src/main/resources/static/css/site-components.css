@@ -1,0 +1,642 @@
+/* Editorial controls shared by all seven public themes.
+   Layout stays with each theme; palette follows that theme's --air-* mapping. */
+html body {
+    --journal-ui-surface: var(--air-surface-solid, var(--site-surface));
+    --journal-ui-soft: var(--air-surface-soft, var(--site-surface-soft));
+    --journal-ui-ink: var(--air-ink, var(--site-ink));
+    --journal-ui-muted: var(--air-muted, var(--site-muted));
+    --journal-ui-line: var(--air-line, var(--site-border));
+    --journal-ui-primary: var(--air-primary, var(--site-primary));
+}
+
+/* Reading surfaces remain quiet, with long code and tables scrolling locally. */
+html body #article-content {
+    font-size: clamp(16px, 1.05vw + 6px, 18px);
+    line-height: 1.95;
+    letter-spacing: .012em;
+}
+html body #article-content :is(h2, h3, h4) { font-weight: 700; letter-spacing: -.025em; }
+html body #article-content > h2 { margin-block: 2em .85em; }
+html body #article-content a:not(.code-copy) { text-underline-offset: .22em; }
+html body #article-content blockquote {
+    margin-inline: 0;
+    padding: 16px 20px;
+    border-inline-start: 3px solid var(--journal-ui-primary);
+    border-radius: 0 12px 12px 0;
+    color: var(--journal-ui-muted);
+    background: var(--journal-ui-soft);
+}
+html body #article-content .responsive-table { border: 1px solid var(--journal-ui-line); border-radius: 12px; }
+html body #article-content .responsive-table > table { border: 0; }
+html body #article-content .responsive-table :is(th, td) { padding: 12px 16px; }
+html body .post-reading-nav-card {
+    padding: clamp(18px, 3vw, 26px);
+    border-radius: 18px !important;
+    border: 1px solid var(--journal-ui-line) !important;
+    background: var(--journal-ui-surface) !important;
+    box-shadow: none !important;
+}
+html body .post-reading-nav-card strong { font-size: 16px; line-height: 1.65; }
+html body .post-reading-actions { gap: 12px; flex-wrap: wrap; }
+html body .post-reading-action {
+    min-height: 44px;
+    border-radius: 12px !important;
+    font-family: var(--site-font);
+    font-weight: 600;
+}
+
+.post-reward {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px clamp(20px, 4vw, 44px);
+    margin: 32px 0 8px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--journal-ui-line);
+    border-radius: var(--air-radius-md);
+    background: var(--journal-ui-surface);
+    color: var(--journal-ui-ink);
+}
+.post-reward-copy { flex: 0 1 220px; }
+.post-reward-lead {
+    margin: 0 0 6px;
+    color: var(--journal-ui-ink);
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 700;
+    line-height: 1.35;
+}
+.post-reward-copy > p {
+    margin: 0;
+    color: var(--journal-ui-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.post-reward-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 3vw, 24px);
+    width: min(100%, 288px);
+}
+.post-reward-method {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    margin: 0;
+}
+.post-reward-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--journal-ui-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.post-reward-icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    fill: currentColor;
+}
+.post-reward-method .post-reward-code {
+    display: block;
+    width: min(100%, 132px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--journal-ui-line);
+}
+.comment-sticker-foot[hidden] { display: none; }
+
+/* Search is a real dialog with a visible close control on touch screens. */
+#search-overlay[hidden] { display: none !important; }
+#search-overlay {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(14vh, 112px) 16px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+html body #search-overlay .search-dialog {
+    width: min(640px, 100%) !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - min(14vh, 112px) - 24px);
+    overflow: auto;
+    border: 1px solid var(--journal-ui-line) !important;
+    border-radius: 24px !important;
+    background: var(--journal-ui-surface) !important;
+    color: var(--journal-ui-ink) !important;
+    box-shadow: var(--site-shadow-float) !important;
+    font-family: var(--site-font);
+}
+.site-search-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 18px; }
+.site-search-heading h2 { margin: 0 0 6px; color: inherit; font: 700 24px/1.35 var(--site-font); letter-spacing: -.035em; }
+.site-search-heading p { margin: 0; color: var(--journal-ui-muted); font: 400 13px/1.65 var(--site-font); }
+.site-search-close {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--journal-ui-line);
+    border-radius: 12px;
+    background: var(--journal-ui-soft);
+    color: var(--journal-ui-muted);
+    cursor: pointer;
+}
+html body #search-overlay .search-input-area {
+    min-height: 56px;
+    height: auto;
+    margin: 0 24px 20px;
+    padding: 6px 8px 6px 14px !important;
+    gap: 10px !important;
+    border: 1px solid var(--journal-ui-line) !important;
+    border-radius: 12px !important;
+    background: var(--journal-ui-soft) !important;
+}
+html body #search-overlay .search-input-field {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    color: var(--journal-ui-ink) !important;
+    font: 400 16px/1.5 var(--site-font) !important;
+}
+html body #search-overlay .search-input-field::placeholder { color: var(--journal-ui-muted) !important; opacity: .8; }
+html body #search-overlay .search-input-icon { color: var(--journal-ui-muted) !important; }
+html body #search-overlay .search-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+html body #search-overlay .search-clear-btn { font: 500 13px/1 var(--site-font); justify-content: center; align-items: center; white-space: nowrap; padding: 0; width: 44px; height: 44px; border-radius: 10px; color: var(--journal-ui-muted) !important; }
+html body #search-overlay .search-submit-btn {
+    min-height: 44px;
+    padding-inline: 16px;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: var(--journal-ui-primary) !important;
+    color: var(--air-on-primary, var(--site-on-primary)) !important;
+    font: 600 14px/1.4 var(--site-font);
+}
+html body #search-overlay .search-suggest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 0 24px 8px; }
+html body #search-overlay .search-suggest-group { min-width: 0; }
+html body #search-overlay .search-suggest-title { margin: 0 0 10px; color: var(--journal-ui-muted); font: 600 12px/1.6 var(--site-font); }
+html body #search-overlay .search-suggest-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+html body #search-overlay .search-suggest-tag { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 12px; border: 1px solid var(--journal-ui-line); border-radius: 10px; }
+html body #search-overlay .search-suggest-posts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
+html body #search-overlay .search-suggest-posts a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-block: 10px; border-bottom: 1px solid var(--journal-ui-line); line-height: 1.65; overflow-wrap: anywhere; }
+html body #search-overlay .search-suggest-posts li:last-child a { border-bottom: 0; }
+.site-search-shortcuts { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 14px 24px; border-top: 1px solid var(--journal-ui-line); color: var(--journal-ui-muted); font: 400 12px/1.8 var(--site-font); }
+.site-search-shortcuts kbd { margin-right: 4px; padding: 2px 5px; border: 1px solid var(--journal-ui-line); border-radius: 4px; background: var(--journal-ui-soft); font: inherit; }
+
+/* Shared comment, reply, share and assistant controls echo the editorial workspace. */
+html body #main-comment-form .comment-input-div,
+html body #main-comment-form .ui.input > input {
+    border: 1px solid var(--journal-ui-line) !important;
+    border-radius: 12px !important;
+    background: var(--journal-ui-surface) !important;
+    color: var(--journal-ui-ink) !important;
+    font-family: var(--site-font) !important;
+    box-shadow: none !important;
+}
+html body #main-comment-form .comment-input-div { min-height: 136px; padding: 16px 18px; font-size: 16px; line-height: 1.8; }
+html body #main-comment-form .ui.input > input { min-height: 44px; font-size: 16px; }
+html body #main-comment-form .ui.input > input:focus { outline: 2px solid transparent; }
+html body #main-comment-form :is(.cmt-submit, .emoji-trigger) { min-height: 44px !important; border-radius: 12px !important; box-shadow: none !important; }
+html body #main-comment-form .cmt-submit { padding-inline: 20px !important; background: var(--journal-ui-primary) !important; color: var(--air-on-primary, var(--site-on-primary)) !important; }
+html body .ui.comments .comment .content .text { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+html body :is(.ui.button.air-btn, .share-image-btn, .ai-chat-action-btn) { border-radius: 12px !important; font-family: var(--site-font) !important; box-shadow: none !important; }
+html body :is(.share-image-content, .ai-chat-confirm-dialog, .custom-alert-card, .home-mini-program-panel) {
+    border: 1px solid var(--journal-ui-line) !important;
+    border-radius: 24px !important;
+    background: var(--journal-ui-surface) !important;
+    color: var(--journal-ui-ink) !important;
+    box-shadow: var(--site-shadow-float) !important;
+}
+html body :is(.share-image-header, .share-image-actions) { border-color: var(--journal-ui-line) !important; }
+html body .share-image-btn { min-height: 44px; }
+html body .share-image-btn.primary { background: var(--journal-ui-primary) !important; color: var(--air-on-primary, var(--site-on-primary)) !important; }
+html body :is(.share-image-close, .home-mini-program-close) { min-width: 44px; min-height: 44px; border-radius: 12px; color: var(--journal-ui-muted); }
+html body .friend-item { min-width: 0; border-radius: 14px !important; border: 1px solid var(--journal-ui-line) !important; box-shadow: none !important; }
+html body .friend-item :is(.friend-name, .friend-desc) { overflow-wrap: anywhere; }
+html body .post-toc-list a { min-height: 36px; padding-block: 8px; line-height: 1.6; }
+
+@media (hover: hover) and (pointer: fine) {
+    html body :is(.post-reading-nav-card, .friend-item):hover { border-color: var(--journal-ui-primary) !important; transform: translateY(-2px); }
+}
+@media (max-width: 767px) {
+    .site-search-heading { padding: 20px 18px 16px; }
+    .site-search-heading h2 { font-size: 21px; }
+    html body #search-overlay .search-input-area { margin: 0 18px 16px; }
+    html body #search-overlay .search-suggest { padding-inline: 18px; }
+    .site-search-shortcuts { padding-inline: 18px; }
+    html body #main-comment-form .comment-input-div { min-height: 128px; padding: 14px; }
+    html body .post-reading-nav-card { padding: 18px; }
+    html body nav.post-reading-nav > .post-reading-nav-card > strong {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    .post-reward-copy { flex-basis: 100%; text-align: center; }
+}
+@media (max-width: 359px) {
+    html body #search-overlay .search-input-icon { display: none !important; }
+    html body #search-overlay .search-submit-btn { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html body :is(.post-reading-nav-card, .friend-item) { transition: none !important; transform: none !important; }
+}
+
+/* Reply tools share the editor's full width. Override historical inline/fixed
+   panel sizes and theme grids here; all public themes load this layer last. */
+html body .reply-modal#reply-modal {
+    top: var(--reply-viewport-top, 0px) !important;
+    height: var(--reply-viewport-height, 100vh) !important;
+    padding: clamp(8px, 2vmin, 28px) !important;
+    box-sizing: border-box;
+}
+html body .reply-modal#reply-modal > .modal-content {
+    display: flex;
+    flex-direction: column;
+    width: min(720px, 100%) !important;
+    max-width: 720px !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+}
+html body .reply-modal#reply-modal > .modal-content > :first-child,
+html body .reply-modal#reply-modal > .modal-content > :last-child { flex: 0 0 auto; }
+html body .reply-modal#reply-modal > .modal-content > :nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+}
+html body .reply-modal#reply-modal #reply-editable {
+    min-height: clamp(72px, calc(var(--reply-viewport-height, 100vh) * .18), 156px) !important;
+    max-height: min(240px, calc(var(--reply-viewport-height, 100vh) * .3)) !important;
+}
+html body .reply-modal#reply-modal #reply-form .emoji-panel {
+    box-sizing: border-box;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    height: auto !important;
+    max-height: var(--reply-panel-max-height, clamp(96px, calc(var(--reply-viewport-height, 100vh) - 390px), 280px)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+}
+html body .reply-modal#reply-modal #reply-form .emoji-panel > div {
+    display: grid !important;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(44px, 100%), 1fr)) !important;
+    gap: 6px !important;
+}
+html body .reply-modal#reply-modal #reply-form .emoji-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    height: 44px !important;
+    padding: 2px !important;
+    margin: 0 !important;
+}
+/* Center within the visible viewport, including the area above a mobile keyboard. */
+#search-overlay.search-overlay-compact {
+    --search-block-gap: max(24px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+    --search-inline-gap: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    top: var(--search-visible-top, 0px);
+    bottom: auto;
+    height: var(--search-visible-height, 100dvh);
+    padding: var(--search-block-gap) var(--search-inline-gap);
+    overflow: hidden;
+}
+
+/* Keep the input, submit and close controls on one baseline at every width. */
+html body #search-overlay .search-dialog-compact {
+    --search-inset: clamp(14px, 2.5vw, 24px);
+    position: relative;
+    box-sizing: border-box;
+    display: grid !important;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 4px;
+    max-height: calc(var(--search-visible-height, 100dvh) - 2 * var(--search-block-gap));
+    padding: 0 !important;
+    min-width: 0;
+    overflow: hidden;
+}
+html body #search-overlay .search-dialog-compact .site-search-heading { display: contents; }
+html body #search-overlay .search-dialog-compact .site-search-close {
+    grid-area: 1 / 2;
+    margin-inline-end: max(6px, calc(var(--search-inset) - 8px));
+    border: 0;
+    background: transparent;
+    color: var(--journal-ui-muted);
+}
+html body #search-overlay .search-dialog-compact .search-input-area {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    margin: 6px 0 6px var(--search-inset);
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    gap: clamp(2px, 1vw, 8px) !important;
+}
+html body #search-overlay .search-dialog-compact .search-submit-btn {
+    padding-inline: clamp(6px, 2vw, 12px);
+    background: transparent !important;
+    color: var(--journal-ui-primary) !important;
+    box-shadow: none;
+}
+html body #search-overlay .search-dialog-compact .search-submit-btn:not(.visible) { display: none !important; }
+html body #search-overlay .search-dialog-compact .search-suggest {
+    grid-area: 2 / 1 / 3 / -1;
+    align-self: stretch;
+    align-content: start;
+    min-height: 0;
+    max-width: 100%;
+    padding: 16px var(--search-inset);
+    border-top: 1px solid var(--journal-ui-line);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+html body #search-overlay .search-dialog-compact .search-suggest-posts a { padding-inline: 0; }
+html body #search-overlay .search-dialog-compact .search-suggest-tags { gap: 2px 14px; }
+html body #search-overlay .search-dialog-compact .search-suggest-tag {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--journal-ui-primary);
+    overflow-wrap: anywhere;
+}
+html body #search-overlay .search-dialog-compact .search-suggest-tag:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+html body #search-overlay .search-dialog-compact :is(button, a, input):focus-visible {
+    outline: 2px solid var(--journal-ui-primary);
+    outline-offset: -2px;
+}
+.site-search-cancel { display: none; }
+
+/* A phone keyboard can resize the visual viewport without changing the layout viewport. */
+@media (max-width: 700px), (max-width: 960px) and (max-height: 540px) {
+    #search-overlay.search-overlay-compact {
+        --search-block-gap: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+        --search-inline-gap: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    }
+    html body #search-overlay .search-dialog-compact {
+        --search-inset: clamp(14px, 4vw, 20px);
+        width: min(100%, 36rem) !important;
+        border-radius: 18px !important;
+    }
+    html body #search-overlay .search-dialog-compact .search-input-area {
+        min-height: 48px;
+        margin-block: 4px;
+    }
+    html body #search-overlay .search-dialog-compact .site-search-close {
+        font: 500 14px/1.4 var(--site-font);
+    }
+    .search-dialog-compact .site-search-close i { display: none; }
+    .search-dialog-compact .site-search-cancel { display: inline; }
+    html body #search-overlay .search-dialog-compact .search-actions { gap: 0; }
+    html body #search-overlay .search-dialog-compact .search-submit-btn { min-width: 44px; padding-inline: 6px !important; }
+    /* shared/components.css forces this button to display:inline-flex even without a query. */
+    html body #search-overlay .search-dialog-compact .search-suggest {
+        gap: 12px;
+        padding-block: 14px 12px;
+    }
+    html body #search-overlay .search-dialog-compact .search-suggest-title { margin-bottom: 4px; }
+    html body #search-overlay .search-dialog-compact .search-suggest-tags { gap: 0 14px; }
+    html body #search-overlay .search-dialog-compact .search-suggest-tag { padding: 0; }
+    html body #search-overlay .search-dialog-compact .search-suggest-posts { gap: 0; }
+    html body #search-overlay .search-dialog-compact .search-suggest-posts a {
+        display: block;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 10px 0;
+        border: 0;
+        border-radius: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+    .search-dialog-compact .search-suggest-posts li + li { border-top: 1px solid var(--journal-ui-line); }
+}
+
+/* One set of bubble insets for text, emoji, photos, stickers and mixed content. */
+html body #comment-container .comment-content {
+    padding: 14px !important;
+    text-align: left !important;
+    box-sizing: border-box;
+    font-weight: 400;
+}
+html body #comment-container .comment-content > .comment-edge-first { margin-top: 0 !important; }
+html body #comment-container .comment-content > .comment-edge-last { margin-bottom: 0 !important; }
+html body #comment-container .comment-content img {
+    margin-block: 0 !important;
+    vertical-align: middle;
+}
+/* Media-only rows have no font descender gap. Keep normal left-to-right flow,
+   wrapping, authored breaks and block paragraphs; never center the whole row. */
+html body #comment-container .comment-content.comment-media-only {
+    display: block !important;
+    text-align: left !important;
+    line-height: 0 !important;
+    min-height: 0;
+}
+html body #comment-container .comment-media-only :is(p, div, span):not(.comment-attachment-group) { margin: 0 !important; padding: 0 !important; line-height: 0 !important; }
+html body #comment-container .comment-content .comment-ai-note {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 11px;
+    color: var(--journal-ui-muted) !important;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Keep text editing visually steady for mouse/touch and keyboard focus. */
+html body #main-comment-form #comment-editable,
+html body #main-comment-form #comment-editable:focus,
+html body .reply-modal#reply-modal #reply-editable,
+html body .reply-modal#reply-modal #reply-editable:focus {
+    border-color: var(--journal-ui-line) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+/* One box and one font for ordinary, current, disabled and ellipsis items.
+   Narrow windows wrap the navigation rather than widening the document. */
+html body #comment-container .el-pagination {
+    --comment-page-size: clamp(32px, 3vw, 40px);
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+}
+html body #comment-container .el-pagination .item {
+    box-sizing: border-box;
+    flex: 0 0 var(--comment-page-size);
+    width: var(--comment-page-size) !important;
+    min-width: var(--comment-page-size) !important;
+    height: var(--comment-page-size) !important;
+    min-height: var(--comment-page-size) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    letter-spacing: normal !important;
+    font-variant-numeric: tabular-nums;
+    transform: none !important;
+}
+
+/* Permalink is a quiet action beside reply/toggle, with a full touch target. */
+html body .ui.comments .comment .cmt-heading {display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;}
+html body .ui.comments .comment .cmt-heading-info {flex:1;min-width:0;}
+html body .ui.comments .comment .comment-link-share { display:inline-flex;align-items:center;justify-content:center;gap:5px;width:36px;height:36px;min-width:36px;flex:0 0 auto;padding:0;margin:0;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--journal-ui-muted);font:500 12px/1 var(--site-font, sans-serif);cursor:pointer;transition:background .2s,color .2s,border-color .2s; }
+.comment-link-feedback { position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid var(--journal-ui-line);border-radius:14px;background:var(--journal-ui-surface);color:var(--journal-ui-ink);box-shadow:0 6px 24px rgba(0,0,0,.12);font:500 14px/1.5 var(--site-font,sans-serif);opacity:0;pointer-events:none;z-index:2147483100;transition:opacity .2s,transform .2s;text-align:center; }
+.comment-link-feedback.is-visible { opacity:1;transform:translate(-50%,0); }
+.comment-share-fallback { flex-basis:100%;padding:12px;border:1px solid var(--journal-ui-line);border-radius:12px;background:var(--journal-ui-soft);font-size:13px;color:var(--journal-ui-ink); }
+.comment-share-fallback label {display:block;}.comment-share-fallback input {display:block;width:100%;min-width:0;margin-top:8px;padding:8px;border:1px solid var(--journal-ui-line);border-radius:8px;background:var(--journal-ui-surface);color:inherit;font-size:16px;}
+.comment-share-fallback button {margin-top:8px;padding:6px 12px;border:0;border-radius:8px;background:var(--journal-ui-surface);color:inherit;cursor:pointer;}
+@media(max-width:600px){html body .ui.comments .comment .comment-link-share{width:44px;height:44px;min-height:44px;padding:0;}html body .ui.comments .comment .comment-share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);} }
+
+.site-navigation-error {position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147482000;display:flex;align-items:center;flex-wrap:wrap;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:14px 16px;border:1px solid var(--journal-ui-line);border-radius:16px;background:var(--journal-ui-surface);color:var(--journal-ui-ink);box-shadow:0 8px 28px rgba(0,0,0,.16);font:400 14px/1.6 var(--site-font,sans-serif);}
+.site-navigation-error span{flex:1 1 200px;}.site-navigation-error button{min-height:40px;padding:8px 12px;border:1px solid var(--journal-ui-line);border-radius:10px;background:var(--journal-ui-soft);color:var(--journal-ui-ink);font:inherit;cursor:pointer;}
+.site-navigation-error button:first-of-type{color:var(--journal-ui-primary);}
+html.lightbox-gesture-lock,html.lightbox-gesture-lock body,html.lightbox-gesture-lock #lightbox,html.lightbox-gesture-lock #lightbox * {touch-action:none;overscroll-behavior:none;}
+
+html body .ui.comments .comment .comment-share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+html body .ui.comments .comment .comment-link-share:focus-visible{outline:2px solid var(--journal-ui-primary);outline-offset:2px;}
+
+html.site-navigation-restored .page-content-wrapper{opacity:1;transform:none;animation:none;}
+
+/* Public numbered pagination. Size and wrapping follow the available content column. */
+.site-numbered-pages {
+    box-sizing: border-box;
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+    margin-block: clamp(18px, 3vw, 32px);
+    padding-top: clamp(12px, 2vw, 20px);
+    border-top: 1px solid var(--journal-ui-line);
+    text-align: center;
+}
+html body .site-numbered-pages .el-pagination {
+    --pager-size: clamp(32px, 5cqi, 40px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: clamp(4px, 1cqi, 8px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+html body .site-numbered-pages .el-pagination .item {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: 0 0 var(--pager-size);
+    width: var(--pager-size);
+    height: var(--pager-size);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--journal-ui-line);
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--journal-ui-muted);
+    font: 600 14px/1 var(--site-font);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+html body .site-numbered-pages .el-pagination .item::before { content: none; }
+html body .site-numbered-pages .el-pagination .item.active,
+html body .site-numbered-pages .page-jump-btn {
+    background: var(--journal-ui-ink) !important;
+    border-color: transparent !important;
+    color: var(--journal-ui-surface) !important;
+    box-shadow: none;
+}
+html body .site-numbered-pages .el-pagination .ellipsis { border: 0; }
+html body .site-numbered-pages .el-pagination .disabled { opacity: .45; }
+.site-numbered-pages .page-jump,
+.site-numbered-pages .page-jump-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    color: var(--journal-ui-muted);
+}
+html body .site-numbered-pages .page-jump-input {
+    box-sizing: border-box;
+    width: 4.5em;
+    min-width: 0;
+    min-height: var(--pager-size);
+    height: auto;
+    padding: 4px;
+    margin: 0;
+    border: 1px solid var(--journal-ui-line);
+    border-radius: 10px;
+    color: var(--journal-ui-ink);
+    background: var(--journal-ui-soft);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+html body .site-numbered-pages .page-jump-btn {
+    min-height: var(--pager-size);
+    margin: 0;
+    padding: 4px 14px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 14px/1.4 var(--site-font);
+    cursor: pointer;
+}
+html body .site-numbered-pages .page-info {
+    margin: 12px 0 0;
+    padding: 0;
+    color: var(--journal-ui-muted);
+    font: 400 12px/1.6 var(--site-font);
+    font-variant-numeric: tabular-nums;
+}
+@container (max-width: 31rem) {
+    .site-numbered-pages .page-jump { flex-basis: 100%; margin-top: 4px; }
+    /* Override the theme’s inline-flex display for off-window page links. */
+    html body .site-numbered-pages .item[data-distant="true"] { display: none !important; }
+}
+@container (max-width: 22rem) {
+    html body .site-numbered-pages .el-pagination .ellipsis { display: none !important; }
+}
+@media (hover: hover) {
+    html body .site-numbered-pages a.item:hover { background: var(--journal-ui-soft); color: var(--journal-ui-primary); }
+}

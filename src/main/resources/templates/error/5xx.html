@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{error/layout :: head(${status})}"></head>
+<body th:replace="~{error/layout :: content(${status}, '服务暂时不可用', '请稍后再试，或回到首页继续浏览。')}"></body>
+</html>

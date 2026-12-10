@@ -1,13 +1,10 @@
 package com.zou.blog.config;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
 
-import com.zou.blog.model.domain.Options;
 import com.zou.blog.model.dto.MaydayConst;
 import com.zou.blog.service.MenuService;
 import com.zou.blog.service.OptionsService;
@@ -33,19 +30,14 @@ public class StartupConfig implements ApplicationListener<ContextRefreshedEvent>
 	 * 加载设置选项
 	 */
 	private void loadOptions() {
-		List<Options> listMap = optionsService.selectMap();
-		if (listMap.size() > 0 && !listMap.isEmpty()) {
-			for (Options options : listMap) {
-				MaydayConst.OPTIONS.put(options.getOptionName(), options.getOptionValue());
-			}
-		}
+		MaydayConst.replaceOptions(optionsService.selectMap());
 	}
 
 	/**
 	 * 加载菜单
 	 */
 	private void loadMenus() {
-		MaydayConst.MENUS = menuService.findMenus();
+		MaydayConst.replaceMenus(menuService.findMenus());
 	}
 	/**
 	 * 加载主题

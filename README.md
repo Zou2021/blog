@@ -1,77 +1,68 @@
-<h1><a href="https://www.hqxiaozou.top">召田最帅boy</a></h1>
+# 召田最帅boy博客
 
->  **召田最帅boy博客系统是基于springboot和thymeleaf编写的一个java博客系统**
+可独立部署的 Java 博客，基于 Spring Boot、Thymeleaf、MyBatis、MySQL 和 Caffeine。前台支持文章、标签、分类、归档、搜索、友链申请、评论和留言弹幕，后台可管理文章、评论审核、菜单、主题及站点设置。
 
->  **如果对你有帮助的话请右上角点个star，非常感谢！**
+## 界面截图
 
-# 在线体验：https://www.hqxiaozou.top
+### 博客首页
 
-## 使用说明
+![博客首页](docs/screenshots/home.jpg)
 
-1. 下载代码
-   `git clone https://github.com/Zou2021/blog.git`
-2. 导入sql文件myblog至数据库
-3. 到src/main/resources下的application.yaml下修改你的数据库链接
-4. 保存好以后 mvn package打包
-5. 进入target文件夹运行nohup java -jar blog.jar &
-6. 访问http://localhost:8091
-7. 后台管理系统地址http://localhost:8091/admin
+### 文章详情
 
-## 图片演示
+![文章详情](docs/screenshots/article.jpg)
 
-![image-20230419135910803](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/01.png)
+### 管理后台
 
-![image-20230419135930395](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/02.png)
+![管理后台](docs/screenshots/admin.jpg)
 
-![image-20230419140022787](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/03.png)
+## 本地运行
 
-![image-20230419140221408](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/04.png)
+需要 JDK 8、Maven 3.9、MySQL 8.0 或 8.4，以及 Redis。管理后台的访问防护依赖 Redis，Redis 不可用时后台返回 503。
 
-![image-20230419140247322](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/05.png)
+1. 克隆并进入项目。
 
-![image-20230419140312008](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/06.png)
+   ```sh
+   git clone https://github.com/Zou2021/blog.git
+   cd blog
+   ```
 
-![image-20230419140344409](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/07.png)
+2. 用 MySQL 管理账号创建一个空数据库，导入初始化表结构，并给应用准备自己的数据库账号。初始化脚本会重建同名表，请只对空库执行。
 
-![image-20230419140358895](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/08.png)
+   ```sh
+   mysql -u root -p -e 'CREATE DATABASE myblog CHARACTER SET utf8mb4;'
+   mysql -u root -p myblog < myblog.sql
+   ```
 
-![image-20230419140413779](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/09.png)
+3. 启动 Redis，设置数据库连接，打包并启动。将示例账号换成自己的账号，通过环境变量或部署平台注入数据库密码。
 
-![image-20230419140425136](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/10.png)
+   ```sh
+   export BLOG_DB_URL='jdbc:mysql://127.0.0.1:3306/myblog?serverTimezone=Asia/Shanghai'
+   export BLOG_DB_USER='myblog_app'
+   export BLOG_SESSION_COOKIE_SECURE=false
+   export BLOG_REDIS_HOST=127.0.0.1
+   export BLOG_REDIS_PORT=6379
+   mvn clean package -DskipTests
+   java -jar target/blog.jar --spring.config.name=blog
+   ```
 
-![image-20230419140434527](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/11.png)
+4. 打开 [首次安装](http://localhost:8091/install)，填写博客名称、网址、管理员邮箱、用户名和密码。安装完成后访问 [博客首页](http://localhost:8091/) 和 [管理后台](http://localhost:8091/admin)。请在对外开放服务前完成首次安装。
 
-![image-20230419140443660](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/12.png)
+项目包含 AI 功能所需的共享 Java 源码，可从本仓库直接构建。应用默认监听 127.0.0.1:8091。换端口可设置 BLOG_PORT，经反向代理对外服务时，配置正确的站点地址、BLOG_PUBLIC_ORIGINS（逗号分隔的精确来源）和 BLOG_SESSION_COOKIE_SECURE。
 
-![image-20230419140605490](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/14.png)
+## 配置
 
-![image-20230419140620621](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/15.png)
+配置入口为 [blog.yml](src/main/resources/blog.yml) 和 [AI 配置](src/main/resources/official-ai-defaults.properties)。密码、密钥和令牌由本机环境或部署系统注入。
 
-![image-20230419140632989](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/16.png)
+| 功能 | 主要变量 |
+| --- | --- |
+| 数据库 | BLOG_DB_URL、BLOG_DB_USER、BLOG_DB_PASSWORD |
+| Redis | BLOG_REDIS_HOST、BLOG_REDIS_PORT、BLOG_REDIS_PASSWORD |
+| 邮件 | BLOG_MAIL_HOST、BLOG_MAIL_PORT、BLOG_MAIL_USERNAME、BLOG_MAIL_PASSWORD、BLOG_MAIL_SSL。发件人使用 SMTP 账号，站长通知使用安装时填写的邮箱。 |
+| 七牛封面和图片 | QINIU_ACCESS_KEY、QINIU_SECRET_KEY、BLOG_QINIU_COVER_BUCKET、BLOG_QINIU_COVER_DOMAIN，以及可选的 BLOG_QINIU_IMAGE_BUCKET、BLOG_QINIU_IMAGE_DOMAIN、BLOG_QINIU_DELETE_CODE_EMAIL。 |
+| 文章助手 | BLOG_ARTICLE_AI_ENABLED、CHATANYWHERE_API_URL、CHATANYWHERE_PRIMARY_API_KEY，可选 CHATANYWHERE_FALLBACK_API_KEY。 |
+| AI 评论审核和回复 | BLOG_COMMENT_AI_AUDIT_ENABLED、BLOG_COMMENT_AI_REPLY_ENABLED、ZHI_API_URL、ZHI_API_KEY。使用 OpenAI 或其他兼容服务时，按 AI 配置填写对应凭据和实际可用的模型。 |
+| 天气、地图与 IP 归属地 | SENIVERSE_API_KEY、GAODE_API_KEY、IPAPI_ID、IPAPI_KEY、IPAPI_URL。按需启用。 |
+| 小程序后台 | 可选，需另行运行兼容服务，并设置 RECIPE_ADMIN_BASE_URL 和 RECIPE_ADMIN_TOKEN。 |
 
-![image-20230419140649945](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/18.png)
-
-![image-20230419140754490](https://raw.githubusercontent.com/Zou2021/blog/refs/heads/master/imgs/19.png)
-
-## 开源协议
-
-[GPL-3.0](/LICENSE)
-
-## 致谢：
-
-1. [SpringBoot](http://spring.io/projects/spring-boot) 版本2.6.4
-2. [MyBatis](http://www.mybatis.org/mybatis-3/) ORM框架
-3. [MySQL](https://www.mysql.com/) 数据库，版本8.0.28
-4. [Maven](http://maven.apache.org/)  依赖管理
-5. [Druid](https://github.com/alibaba/druid/) 阿里连接池
-6. [Thymeleaf](https://www.thymeleaf.org/) spring官方推荐的模板引擎
-7. [Vali Admin](https://github.com/pratikborsadiya/vali-admin) 后台模板
-8. [jquery toast插件](http://www.jqueryfuns.com/resource/2412) 信息提示插件
-9. [Font Awesome](http://www.fontawesome.com.cn/faicons/) 图标库
-10. [Thumbnailator](https://github.com/coobird/thumbnailator) 压缩图片工具类
-11. [Hutool](http://hutool.mydoc.io/) Hutool是一个Java工具包
-12. [PageHelper](https://pagehelper.github.io/) mybatis分页插件
-13. [Bootstrap-Fileinput](https://github.com/kartik-v/bootstrap-fileinput) bootstrap上传控件
-14. [halo](https://github.com/ruibaby/halo)  halo博客系统
-15. [Ehcache](http://www.ehcache.org/) Java的进程内缓存框架
-16. [MDTool](https://github.com/cevin15/MDTool) 将markdown转换为html的工具
+AI 功能默认关闭。全新实例会在首次安装时创建示例文章和管理员。`db/manual/` 是旧库升级脚本目录，全新实例只需导入 `myblog.sql`。

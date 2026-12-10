@@ -1,0 +1,48 @@
+/* Standalone experiences keep their own artwork, with one dependable way back. */
+.special-page-nav {
+    position: fixed;
+    z-index: 10020;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(36, 48, 64, .14);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 8px 32px rgba(20, 30, 45, .12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.special-page-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 11px;
+    color: #334155;
+    font: 600 13px/1.5 var(--site-font);
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+.special-page-nav a:first-child { color: #1e4d44; background: #edf4f1; }
+.special-page-nav a:focus-visible { outline: 2px solid #337a68; outline-offset: 2px; }
+.special-page-nav a:active { transform: scale(.97); }
+.special-motion-toggle { position: fixed; z-index: 2; top: max(16px, env(safe-area-inset-top)); right: 16px; min-height: 44px; padding: 0 16px; border: 1px solid #ecc8cf; border-radius: 999px; background: rgba(255,255,255,.9); color: #a82b4b; font: 600 13px/1.5 sans-serif; cursor: pointer; }
+.fireworks-page .controls button, .fireworks-page .close-menu-btn { border: 0; background: transparent; color: #fff; cursor: pointer; }
+.fireworks-page .controls button { opacity: .7; }
+.fireworks-page .controls button:focus-visible, .fireworks-page .close-menu-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; opacity: 1; }
+.fireworks-page .menu__header { color: #f8fafc; }
+.fireworks-page :is(.form-option label, .menu__subheader) { color: #b9c5d1; }
+body:has(.special-page-nav) { scroll-padding-bottom: 90px; }
+.map-page { padding-bottom: 100px; }
+.map-page-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
+.map-page-heading h1 { text-align: left; }
+.map-page-kicker { margin: 0 0 10px; color: #526c76; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.map-page-description { margin: 12px 0 0; color: #62727d; font-size: 14px; line-height: 1.8; }
+.map-reset { min-height: 44px; padding: 10px 18px; border: 1px solid #ccd9dc; border-radius: 12px; background: #fff; color: #2e4c58; font: inherit; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .special-page-nav a:hover { background: #e8eff2; } }
+@media (prefers-reduced-motion: reduce) { .special-page-nav a { transition: none; } }

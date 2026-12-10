@@ -1,0 +1,61 @@
+
+
+        /* 布局与外壳样式统一由 /css/admin.css 提供 */
+        .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .page-header h2 { font-size: 24px; color: var(--admin-text); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px; }
+        .stat-icon { width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .stat-icon.blue { background: #ecf5ff; color: var(--admin-primary); }
+        .stat-icon.green { background: #f0f9eb; color: #67c23a; }
+        .stat-icon.orange { background: #fdf6ec; color: #e6a23c; }
+        .stat-icon.red { background: #fef0f0; color: #f56c6c; }
+        .stat-info h3 { font-size: 24px; color: var(--admin-text); margin-bottom: 4px; }
+        .stat-info p { color: #909399; font-size: 13px; }
+        .search-box { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        .search-input-wrapper { display: inline-block; width: 250px; margin-right: 10px; }
+        .table-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        .status-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .status-tag.unused { background: #ecf5ff; color: var(--admin-primary); }
+        .status-tag.used { background: #f0f9eb; color: #67c23a; }
+        .status-tag.invalid { background: #f4f4f5; color: #909399; }
+        .coupon-code { font-family: 'Courier New', monospace; font-weight: 600; color: var(--admin-primary); }
+        .batch-create-result { max-height: 400px; overflow-y: auto; }
+        .batch-create-result .coupon-item { padding: 8px; border-bottom: 1px solid #ebeef5; font-family: 'Courier New', monospace; }
+
+        /* 移动端底部导航 */
+
+
+
+
+
+        /* 侧边栏遮罩 */
+
+
+        @media (max-width: 768px) {
+
+            .admin-sidebar { transform: translateX(-100%); width: 260px; }
+            .admin-sidebar.show { transform: translateX(0); }
+
+            .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .page-header h2 { font-size: 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-card { padding: 12px; }
+            .stat-icon { width: 40px; height: 40px; font-size: 20px; }
+            .stat-info h3 { font-size: 18px; }
+            .search-box { padding: 15px; }
+            .table-container { padding: 15px; overflow-x: auto; }
+            .el-table { min-width: 900px; }
+            .admin-header { padding: 0 15px; height: 56px; }
+            .header-brand { font-size: 16px; }
+            .header-brand span { display: none; }
+            .header-brand .menu-toggle { display: block; }
+            .header-actions span { display: none; }
+            .mobile-logout-btn { display: flex !important; align-items: center; justify-content: center; width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; color: #fff; font-size: 18px; cursor: pointer; }
+
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-info h3 { font-size: 16px; }
+        }

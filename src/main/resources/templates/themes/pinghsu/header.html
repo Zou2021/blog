@@ -1,41 +1,95 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="" th:fragment="header(title,keywords)">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="" th:fragment="header(title,keywords)">
 <head>
     <meta charset="utf-8"/>
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+    <meta name="comment-csrf" th:content="${commentCsrfToken}"/>
+    <meta name="ai-page-token" th:content="${aiRequestToken}"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1"/>
     <meta name="renderer" content="webkit"/>
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <!-- 不再禁止双指缩放（原先 maximum-scale=1、user-scalable=no），手机上要能放大看代码和图片。
+         当初禁缩放多半是为了挡 iOS「输入框字号小于 16px 时聚焦自动放大」，
+         这件事改由 blog-responsive.css 把触屏上的输入框统一设成 16px 解决。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
     <meta http-equiv="Cache-Control" content="no-transform"/>
     <meta http-equiv="Cache-Control" content="no-siteapp"/>
     <meta name="author" th:content="${options['blog_name']}">
-    <meta name="keywords" th:content="${title}+','+${keywords} + ','+${options['seo_keyword']}"/>
-    <meta name="description" th:content="${article !=null ?article.articleSummary: ''}"/>
-    <link rel="shortcut icon" th:href="@{/static/img/favicon.ico}"/>
+    <meta name="keywords"
+          th:content="${title + (keywords != null and !#strings.isEmpty(keywords) ? ',' + keywords : '') + (options['seo_keyword'] != null and !#strings.isEmpty(options['seo_keyword']) ? ',' + options['seo_keyword'] : '')}"/>
+    <!-- 描述、规范地址、分享卡片由 IndexInterceptor 算好放在 seo 里（见 SeoMeta）。 -->
+    <meta name="description" th:content="${seo != null ? seo.description : (article != null ? article.articleSummary : '')}"/>
+    <link rel="canonical" th:if="${seo != null and seo.canonical != null}" th:href="${seo.canonical}"/>
+    <meta name="robots" content="noindex, follow" th:if="${seo != null and seo.noindex}"/>
+    <th:block th:if="${seo != null}">
+        <meta property="og:site_name" th:content="${options['blog_name']}"/>
+        <meta property="og:type" th:content="${seo.ogType}"/>
+        <meta property="og:title" th:content="${title == '首页' ? options['blog_name'] : title}"/>
+        <meta property="og:description" th:content="${seo.description}"/>
+        <meta property="og:url" th:if="${seo.canonical != null}" th:content="${seo.canonical}"/>
+        <meta property="og:image" th:if="${seo.ogImage != null}" th:content="${seo.ogImage}"/>
+        <meta name="twitter:card" th:content="${seo.ogImage != null ? 'summary_large_image' : 'summary'}"/>
+    </th:block>
+    <link rel="alternate" type="application/rss+xml" th:title="${options['blog_name']}" href="/feed"/>
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}"/>
+    <meta name="blog-theme" content="pinghsu"/>
+    <!-- 正文字体改为「站点用字子集」单文件：原先按 Unicode 范围切的 97 个分片
+         与本站内容不匹配，单页要下 779 KB ~ 1.1 MB；这个单文件 766 KB 覆盖全站，
+         一次下完整站复用。预载的也从两个分片换成它。
+         文件放在七牛 CDN，URL 必须与 lxgwwenkaiscreen.css 里的第一个 src 逐字一致。 -->
+    <link rel="preload" href="/images/avatar-default.svg"
+          as="font" type="font/woff2" crossorigin="anonymous">
     <title thSys:text="${title}"></title>
     <!-- jquery -->
-    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="../../../static/css/manster.css"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
-    <link rel="stylesheet" type="text/css" th:href="@{/plugins/font-awesome-4.7.0/css/font-awesome.min.css}">
+    <script th:src="@{/js/jquery.min.js}"></script>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/manster.css}"/>
+    <!-- Font Awesome 6 只留一份。原先 header 引 6.0.0、footer 又引 6.4.0，
+         每个页面都要下两个版本（89 KB + 102 KB）。留新的 6.4.0 并放到 header，
+         图标样式不必等到页尾才到位。自托管的 4.7.0 另有 44 处旧语法在用，保留。 -->
+    <!-- 自托管的 Semantic UI 子集（37 KB / gzip 7 KB），替代 unpkg 上 564 KB 的完整包。
+         它同时承载 normalize 和站点重置（含 html{font-size:14px}，整站 rem 的基准），
+         不是纯组件库。生成方式见文件头注释。 -->
+    <link rel="stylesheet" th:href="@{/css/semantic-subset.css}">
+    <!-- Font Awesome 子集（自托管）：同时提供 FA 4.7.0 的 .fa 与 FA 6.4.0 的 .fas/.far，
+         字体 252 KB -> 10.8 KB。原先是 CDN 上的 FA6 完整包 + 本地 FA4 完整字体。
+         生成方式见 static/css/fontawesome-subset.css 头部注释。 -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/fontawesome-subset.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-music-player.css}">
     <link rel="stylesheet" type="text/css" th:href="@{/plugins/toast/jquery.toast.css}">
-    <link rel="stylesheet" th:href="@{/plugins/simplemde/simplemde.min.css}">
-    <link rel="stylesheet" th:href="@{//cdn.jsdelivr.net/highlight.js/latest/styles/github.min.css}">
-    <link th:href="@{//cdn.bootcss.com/highlight.js/9.9.0/styles/xcode.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/hljs/github.min.css}">
     <link th:href="@{/source/pinghsu/source/style.min.css}" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
-<!--    <script src="https://cdn.jsdelivr.net/npm/leancloud-storage@3.11.1/dist/av-min.js"></script>-->
-    <script src="https://unpkg.com/valine@1.5.1/dist/Valine.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
-<!--    <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>-->
+    <link rel="stylesheet" th:href="@{/css/search-optimize.css}">
+    <link rel="stylesheet" th:href="@{/css/airjournal.css}">
+    <link rel="stylesheet" th:href="@{/fonts/lxgw-wenkai-screen/lxgwwenkaiscreen.css(v=site-20260924a)}">
+    <link rel="stylesheet" th:href="@{/css/blog-fonts.css}">
+    <link rel="stylesheet" th:href="@{/css/focus-reset.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-responsive.css}">
+    <!-- 首页 hero 版式层（只作用于 body.airjournal-home，配色走 --air-* 变量） -->
+    <link rel="stylesheet" th:href="@{/css/home-hero.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/pinghsu/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/shared/experience.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <script th:src="@{/js/blog-experience.js(v='20261031-copy')}" defer></script>
+    <!-- 以下四个库曾在这里全站阻塞加载，共约 250 KB，实测都用不到或只有单页需要：
+         - Valine.min.js（176 KB）：本站用的是自建评论系统，全站没有任何 new Valine 调用
+         - APlayer.min.js / Meting.min.js（62 KB）：唯一的 <meting-js> 在 links.html 里已被注释掉
+         - qrcode.min.js（19 KB）：只有 post.html 的分享卡片用到，已移到该页
+         - simplemde.min.css（10 KB）：Markdown 编辑器样式，只有后台文章编辑页需要。
+           前台既不加载 simplemde.min.js 也没有任何 new SimpleMDE，光有样式表没有意义；
+           后台走的是 admin/module/macros :: head，那里自己引了同一个文件，不受影响。
+         删除它们不影响任何现有 UI。 -->
+    <script th:src="@{/js/blog-responsive.js}" defer></script>
+    <script th:src="@{/js/blog-music-player.js}" defer></script>
+    <script th:src="@{/js/blog-theme-transition.js}" defer></script>
+    <script th:src="@{/js/page-scroll-stability.js}"></script>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
     <!--[if lt IE 9]>
-    <script src="//cdn.bootcss.com/html5shiv/r29/html5.min.js"></script>
-    <script src="//cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
+    <script th:src="@{/js/html5shiv.min.js}"></script>
+    <script th:src="@{/js/respond.min.js}"></script>
     <![endif]-->
 </head>
-<body> <!-- gtools_scp_screen_capture_injected="true" -->
+<body>
+
 <!--[if lt IE 8]>
 <div class="browsehappy" role="dialog">
     当前网页 <strong>不支持</strong> 你正在使用的浏览器. 为了正常的访问, 请 <a href="http://browsehappy.com/"
@@ -45,22 +99,22 @@
 <header id="header" class="header bg-white">
     <div class="navbar-container">
         <a class="navbar-logo" th:href="${options['blog_url']}">
-            召田最帅boy
+            <span class="air-brand-seal" aria-hidden="true">邹</span><span class="air-brand-copy"><strong th:text="${options['blog_name']}">Mayday</strong><small>技术 · 生活 · 记录</small></span>
         </a>
         <div class="navbar-menu" th:each="menu : ${menus}">
             <a th:href="${menu.menuUrl}" th:text="${menu.menuName}" th:target="${menu.menuTarget}"></a>
         </div>
-        <div class="navbar-search" onclick="">
-            <span class="icon-search"></span>
-            <form role="search" onsubmit="return false;">
-                <span class="search-box">
-                    <input type="text" id="search-inp" class="input" placeholder="请输入关键字" maxlength="30"
-                           autocomplete="off"/>
-                </span>
-            </form>
+        <!-- 搜索触发按钮 -->
+        <div class="navbar-search-wrapper">
+            <button type="button" class="search-trigger" id="search-trigger" title="搜索 (Ctrl+K)" aria-label="搜索文章">
+                <i class="fa fa-search" aria-hidden="true"></i>
+            </button>
         </div>
-        <div class="navbar-mobile-menu" onclick="">
-            <span class="icon-menu cross"><span class="middle"></span></span>
+        <button type="button" class="air-header-theme" data-air-theme aria-label="切换明暗" title="切换明暗">
+            <i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i>
+        </button>
+        <div class="navbar-mobile-menu" onclick="toggleMobileMenu(event)">
+            <span class="icon-menu"><span class="middle"></span></span>
             <ul>
                 <li th:each="menu : ${menus}">
                     <a th:href="${menu.menuUrl}" th:text="${menu.menuName}"
@@ -70,35 +124,9 @@
         </div>
     </div>
 </header>
-<!--爱心样式-->
-<script type="text/javascript">
-    var a_idx = 0;
-    jQuery(document).ready(function ($) {
-        $("body").click(function (e) {
-            var a = ["❤富强❤", "❤民主❤", "❤文明❤", "❤和谐❤", "❤自由❤", "❤平等❤", "❤公正❤", "❤法治❤", "❤爱国❤", "❤敬业❤", "❤诚信❤", "❤友善❤"];
-            var $i = $("<span></span>").text(a[a_idx]);
-            a_idx = (a_idx + 1) % a.length;
-            var x = e.pageX,
-                y = e.pageY;
-            $i.css({
-                "z-index": 999999999999999999999999999999999999999999999999999999999999999999999,
-                "top": y - 20,
-                "left": x,
-                "position": "absolute",
-                "font-weight": "bold",
-                "color": "rgb(" + ~~(255 * Math.random()) + "," + ~~(255 * Math.random()) + "," + ~~(255 * Math.random()) + ")"
-            });
-            $("body").append($i);
-            $i.animate({
-                    "top": y - 180,
-                    "opacity": 0
-                },
-                1500,
-                function () {
-                    $i.remove();
-                });
-        });
-    });
-</script>
+
+<th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+
+<th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
 </body>
 </html>

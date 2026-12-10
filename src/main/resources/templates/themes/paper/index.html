@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head('首页', null)}"></head>
+<body class="pp-page pp-home">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+
+<main class="pp-shell">
+    <div class="pp-edition-line" th:if="${articles == null or articles.pageNum <= 1}">
+        <span>个人技术刊物 <span class="pp-edition-dot">·</span> ENGINEERING NOTES</span>
+        <span>2021 — <th:block th:text="${commons.getYear()}"></th:block> <span class="pp-edition-dot">/</span> 持续记录</span>
+    </div>
+    <header class="pp-paged-heading" th:if="${articles != null and articles.pageNum > 1}">
+        <span class="pp-eyebrow">THE JOURNAL / CONTINUED</span>
+        <h1>接着读<span th:text="'第 ' + ${articles.pageNum} + ' 页'">第 2 页</span></h1>
+    </header>
+    <section class="pp-masthead" aria-label="卷首" th:if="${articles == null or articles.pageNum <= 1}">
+        <div class="pp-masthead-copy">
+            <span class="pp-eyebrow">在代码之外，多想一步</span>
+            <h1 class="pp-display">把问题看清，<br>把经验写下来<span class="pp-accent">。</span></h1>
+            <p class="pp-lead">从 Java 出发，走进系统的细节。关于技术实践、工程取舍，以及那些值得反复推敲的问题。</p>
+        </div>
+        <aside class="pp-masthead-side">
+            <span class="pp-editor-label">编者的话 <span>EDITOR'S NOTE</span></span>
+            <p class="pp-editor-note">写下实践的答案，<br>留下思考的余地。</p>
+            <p class="pp-motto">“你羡慕的生活都是你没熬过的苦。”</p>
+            <dl class="pp-stats">
+                <div><dd th:text="${articles != null ? articles.total : 0}">0</dd><dt>篇手记</dt></div>
+                <div><dd th:text="${totalCommentCount != null ? totalCommentCount : 0}">0</dd><dt>次交流</dt></div>
+                <div><dd th:text="${categoryCount != null ? categoryCount : 0}">0</dd><dt>个专题</dt></div>
+            </dl>
+        </aside>
+    </section>
+
+    <section class="pp-cover-story" th:if="${articles != null and !#lists.isEmpty(articles.list)}" th:with="lead=${articles.list[0]}" aria-label="本期头条">
+        <div class="pp-cover-caption">
+            <span class="pp-cover-number" aria-hidden="true">01</span>
+            <span class="pp-eyebrow">本期头条</span>
+            <time th:datetime="${#dates.format(lead.articleNewstime,'yyyy-MM-dd')}" th:text="${#dates.format(lead.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time>
+        </div>
+        <div class="pp-cover-copy">
+            <span class="pp-entry-category" th:text="${lead.categorysName != null and !#strings.isEmpty(lead.categorysName) ? #strings.arraySplit(lead.categorysName, ',')[0] : '技术随笔'}">技术随笔</span>
+            <h2 class="pp-cover-title"><a th:href="@{'/post/'+${lead.articleUrl}}" th:text="${lead.articleTitle}">文章标题</a></h2>
+            <p class="pp-cover-summary" th:text="${lead.articleSummary != null and !#strings.isEmpty(lead.articleSummary) ? lead.articleSummary : '关于实践、原理与工程思考的一篇手记。'}">文章摘要</p>
+            <span class="pp-cover-read">展开阅读 <span aria-hidden="true">↗</span></span>
+        </div>
+    </section>
+
+    <section class="pp-layout">
+        <div class="pp-main">
+            <div class="pp-section-head">
+                <h2>手记目录 <span>THE JOURNAL</span></h2>
+                <a th:href="@{/archives}">所有文章 ↗</a>
+            </div>
+            <div class="pp-index" th:if="${articles != null and !#lists.isEmpty(articles.list)}">
+                <article class="pp-entry" th:each="article, stat : ${articles.list}" th:if="${stat.index > 0}">
+                    <div class="pp-entry-side">
+                        <span class="pp-entry-number" aria-hidden="true" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                        <time class="pp-entry-date" th:datetime="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}" th:text="${#dates.format(article.articleNewstime,'yyyy · MM · dd')}">2026 · 01 · 01</time>
+                        <span class="pp-entry-category" th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">随笔</span>
+                    </div>
+                    <div class="pp-entry-body">
+                        <h3 class="pp-entry-title"><a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a></h3>
+                        <p class="pp-entry-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">摘要</p>
+                        <span class="pp-entry-meta"><span th:text="${article.articleViews != null ? article.articleViews : 0}">0</span> 阅读 <span aria-hidden="true">/</span> 阅读手记 ↗</span>
+                    </div>
+                </article>
+            </div>
+            <p class="pp-index-end" th:if="${articles != null and #lists.size(articles.list) == 1}">本页手记已到末尾。更多往期内容，收在时间索引里。</p>
+            <div class="pp-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}">
+                <h3>这一页，留给下一篇手记。</h3><p>新的技术记录发布后会出现在这里。</p>
+            </div>
+            <nav class="pp-pagination" th:if="${articles != null and articles.pages > 1}" aria-label="分页">
+                <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="pp-page" th:href="@{/page/{page}(page=${articles.prePage})}">上一页</a>
+                <th:block th:if="${articles.pages <= 7}">
+                    <a th:each="i : ${#numbers.sequence(1, articles.pages)}" th:classappend="${articles.pageNum == i} ? 'is-active'"
+                       class="pp-page" th:href="@{/page/{page}(page=${i})}" th:text="${i}"></a>
+                </th:block>
+                <th:block th:if="${articles.pages > 7}">
+                    <th:block th:if="${articles.pageNum <= 3}">
+                        <a th:each="i : ${#numbers.sequence(1, 4)}" th:classappend="${articles.pageNum == i} ? 'is-active'" class="pp-page" th:href="@{/page/{page}(page=${i})}" th:text="${i}"></a>
+                        <span class="pp-page pp-page-gap">…</span>
+                        <a class="pp-page" th:href="@{/page/{page}(page=${articles.pages})}" th:text="${articles.pages}"></a>
+                    </th:block>
+                    <th:block th:if="${articles.pageNum > 3 and articles.pageNum <= articles.pages - 3}">
+                        <a class="pp-page" th:href="@{/page/{page}(page=1)}">1</a>
+                        <span class="pp-page pp-page-gap">…</span>
+                        <a th:each="i : ${#numbers.sequence(articles.pageNum - 1, articles.pageNum + 1)}" th:classappend="${articles.pageNum == i} ? 'is-active'" class="pp-page" th:href="@{/page/{page}(page=${i})}" th:text="${i}"></a>
+                        <span class="pp-page pp-page-gap">…</span>
+                        <a class="pp-page" th:href="@{/page/{page}(page=${articles.pages})}" th:text="${articles.pages}"></a>
+                    </th:block>
+                    <th:block th:if="${articles.pageNum > articles.pages - 3}">
+                        <a class="pp-page" th:href="@{/page/{page}(page=1)}">1</a>
+                        <span class="pp-page pp-page-gap">…</span>
+                        <a th:each="i : ${#numbers.sequence(articles.pages - 3, articles.pages)}" th:classappend="${articles.pageNum == i} ? 'is-active'" class="pp-page" th:href="@{/page/{page}(page=${i})}" th:text="${i}"></a>
+                    </th:block>
+                </th:block>
+                <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="pp-page" th:href="@{/page/{page}(page=${articles.nextPage})}">下一页</a>
+            </nav>
+        </div>
+        <aside class="pp-rail">
+            <section class="pp-rail-block pp-reading-note">
+                <span class="pp-rail-title">关于这里</span>
+                <p>不止于把代码写出来，<br>更试着把问题看明白。</p>
+                <a class="pp-text-link" th:href="@{/archives}">从时间索引开始 ↗</a>
+            </section>
+            <section class="pp-rail-block home-project-card">
+                <h3 class="pp-rail-title">案头项目 / PROJECTS</h3>
+                <th:block th:replace="~{components/home :: projects}"></th:block>
+            </section>
+            <section class="pp-rail-block pp-side-notes">
+                <h3 class="pp-rail-title">生活注脚 / DAILY</h3>
+                <th:block th:replace="~{components/chrome :: weatherHome}"></th:block>
+                <th:block th:replace="~{components/home :: sideQuote}"></th:block>
+                <th:block th:replace="~{components/home :: sideLove}"></th:block>
+            </section>
+        </aside>
+    </section>
+</main>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block>
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<th:block th:replace="~{components/home :: homeScripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序订单')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-orders-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-shopping-bag"></i> 小程序订单</h1>
+            <p>会员卡与次数包订单（小程序虚拟支付）。未支付的订单保留 2 小时，超时自动关闭为「超时未支付」，用户也可以自己取消；关闭后收到付款仍会到账。付了款没到账的点「查单补发」；补偿或测试可以直接赠送。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">订单</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="miniapp-stats" th:unless="${miniappUnavailable == true or error != null}">
+        <div class="miniapp-stat-card">
+            <span class="miniapp-stat-icon is-green"><i class="fa fa-jpy"></i></span>
+            <span class="miniapp-stat-body">
+                <span class="miniapp-stat-label">近 24 小时到账（不含沙箱）</span>
+                <b class="miniapp-stat-value" th:text="'¥' + ${orders.revenue24hText}">¥0.00</b>
+            </span>
+        </div>
+        <div class="miniapp-stat-card">
+            <span class="miniapp-stat-icon is-orange"><i class="fa fa-line-chart"></i></span>
+            <span class="miniapp-stat-body">
+                <span class="miniapp-stat-label">近 30 天到账（不含沙箱）</span>
+                <b class="miniapp-stat-value" th:text="'¥' + ${orders.revenue30dText}">¥0.00</b>
+            </span>
+        </div>
+    </div>
+
+    <div class="tile">
+        <h3 class="tile-title">赠送会员 / 次数包</h3>
+        <p class="miniapp-muted">赠送后跳到该用户的详情页，可以看到生效的权益和当前可用次数，送错了可以在那里收回。</p>
+        <form method="post" class="form-inline miniapp-grant-form" th:action="@{/admin/miniapp/orders/grant}"
+              onsubmit="var o=this.productId.options[this.productId.selectedIndex];return confirm('确定给用户 #'+this.userId.value+' 赠送「'+o.text+'」吗？')">
+            <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+            <input class="form-control form-control-sm mr-2 mb-2" type="number" name="userId" min="1" placeholder="用户 ID" required
+                   th:value="${userId}">
+            <select class="form-control form-control-sm mr-2 mb-2" name="productId" th:disabled="${#lists.isEmpty(products)}">
+                    <option th:if="${#lists.isEmpty(products)}" value="">暂无可赠送的权益包</option>
+                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}">炊想月卡</option>
+            </select>
+            <input class="form-control form-control-sm mr-2 mb-2" type="text" name="note" maxlength="60" placeholder="备注（选填）">
+            <button class="btn btn-sm btn-primary mb-2" type="submit" th:disabled="${#lists.isEmpty(products)}"><i class="fa fa-gift"></i> 赠送</button>
+        </form>
+    </div>
+
+    <div class="tile" th:with="extra=${'&status=' + (status ?: '') + '&env=' + (env ?: '') + (userId != null ? '&userId=' + userId : '')}">
+        <nav class="admin-filter-tabs" aria-label="订单状态筛选">
+            <a th:href="@{/admin/miniapp/orders(env=${env},userId=${userId})}" th:classappend="${status == null or status == ''} ? 'active' : ''">全部</a>
+            <a th:href="@{/admin/miniapp/orders(status='DELIVERED',env=${env},userId=${userId})}" th:classappend="${status == 'DELIVERED'} ? 'active' : ''">已到账</a>
+            <a th:href="@{/admin/miniapp/orders(status='CREATED',env=${env},userId=${userId})}" th:classappend="${status == 'CREATED'} ? 'active' : ''">未支付</a>
+            <a th:href="@{/admin/miniapp/orders(status='REFUNDED',env=${env},userId=${userId})}" th:classappend="${status == 'REFUNDED'} ? 'active' : ''">已退款</a>
+            <a th:href="@{/admin/miniapp/orders(status='EXPIRED',env=${env},userId=${userId})}" th:classappend="${status == 'EXPIRED'} ? 'active' : ''">超时未支付</a>
+            <a th:href="@{/admin/miniapp/orders(status='CANCELLED',env=${env},userId=${userId})}" th:classappend="${status == 'CANCELLED'} ? 'active' : ''">已取消</a>
+        </nav>
+        <form class="form-inline miniapp-filter-form mb-3" method="get" th:action="@{/admin/miniapp/orders}">
+            <input type="hidden" name="status" th:value="${status}">
+            <input class="form-control form-control-sm mr-2 mb-2" type="number" name="userId" min="1" placeholder="用户 ID" th:value="${userId}">
+            <select class="form-control form-control-sm mr-2 mb-2" name="env">
+                <option value="" th:selected="${env == null or env == ''}">现网 + 沙箱</option>
+                <option value="0" th:selected="${env == '0'}">只看现网</option>
+                <option value="1" th:selected="${env == '1'}">只看沙箱</option>
+            </select>
+            <button class="btn btn-sm btn-outline-primary mb-2" type="submit"><i class="fa fa-search"></i> 筛选</button>
+            <a class="btn btn-sm btn-link mb-2" th:if="${userId != null or (env != null and env != '')}" th:href="@{/admin/miniapp/orders(status=${status})}">清除</a>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>单号</th>
+                    <th>用户</th>
+                    <th>商品</th>
+                    <th>实收</th>
+                    <th>状态</th>
+                    <th>下单时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${orders.page == null or orders.page.empty}">
+                    <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到订单。' : '没有符合条件的订单。'">还没有订单。</div></td>
+                </tr>
+                <tr th:each="o : ${orders.page.list}">
+                    <td data-label="单号"><span class="miniapp-break" th:text="${o.outTradeNo}"
+                              th:title="${o.transactionId != null} ? ('支付单号 ' + ${o.transactionId}) : ''">cx...</span>
+                        <span class="badge badge-secondary" th:if="${o.sandbox}">沙箱</span></td>
+                    <td data-label="用户"><a th:href="@{/admin/miniapp/users/{id}(id=${o.userId})}"><strong th:text="${o.username != null ? o.username : ('#' + o.userId)}">user</strong></a>
+                        <div class="miniapp-muted" th:text="'#' + ${o.userId}">#1</div></td>
+                    <td data-label="商品" th:text="${o.productName != null ? o.productName : o.productId}">月卡</td>
+                    <td data-label="实收" class="admin-nowrap">
+                        <span th:text="'¥' + ${o.paidText}">¥12.00</span>
+                        <div class="miniapp-muted" th:if="${o.paidDiffers}" th:text="'标价 ¥' + ${o.priceText}">标价</div>
+                    </td>
+                    <td data-label="状态" class="admin-nowrap">
+                        <span class="badge badge-success" th:if="${o.status == 'DELIVERED'}" th:text="${o.statusText}">已到账</span>
+                        <span class="badge badge-danger" th:if="${o.status == 'REFUNDED'}" th:text="${o.statusText}">已退款</span>
+                        <span class="badge badge-warning" th:if="${o.status == 'CREATED'}" th:text="${o.statusText}">未支付</span>
+                        <span class="badge badge-light" th:if="${o.closed}" th:text="${o.statusText}">超时未支付</span>
+                        <div class="miniapp-muted" th:if="${o.closed and o.updatedAt != null}" th:text="'关闭 ' + ${o.updatedAtText}">time</div>
+                        <div class="miniapp-muted" th:if="${o.status == 'REFUNDED' and o.refundedAt != null}" th:text="'退款 ' + ${o.refundedAtText}">time</div>
+                        <div class="miniapp-muted" th:if="${o.status == 'DELIVERED' and o.paidAt != null}"
+                             th:text="'支付 ' + ${o.paidAtText} + (${o.deliverSourceText} != '' ? ' · ' + ${o.deliverSourceText} : '')">time</div>
+                    </td>
+                    <td data-label="下单时间" class="admin-nowrap" th:text="${o.createdAtText}">time</td>
+                    <td data-label="操作">
+                        <form method="post" class="miniapp-inline-form" th:if="${o.status == 'CREATED' or o.closed}"
+                              th:action="@{/admin/miniapp/orders/{no}/sync(no=${o.outTradeNo})}">
+                            <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                            <input type="hidden" name="status" th:value="${status}">
+                            <input type="hidden" name="env" th:value="${env}">
+                            <input type="hidden" name="userId" th:value="${userId}">
+                            <input type="hidden" name="page" th:value="${orders.page.pageNum}">
+                            <button class="btn btn-sm btn-outline-primary" type="submit"><i class="fa fa-refresh"></i> 查单补发</button>
+                        </form>
+                        <span class="miniapp-muted" th:unless="${o.status == 'CREATED' or o.closed}">-</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:replace="~{admin/module/macros :: pageMiniapp(${orders.page}, '/admin/miniapp/orders', ${extra})}"></div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

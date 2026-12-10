@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  主题共用的 <head> 片段（纸墨、画报用；云笺保留自己的 header.html）。
+  meta：SEO/分享信息由 IndexInterceptor 算好放在 seo 里（见 SeoMeta），这里只负责输出。
+  assets：功能组件依赖的基础样式与脚本——Semantic 子集（含 normalize 与 html{font-size:14px} 的 rem 基准）、
+  Font Awesome 子集、正文字体、播放器、提示框、代码高亮、组件基础样式（themes/shared/components.css）。
+  各主题自己的 theme.css 在 assets 之后加载。
+*/-->
+<head>
+<th:block th:fragment="navigation">
+    <link rel="stylesheet" th:href="@{/css/blog-navigation.css(v='20261204-local-navigation')}">
+    <script th:src="@{/js/site-navigation.js(v='20261204-local-navigation')}"></script>
+</th:block>
+<th:block th:fragment="meta(title, keywords)">
+    <meta charset="utf-8"/>
+    <meta name="comment-csrf" th:content="${commentCsrfToken}"/>
+    <meta name="ai-page-token" th:content="${aiRequestToken}"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1"/>
+    <meta name="renderer" content="webkit"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+    <meta http-equiv="Cache-Control" content="no-transform"/>
+    <meta http-equiv="Cache-Control" content="no-siteapp"/>
+    <meta name="author" th:content="${options['blog_name']}">
+    <meta name="keywords"
+          th:content="${title + (keywords != null and !#strings.isEmpty(keywords) ? ',' + keywords : '') + (options['seo_keyword'] != null and !#strings.isEmpty(options['seo_keyword']) ? ',' + options['seo_keyword'] : '')}"/>
+    <meta name="description" th:content="${seo != null ? seo.description : (article != null ? article.articleSummary : '')}"/>
+    <link rel="canonical" th:if="${seo != null and seo.canonical != null}" th:href="${seo.canonical}"/>
+    <meta name="robots" content="noindex, follow" th:if="${seo != null and seo.noindex}"/>
+    <th:block th:if="${seo != null}">
+        <meta property="og:site_name" th:content="${options['blog_name']}"/>
+        <meta property="og:type" th:content="${seo.ogType}"/>
+        <meta property="og:title" th:content="${title == '首页' ? options['blog_name'] : title}"/>
+        <meta property="og:description" th:content="${seo.description}"/>
+        <meta property="og:url" th:if="${seo.canonical != null}" th:content="${seo.canonical}"/>
+        <meta property="og:image" th:if="${seo.ogImage != null}" th:content="${seo.ogImage}"/>
+        <meta name="twitter:card" th:content="${seo.ogImage != null ? 'summary_large_image' : 'summary'}"/>
+    </th:block>
+    <link rel="alternate" type="application/rss+xml" th:title="${options['blog_name']}" href="/feed"/>
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}"/>
+    <meta name="blog-theme" th:content="${blogTheme != null ? blogTheme : 'pinghsu'}"/>
+    <title th:text="${title == '首页' ? options['blog_name'] : title + ' - ' + options['blog_name']}">标题</title>
+</th:block>
+
+<th:block th:fragment="assets" th:with="listing=${articles != null or archivesHtml != null}">
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+    <!--/* 各主题使用自己的系统字体栈；共享层不再预下载未使用的大体积中文字体。 */-->
+    <!--/* 流萤顶栏的搜索、明暗切换、首页等图标都是 FontAwesome 4（10 KB），每页首屏都用到；不预加载要等样式表解析完才去下，
+          图标比文字晚出来（Lighthouse 估 1~1.7 秒）。fa6 两个只在折叠线以下或个别页面用，不预加载。地址必须和样式表里的一字不差 */-->
+    <link rel="preload" th:if="${blogTheme == 'firefly' or blogTheme == 'journal'}" href="/fonts/fontawesome/fa4.woff2?v=20260914a" as="font" type="font/woff2" crossorigin="anonymous">
+    <script th:src="@{/js/jquery.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/css/semantic-subset.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/fontawesome-subset.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-fonts.css}">
+    <link rel="stylesheet" th:href="@{/css/focus-reset.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-music-player.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/plugins/toast/jquery.toast.css}">
+    <link th:unless="${listing}" rel="stylesheet" th:href="@{/css/hljs/atom-one-dark.min.css}">
+    <link th:unless="${listing}" rel="stylesheet" th:href="@{/css/comment-photo.css}">
+    <link rel="stylesheet" th:href="@{/css/back-to-top.css}">
+    <link th:unless="${listing}" rel="stylesheet" th:href="@{/css/comment-overlays.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/shared/components.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/shared/experience.css}">
+    <script th:src="@{/js/blog-experience.js(v='20261031-copy')}" defer></script>
+    <script th:src="@{/js/blog-responsive.js}" defer></script>
+    <script th:src="@{/js/blog-music-player.js}" defer></script>
+    <script th:src="@{/js/blog-theme-transition.js}" defer></script>
+    <!--/* 五套新主题共用的壳子行为（代码高亮、菜单开合、按钮转发…），必须在各主题自己的 /js/themes/<主题>.js 之前 */-->
+    <script th:src="@{/js/themes/theme-kit.js}" defer></script>
+    <script th:src="@{/js/page-scroll-stability.js}"></script>
+</th:block>
+
+<!-- Shared components load after each theme so dialogs and inputs form one coherent family. -->
+<th:block th:fragment="refresh">
+    <link rel="stylesheet" th:href="@{/css/site-components.css}">
+    <link th:unless="${articles != null or archivesHtml != null}" rel="stylesheet" th:href="@{/css/comment-emoji-optical.css}">
+</th:block>
+</head>
+</html>

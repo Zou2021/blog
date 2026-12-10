@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -20,7 +21,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("article_comments")
-public class Comments {
+public class Comments implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
     private String nickname;
@@ -43,4 +44,32 @@ public class Comments {
     private List<Comments> replyComments = new ArrayList<>();
     @TableField(exist = false)
     private Comments parentComment;
+    @TableField(exist = false)
+    private Long replyCount;
+    @TableField(exist = false)
+    private Integer threadId;
+
+    /**
+     * 审核状态（不持久化到数据库，仅用于业务逻辑）
+     * 持久化状态由 CommentAuditStatusCodec 兼容编码在 ip 字段中。
+     */
+    @TableField(exist = false)
+    private Integer auditStatus;
+
+    /**
+     * 审核失败或拒绝原因（不持久化，仅供后台展示）
+     */
+    @TableField(exist = false)
+    private String auditReason;
+
+    /** Public role derived from server-persisted origin, never supplied by a comment client. */
+    @TableField(exist = false)
+    private String authorRole;
+
+    /**
+     * 页面上显示的头像（站内图床头像走缩略图）。只读、不入库；身份判定仍用 {@link #avatar}。
+     */
+    public String getAvatarThumb() {
+        return com.zou.blog.util.QiniuImageUrl.avatar(avatar);
+    }
 }

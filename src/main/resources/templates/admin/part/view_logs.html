@@ -1,37 +1,51 @@
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
 <title>所有日志</title>
 <link rel="stylesheet" type="text/css"
 	href="/plugins/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
 <link rel="stylesheet" type="text/css" href="/plugins/vali/css/main.css">
+<link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body>
+<body class="admin-standalone">
+<header class="admin-part-heading"><p>工作台记录</p><h1>操作日志</h1></header>
 <div class="container-fluid">
 <div class="row mt-3">
   <div class="col-md-12">
 	<div class="tile">
-	   <div class="table-responsive">
-			<table class="table table-striped table-bordered table-hover">
+	   <div class="table-responsive" tabindex="0" role="region" aria-label="操作日志">
+			<table class="table table-striped table-bordered table-hover admin-responsive-table">
+				<thead>
 				<tr>
-					<td>事件</td>
-					<td>结果</td>
-					<td>IP</td>
-					<td>时间</td>
+					<th scope="col">事件</th>
+					<th scope="col">结果</th>
+					<th scope="col">IP</th>
+					<th scope="col">时间</th>
 				</tr>
+				</thead>
+				<tbody>
 				<tr th:each="log : ${logs.list}">
-					<td th:text="${log?.logTitle}"></td>
-            		<td th:text="${log?.logContent}"></td>
-            		<td th:text="${log?.logIp}"></td>
-            		<td th:text="${#dates.format(log?.logDate,'yyyy/MM/dd HH:mm:ss')}"></td>
+					<td data-label="事件" th:text="${log?.logTitle}"></td>
+					<td data-label="结果" th:text="${log?.logContent}"></td>
+					<td data-label="IP" th:text="${log?.logIp}"></td>
+					<td data-label="时间" th:text="${#dates.format(log?.logDate,'yyyy/MM/dd HH:mm:ss')}"></td>
 				</tr>
-				<tr th:unless="${logs.list.total} != 0">
-							<td th:text="暂无日志" th:attr="colspan='4',align='center'" ></td>
+				<tr th:if="${logs.total == 0}">
+					<td colspan="4" class="text-center">暂无日志</td>
 				</tr>
+				</tbody>
 			</table>
 		</div>
 	</div>
-		 <div th:replace="admin/module/macros :: pageAdminNav(${logs})"></div>	
+		 <div th:replace="~{admin/module/macros :: pageAdminNav(${logs})}"></div>	
 	</div>
 </div>
 </div>

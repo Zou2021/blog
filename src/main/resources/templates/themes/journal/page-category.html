@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/journal/header :: head(${type == '搜索' ? (#strings.isEmpty(keywords) ? '搜索文章' : '搜索：' + keywords) : keywords}, null)}"></head>
+<body class="ff-page ff-category">
+<th:block th:replace="~{themes/journal/header :: nav}"></th:block>
+<th:block th:replace="~{themes/journal/header :: banner('page', ${type == '搜索'} ? (${#strings.isEmpty(keywords)} ? '搜索' : ('搜索：' + ${keywords})) : ${keywords}, null, ${ff != null ? ff.bannerCover : null})}"></th:block>
+
+<main class="ff-grid">
+    <th:block th:replace="~{themes/journal/header :: leftSide(false)}"></th:block>
+    <section class="ff-center">
+        <div class="ff-page-intro ff-results-intro"><p th:if="${!commons.is_empty(articles)}" th:text="${type == '搜索' ? '找到 ' + articles.total + ' 篇相关文章' : '共 ' + articles.total + ' 篇文章'}">相关文章</p><p th:if="${commons.is_empty(articles)}">换一个关键词，或从分类和归档继续浏览。</p></div>
+        <th:block th:replace="~{themes/journal/header :: catBar}"></th:block>
+        <section class="ff-card ff-empty" th:if="${commons.is_empty(articles)}">
+            <!--/* 关键词为空（直接打开 /search）：页头只写「搜索」，这里提示打开顶栏搜索，不说「没有找到」 */-->
+            <th:block th:if="${type == '搜索' and #strings.isEmpty(keywords)}">
+                <span class="ff-empty-mark" aria-hidden="true">⌕</span><h2>搜索文章</h2>
+                <p>点开顶栏搜索，输入关键词即可查找文章。</p>
+            </th:block>
+            <th:block th:unless="${type == '搜索' and #strings.isEmpty(keywords)}">
+            <h2 th:text="${type == '搜索'} ? '没有找到相关文章' : '这里还没有文章'">没有找到相关文章</h2>
+            <p th:text="${type == '搜索'} ? '换个关键词试试，标题、摘要和正文都会搜。' : (${type == '标签'} ? '作者还没有写过带这个标签的文章。' : '作者还没有在这个分类下写东西。')"></p>
+            </th:block>
+            <div class="ff-actions"><a href="/" class="ff-btn-regular">返回首页</a><a href="/archives" class="ff-btn-regular">浏览文章归档</a></div>
+        </section>
+        <div class="ff-post-grid" th:unless="${commons.is_empty(articles)}">
+            <article class="ff-card ff-post-card" th:each="article, stat : ${articles.list}"
+                     th:classappend="${(article.articleThumbnail == null or #strings.isEmpty(article.articleThumbnail)) ? 'no-cover' : ''}">
+                <a class="ff-post-cover" th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}"
+                   th:href="@{'/post/'+${article.articleUrl}}" aria-hidden="true" tabindex="-1">
+                    <img th:src="${article.articleThumbnailCard}" th:srcset="${commons.coverSrcset(article.articleThumbnail)}" sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 45vw, 480px" alt="" th:attr="loading=${stat.index < 2 ? 'eager' : 'lazy'}" decoding="async">
+                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                </a>
+                <div class="ff-post-body">
+                    <h2 class="ff-post-title cat-card-title" th:data-snippet="${article.searchSnippet}" th:data-summary="${article.articleSummary}" th:data-title="${article.articleTitle}">
+                        <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a>
+                    </h2>
+                    <div class="ff-meta">
+                        <span class="ff-meta-item"><i class="ff-meta-icon fa fa-calendar-o" aria-hidden="true"></i><time th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">2026-01-01</time></span>
+                        <span class="ff-meta-item"><i class="ff-meta-icon fa fa-eye" aria-hidden="true"></i><span th:text="${article.articleViews != null ? article.articleViews : 0} + ' 阅读'">0 阅读</span></span>
+                    </div>
+                    <p class="ff-post-desc cat-card-desc" th:text="${article.searchSnippet != null and !#strings.isEmpty(article.searchSnippet) ? article.searchSnippet : article.articleSummary}">摘要</p>
+                </div>
+            </article>
+        </div>
+        <nav class="ff-pager" th:if="${!commons.is_empty(articles) and articles.pages > 1}" aria-label="分页">
+            <a class="ff-page-btn" th:if="${articles.hasPreviousPage}" th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}" aria-label="上一页"><i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            <!--/* 没有上一页：不带 href（键盘和读屏不再当成可点的链接），role=link 让 aria-label 合法 */-->
+            <a class="ff-page-btn is-disabled" th:unless="${articles.hasPreviousPage}" role="link" aria-disabled="true" aria-label="上一页"><i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            <span class="ff-page-btn is-active" th:text="${articles.pageNum}">1</span>
+            <span class="ff-page-total" th:text="'/ ' + ${articles.pages}">/ 1</span>
+            <a class="ff-page-btn" th:if="${articles.hasNextPage}" th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}" aria-label="下一页"><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            <a class="ff-page-btn is-disabled" th:unless="${articles.hasNextPage}" role="link" aria-disabled="true" aria-label="下一页"><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+        </nav>
+    </section>
+</main>
+
+<th:block th:replace="~{themes/journal/footer :: footer}"></th:block>
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+</body>
+</html>

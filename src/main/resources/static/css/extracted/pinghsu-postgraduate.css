@@ -1,0 +1,108 @@
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: #f8fafc;
+            background:
+                linear-gradient(135deg, rgba(19, 34, 56, .82), rgba(23, 43, 77, .76)),
+                url("https://media.example.com/blog-static/postgraduate/bg-61a1cf3ca7.png?imageMogr2/thumbnail/1920x/quality/78/format/webp/ignore-error/1") center / cover fixed;
+            font-family: var(--blog-font-sans);
+            overflow-x: hidden;
+        }
+
+        .countdown-card {
+            width: min(760px, 100%);
+            padding: clamp(24px, 6vw, 48px);
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 24px;
+            background: rgba(15, 23, 42, .48);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .32);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 7vw, 56px);
+            line-height: 1.12;
+            letter-spacing: 0;
+        }
+
+        .countdown-card p {
+            margin: 0 0 28px;
+            color: rgba(248, 250, 252, .78);
+            font-size: clamp(15px, 3.4vw, 18px);
+            line-height: 1.8;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .time-cell {
+            min-width: 0;
+            padding: 18px 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .12);
+            text-align: center;
+        }
+
+        .time-cell b {
+            display: block;
+            font-size: clamp(28px, 8vw, 52px);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-cell span {
+            display: block;
+            margin-top: 8px;
+            color: rgba(248, 250, 252, .7);
+            font-size: 14px;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .card-actions button {
+            min-height: 42px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, .28);
+            border-radius: 999px;
+            color: #f8fafc;
+            background: rgba(255, 255, 255, .12);
+            cursor: pointer;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 16px;
+                background-attachment: scroll;
+            }
+
+            .time-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }

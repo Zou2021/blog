@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{themes/pinghsu/header :: header('友情链接', null)}"></div>
+<body class="airjournal-page friends-page">
+<link rel="stylesheet" th:href="@{/css/friends.css}">
+
+<div>
+    <th:block th:replace="~{components/friends :: directory}"></th:block>
+    <th:block th:replace="~{themes/pinghsu/footer :: footer}"></th:block>
+</div>
+</body></html>

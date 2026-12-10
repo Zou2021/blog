@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  文章页组件：目录、上一篇/下一篇、分享入口、版权、赞赏、分享海报弹窗、自定义提示、AI 助手、脚本。
+  脚本契约：article-toc.js（#post-toc-left / #post-toc-list / #post-toc-label / #article-content）、
+  article-reading-progress.js（#post-toc-progress-value）、
+  article-share.js（分享：#shareBtn / #desktopShareBtn / #articleHref / #shareImageModal 及其内部 id、#custom-alert 系列）、
+  article-copyright-tooltip.js（.copyright-text）、
+  article-ai-chat.js（#aiChat* 全部 id）。
+*/-->
+<body>
+
+<th:block th:fragment="toc">
+    <aside class="post-toc-left" id="post-toc-left" aria-label="文章目录">
+        <nav class="post-toc-card">
+            <div class="post-toc-title">
+                <span class="post-toc-heading">
+                    <i class="fa fa-list-ul" aria-hidden="true"></i>
+                    <span id="post-toc-label">目录</span>
+                </span>
+                <span class="post-toc-progress">已读 <strong id="post-toc-progress-value">0%</strong></span>
+            </div>
+            <ol class="post-toc-list" id="post-toc-list"></ol>
+        </nav>
+    </aside>
+</th:block>
+
+<th:block th:fragment="readingNav">
+    <nav class="post-reading-nav" aria-label="文章翻页" th:if="${previousArticle != null or nextArticle != null}">
+        <a class="post-reading-nav-card post-reading-nav-previous" th:if="${previousArticle != null}"
+           th:href="@{/post/{url}(url=${previousArticle.articleUrl})}">
+            <img class="post-reading-nav-thumb" th:if="${previousArticle.articleThumbnail != null and !#strings.isEmpty(previousArticle.articleThumbnail)}"
+                 th:src="${previousArticle.articleThumbnail}" th:srcset="${commons.coverSrcset(previousArticle.articleThumbnail)}"
+                 sizes="(max-width: 767px) calc(100vw - 32px), 480px" width="480" height="150" alt="" loading="lazy" decoding="async">
+            <span class="post-reading-nav-label"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一篇</span>
+            <strong th:text="${previousArticle.articleTitle}"></strong>
+            <span class="post-reading-nav-meta"><i class="fa fa-eye" aria-hidden="true"></i> <span th:text="${previousArticle.articleViews}+' 次浏览'"></span></span>
+        </a>
+        <a class="post-reading-nav-card post-reading-nav-next" th:if="${nextArticle != null}"
+           th:href="@{/post/{url}(url=${nextArticle.articleUrl})}">
+            <img class="post-reading-nav-thumb" th:if="${nextArticle.articleThumbnail != null and !#strings.isEmpty(nextArticle.articleThumbnail)}"
+                 th:src="${nextArticle.articleThumbnail}" th:srcset="${commons.coverSrcset(nextArticle.articleThumbnail)}"
+                 sizes="(max-width: 767px) calc(100vw - 32px), 480px" width="480" height="150" alt="" loading="lazy" decoding="async">
+            <span class="post-reading-nav-label">下一篇 <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+            <strong th:text="${nextArticle.articleTitle}"></strong>
+            <span class="post-reading-nav-meta"><i class="fa fa-eye" aria-hidden="true"></i> <span th:text="${nextArticle.articleViews}+' 次浏览'"></span></span>
+        </a>
+    </nav>
+</th:block>
+
+<th:block th:fragment="readingActions">
+    <div class="post-reading-actions">
+        <a class="post-reading-action" href="#comment-form">
+            <i class="fa fa-comments" aria-hidden="true"></i>
+            <span th:text="${commentCount}+' 条评论'"></span>
+        </a>
+        <button type="button" id="desktopShareBtn" class="post-reading-action">
+            <i class="fa fa-share-alt" aria-hidden="true"></i>
+            <span>分享文章</span>
+        </button>
+    </div>
+    <div class="share-btn-container">
+        <a id="articleHref" th:href="@{/post/{url}(url=${article.articleUrl})}" hidden></a>
+        <button type="button" id="shareBtn" class="share-btn">
+            <span class="share-btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+            </span>
+            <span class="share-btn-text">分享</span>
+        </button>
+    </div>
+</th:block>
+
+<th:block th:fragment="copyright">
+    <p class="post-info">
+        <span class="copyright-text" title="本站文章除注明转载/出处外，均为本站原创或翻译，转载前请务必署名，转载请标明出处。">本站文章除注明转载/出处外，均为本站原创或翻译，转载前请务必署名，转载请标明出处。</span>
+        <br/>最后编辑时间为: <th:block th:text="${#dates.format(article.articleUpdatetime,'yyyy/MM/dd HH:mm:ss')}"/>
+    </p>
+</th:block>
+
+<th:block th:fragment="reward"></th:block>
+
+<th:block th:fragment="shareModal">
+    <!--/* 海报上的封面、分类、标签、字数、阅读时长从这里的 data-* 取（article-share.js collectPosterData）；
+          弹窗只留海报和两个按钮，原来标题下、右栏里的几段说明文字删掉（2026-10-03） */-->
+    <div id="shareImageModal" class="share-image-modal" role="dialog" aria-modal="true" aria-labelledby="shareImageTitle" aria-hidden="true"
+         th:attr="data-cover=${article.articleThumbnail},data-category=${article.categorysName},data-tags=${article.tagsName},data-read-time=${readTime},data-words=${article.articleContentMd != null ? #strings.length(article.articleContentMd) : null}">
+        <div class="share-image-content" role="document">
+            <div class="share-image-header">
+                <h3 id="shareImageTitle" class="share-image-title">分享这篇文章</h3>
+                <button id="closeShareModalBtn" class="share-image-close" type="button" aria-label="关闭分享卡片">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="share-image-body">
+                <div id="shareImagePreviewShell" class="share-image-preview-shell is-loading">
+                    <div id="shareImagePreviewStatus" class="share-image-preview-status" role="status">
+                        <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
+                        <span>正在生成</span>
+                    </div>
+                    <canvas id="shareImageCanvas" width="375" height="600" aria-label="文章分享卡片预览"></canvas>
+                </div>
+                <div class="share-image-actions">
+                    <button id="copyShareLinkBtn" class="share-image-btn secondary" type="button">
+                        <i class="fas fa-link" aria-hidden="true"></i><span aria-live="polite">复制链接</span>
+                    </button>
+                    <button id="downloadImageBtn" class="share-image-btn primary" type="button" disabled>
+                        <i class="fas fa-download" aria-hidden="true"></i><span>保存图片</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="customAlert">
+    <div id="custom-alert" class="custom-alert" style="display: none;">
+        <div class="custom-alert-card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" class="custom-alert-icon" aria-hidden="true">
+                <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,20c-4.41,0-8-3.59-8-8s3.59-8,8-8 s8,3.59,8,8S16.41,20,12,20z"/>
+                <path d="M10 15.5l-3.5-3.5 1.4-1.4 2.1 2.1 5.6-5.6 1.4 1.4z"/>
+            </svg>
+            <h3 id="alert-title">操作成功</h3>
+            <p id="alert-message"></p>
+            <button id="alert-confirm" type="button">我知道了</button>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="aiChat">
+    <div class="ai-chat-widget" id="aiChatWidget">
+        <button class="ai-chat-toggle" id="aiChatToggle" type="button" aria-label="打开文章助手" aria-controls="aiChatWindow" aria-expanded="false">
+            <div class="ai-chat-toggle-inner"></div>
+            <img src="/static/img/bot.png" alt="AI助手" class="ai-chat-toggle-icon">
+            <span class="ai-chat-badge" id="aiChatBadge" style="display: none;">0</span>
+        </button>
+        <div class="ai-chat-window" id="aiChatWindow" role="dialog" aria-labelledby="aiChatTitle" aria-hidden="true">
+            <div class="ai-chat-resize-handle" id="aiChatResizeHandle" title="调整窗口大小"></div>
+            <div class="ai-chat-header">
+                <div class="ai-chat-header-info">
+                    <div class="ai-chat-avatar"><img src="/static/img/bot.png" alt="AI助手"></div>
+                    <div>
+                        <div class="ai-chat-title" id="aiChatTitle">文章助手</div>
+                        <div class="ai-chat-subtitle">已读取当前文章，可直接提问</div>
+                    </div>
+                </div>
+                <div class="ai-chat-header-actions">
+                    <button class="ai-chat-header-btn" id="aiChatClearBtn" type="button" title="清空对话" aria-label="清空对话"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                    <button class="ai-chat-header-btn" id="aiChatCloseBtn" type="button" title="关闭文章助手" aria-label="关闭文章助手"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div class="ai-chat-messages" id="aiChatMessages">
+                <div class="ai-chat-welcome" id="aiChatWelcome">
+                    <div class="ai-chat-welcome-card">
+                        <div class="ai-chat-welcome-profile">
+                            <div class="ai-chat-welcome-icon"><img src="/static/img/bot.png" alt=""></div>
+                            <div>
+                                <div class="ai-chat-welcome-title">嗨，我已经读完这篇文章</div>
+                                <div class="ai-chat-welcome-text">可以帮你梳理重点、解释概念，也可以继续追问文中的技术细节。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="ai-chat-scroll-bottom" id="aiChatScrollBottom" type="button" title="滚动到最新回复" aria-label="滚动到最新回复"><i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+            <div class="ai-chat-input-area">
+                <div class="ai-chat-composer-head">
+                    <label class="ai-chat-input-label" for="aiChatInput">围绕本文提问</label>
+                    <span class="ai-chat-input-hint">Shift + Enter 换行</span>
+                </div>
+                <div class="ai-chat-quick-questions" id="aiChatQuickQuestions" aria-label="快捷问题">
+                    <button class="ai-chat-quick-btn" type="button" data-question="这篇文章主要讲了什么？">文章概要</button>
+                    <button class="ai-chat-quick-btn" type="button" data-question="请总结一下核心观点">核心观点</button>
+                    <button class="ai-chat-quick-btn" type="button" data-question="有哪些重要的技术细节？">技术细节</button>
+                    <button class="ai-chat-quick-btn" type="button" data-question="这篇文章适合什么人群阅读？">适合人群</button>
+                </div>
+                <div class="ai-chat-input-wrapper">
+                    <textarea class="ai-chat-input" id="aiChatInput" placeholder="输入问题" rows="1"></textarea>
+                    <button class="ai-chat-send-btn" id="aiChatSendBtn" type="button" aria-label="发送问题" disabled><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:inline="javascript">window.BLOG_POST_ARTICLE_ID = [[${article?.id}]];</script>
+    <script th:src="@{/js/article-ai-chat.js(v='20261203-audit')}"></script>
+</th:block>
+
+<!-- 文章功能脚本：目录、版权提示、分享、阅读进度、手机顶栏、代码块、Mermaid、Markdown（文章助手用；markdown-math 摘公式） -->
+<th:block th:fragment="articleScripts">
+    <script th:src="@{/js/article-toc.js}"></script>
+    <script th:src="@{/js/article-copyright-tooltip.js}"></script>
+    <script th:src="@{/js/qrcode.min.js}" defer></script>
+    <script th:src="@{/js/article-share.js}"></script>
+    <script th:src="@{/js/article-reading-progress.js}"></script>
+    <script th:src="@{/js/article-mobile-header.js}"></script>
+    <script th:src="@{/js/article-code-blocks.js}"></script>
+    <script type="module" th:src="@{/js/article-mermaid.js}"></script>
+    <script th:src="@{/js/article-math.js}" defer></script>
+    <script th:src="@{/js/marked.min.js}" defer></script>
+    <script th:src="@{/js/markdown-math.js}" defer></script>
+</th:block>
+</body>
+</html>

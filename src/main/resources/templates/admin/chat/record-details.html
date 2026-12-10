@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><body>
+<dl th:fragment="users" class="record-properties">
+                                    <dt>ID</dt><dd>{{ row.id }}</dd>
+                                    <dt>头像</dt><dd><el-avatar :src="row.avatar || ''" icon="el-icon-user-solid" size="medium" class="user-avatar"></el-avatar></dd>
+                                    <dt>用户名</dt><dd>{{ row.username }}</dd>
+                                    <dt>昵称</dt><dd>{{ row.nickname }}</dd>
+                                    <dt>邮箱</dt><dd>{{ row.email }}</dd>
+                                    <dt>手机号</dt><dd>{{ row.phone }}</dd>
+                                    <dt>状态</dt><dd><span class="status-tag" :class="row.status === 1 ? 'enabled' : 'disabled'">
+                                    {{ row.status === 1 ? '启用' : '禁用' }}
+                                </span></dd>
+                                    <dt>角色</dt><dd>{{ row.role }}</dd>
+                                    <dt>上次登录时间</dt><dd>{{ formatDateTime(row.lastLoginTime) }}</dd>
+                                    <dt>上次登录IP</dt><dd>{{ row.lastLoginIp }}</dd>
+                            </dl>
+
+<dl th:fragment="sessions" class="record-properties">
+                                    <dt>ID</dt><dd>{{ row.id }}</dd>
+                                    <dt>会话标题</dt><dd>{{ row.title }}</dd>
+                                    <dt>用户ID</dt><dd>{{ row.userId }}</dd>
+                                    <dt>模型</dt><dd>{{ row.model }}</dd>
+                                    <dt>创建时间</dt><dd>{{ formatDateTime(row.createTime) }}</dd>
+                            </dl>
+
+<dl th:fragment="shares" class="record-properties">
+                                    <dt>ID</dt><dd>{{ row.id }}</dd>
+                                    <dt>分享码</dt><dd><span class="share-code">{{ row.shareCode }}</span></dd>
+                                    <dt>会话标题</dt><dd>{{ row.sessionTitle }}</dd>
+                                    <dt>用户ID</dt><dd>{{ row.userId }}</dd>
+                                    <dt>访问次数</dt><dd>{{ row.viewCount }}</dd>
+                                    <dt>状态</dt><dd><span class="status-tag" :class="row.status === 1 ? 'active' : 'inactive'">
+                                    {{ row.status === 1 ? '有效' : '失效' }}
+                                </span></dd>
+                                    <dt>创建时间</dt><dd>{{ formatDateTime(row.createTime) }}</dd>
+                            </dl>
+
+<dl th:fragment="coupons" class="record-properties">
+                                    <dt>ID</dt><dd>{{ row.id }}</dd>
+                                    <dt>券码</dt><dd><span class="coupon-code">{{ row.code }}</span>
+                                <el-button type="text" size="mini" icon="el-icon-document-copy" @click="copyCode(row.code)"></el-button></dd>
+                                    <dt>兑换天数</dt><dd>{{ row.days }} 天</dd>
+                                    <dt>状态</dt><dd><span class="status-tag" :class="getStatusClass(row.status)">
+                                    {{ getStatusText(row.status) }}
+                                </span></dd>
+                                    <dt>兑换用户</dt><dd><div v-if="row.userId">
+                                    <div>{{ row.userName || '未知用户' }}</div>
+                                    <div style="font-size: 12px; color: #909399;">ID: {{ row.userId }}</div>
+                                </div>
+                                <span v-else style="color: #c0c4cc;">-</span></dd>
+                                    <dt>兑换时间</dt><dd>{{ row.exchangeTime ? formatDateTime(row.exchangeTime) : '-' }}</dd>
+                                    <dt>备注</dt><dd>{{ row.remark }}</dd>
+                                    <dt>创建时间</dt><dd>{{ formatDateTime(row.createTime) }}</dd>
+                            </dl>
+
+<dl th:fragment="feedback" class="record-properties">
+                                    <dt>ID</dt><dd>{{ row.id }}</dd>
+                                    <dt>用户</dt><dd><div>{{ row.nickname || row.username || '未知用户' }}</div>
+                                <div style="font-size: 12px; color: #909399;">ID: {{ row.userId }}</div></dd>
+                                    <dt>反馈内容</dt><dd>{{ row.content }}</dd>
+                                    <dt>状态</dt><dd><span class="status-tag" :class="getStatusClass(row.status)">
+                                    {{ row.status }}
+                                </span></dd>
+                                    <dt>提交时间</dt><dd>{{ formatDateTime(row.createTime) }}</dd>
+                                    <dt>处理时间</dt><dd>{{ formatDateTime(row.handleTime) || '-' }}</dd>
+                            </dl>
+</body></html>

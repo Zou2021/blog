@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  格致主题（bento）：便当格布局。参考 Apple 风格的 bento 信息瓦片与 Linear/Vercel 的悬浮胶囊导航：
+  页面由圆角瓦片拼成，电脑端顶部悬浮一条胶囊导航，手机端改成底部标签栏。
+  head(title, keywords)：<head>；nav：胶囊导航 + 手机端顶栏与底部标签栏。
+*/-->
+<head th:fragment="head(title, keywords)">
+    <th:block th:replace="~{components/head :: meta(${title}, ${keywords})}"></th:block>
+    <th:block th:replace="~{components/head :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/bento/theme.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
+    <script th:src="@{/js/themes/bento.js}" defer></script>
+</head>
+<body>
+<th:block th:fragment="nav">
+    <header id="header" class="bt-topbar">
+        <nav class="bt-pill" aria-label="站点导航">
+            <a class="bt-brand" th:href="${options['blog_url']}">
+                <span class="bt-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span th:text="${options['blog_name']}">Mayday</span>
+            </a>
+            <span class="bt-pill-sep" aria-hidden="true"></span>
+            <span class="bt-pill-links">
+                <a th:each="menu : ${menus}" th:href="${menu.menuUrl}" th:text="${menu.menuName}" th:target="${menu.menuTarget}"
+                   th:classappend="${currentPath == menu.menuUrl} ? 'is-active'"></a>
+            </span>
+            <span class="bt-pill-sep" aria-hidden="true"></span>
+            <button type="button" class="bt-pill-btn search-trigger" id="search-trigger" title="搜索 (Ctrl+K)" aria-label="搜索">
+                <i class="fa fa-search" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="bt-pill-btn bt-theme-btn" data-bt-theme title="切换明暗" aria-label="切换明暗">
+                <i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i>
+            </button>
+            <th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+        </nav>
+    </header>
+    <!-- 手机端：底部标签栏（导航来自后台菜单，图标按顺序配） -->
+    <nav class="bt-tabbar" aria-label="站点导航">
+        <a th:each="menu, stat : ${menus}" th:href="${menu.menuUrl}" th:target="${menu.menuTarget}"
+           th:classappend="${currentPath == menu.menuUrl} ? 'is-active'">
+            <i class="fa" th:classappend="${stat.index == 0} ? 'fa-home' : (${stat.index == 1} ? 'fa-folder-open-o' : (${stat.index == 2} ? 'fa-comments' : 'fa-tags'))" aria-hidden="true"></i>
+            <span th:text="${menu.menuName}">首页</span>
+        </a>
+        <button type="button" data-bt-search aria-label="搜索"><i class="fa fa-search" aria-hidden="true"></i><span>搜索</span></button>
+        <button type="button" data-bt-theme aria-label="切换明暗"><i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i><span>明暗</span></button>
+    </nav>
+    <th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
+</th:block>
+</body>
+</html>

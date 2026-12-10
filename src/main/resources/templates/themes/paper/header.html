@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  纸墨主题（paper）：排版驱动的极简编辑风。参考 Bear Blog / Hugo PaperMod / Astro Paper：
+  暖米纸底、墨字、宋体标题、朱砂点睛；顶部一行细导航，单栏阅读，没有卡片、封面与阴影。
+  head(title, keywords)：<head> 全部内容；topbar：页面顶栏（导航来自后台菜单）。
+*/-->
+<head th:fragment="head(title, keywords)">
+    <th:block th:replace="~{components/head :: meta(${title}, ${keywords})}"></th:block>
+    <th:block th:replace="~{components/head :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/paper/theme.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
+    <script th:src="@{/js/themes/paper.js}" defer></script>
+</head>
+<body>
+<header th:fragment="topbar" id="header" class="pp-topbar">
+    <div class="pp-topbar-inner">
+        <a class="pp-wordmark" th:href="${options['blog_url']}"><span class="pp-wordmark-seal" aria-hidden="true">记</span><span th:text="${options['blog_name']}">Mayday</span></a>
+        <nav class="pp-nav" id="pp-nav" aria-label="站点导航">
+            <a th:each="menu : ${menus}" th:href="${menu.menuUrl}" th:text="${menu.menuName}" th:target="${menu.menuTarget}"
+               th:classappend="${currentPath == menu.menuUrl} ? 'is-active'"></a>
+        </nav>
+        <div class="pp-topbar-tools">
+            <button type="button" class="pp-icon-btn search-trigger" id="search-trigger" title="搜索 (Ctrl+K)" aria-label="搜索">
+                <i class="fa fa-search" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="pp-icon-btn pp-theme-btn" data-pp-theme title="切换明暗" aria-label="切换明暗">
+                <i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i>
+            </button>
+            <th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+            <button type="button" class="pp-icon-btn pp-nav-toggle" id="pp-nav-toggle" aria-label="菜单" aria-expanded="false" aria-controls="pp-nav">
+                <span class="nav-burger" aria-hidden="true"><span></span></span>
+            </button>
+        </div>
+    </div>
+    <th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
+</header>
+</body>
+</html>

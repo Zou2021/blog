@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  星河主题（galaxy）：参考 ThriveX（liuyuyang.net）的版式——沉浸式星空首屏 + 打字机标语 + 波浪分隔，
+  毛玻璃顶栏（压在首屏上时透明白字，滚动后变实），斜切封面的横向文章卡，右侧个人资料栏。
+  head(title, keywords)：<head>；nav：顶栏；hero(kicker, title, typed)：内页用的小号星空首屏。
+*/-->
+<head th:fragment="head(title, keywords)">
+    <th:block th:replace="~{components/head :: meta(${title}, ${keywords})}"></th:block>
+    <th:block th:replace="~{components/head :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/galaxy/theme.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
+    <script th:src="@{/js/themes/galaxy.js}" defer></script>
+</head>
+<body>
+<th:block th:fragment="nav">
+    <header id="header" class="gx-nav">
+        <div class="gx-nav-inner">
+            <a class="gx-brand" th:href="${options['blog_url']}">
+                <span class="gx-brand-orbit" aria-hidden="true"><i></i></span>
+                <span th:text="${options['blog_name']}">Mayday</span>
+            </a>
+            <nav class="gx-nav-links" aria-label="站点导航">
+                <a th:each="menu, stat : ${menus}" th:href="${menu.menuUrl}" th:target="${menu.menuTarget}"
+                   th:classappend="${currentPath == menu.menuUrl} ? 'is-active'">
+                    <i class="fa" th:classappend="${stat.index == 0} ? 'fa-home' : (${stat.index == 1} ? 'fa-folder-open-o' : (${stat.index == 2} ? 'fa-comments' : 'fa-tags'))" aria-hidden="true"></i>
+                    <span th:text="${menu.menuName}">首页</span>
+                </a>
+            </nav>
+            <div class="gx-nav-tools">
+                <button type="button" class="gx-nav-btn search-trigger" id="search-trigger" title="搜索 (Ctrl+K)" aria-label="搜索">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="gx-switch" data-gx-theme title="切换明暗" aria-label="切换明暗">
+                    <span class="gx-switch-knob"><i class="fa fa-sun-o" aria-hidden="true"></i><i class="fa fa-moon-o" aria-hidden="true"></i></span>
+                </button>
+                <th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+                <button type="button" class="gx-nav-btn gx-menu-btn" id="gx-menu-btn" aria-label="菜单" aria-expanded="false">
+                    <span class="nav-burger" aria-hidden="true"><span></span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
+</th:block>
+
+<th:block th:fragment="wave"><div class="gx-horizon" aria-hidden="true"><span>FIELD NOTES / KEEP EXPLORING</span><i></i><span>JAVA · SYSTEMS · AI</span></div></th:block>
+<th:block th:fragment="chart">
+    <div class="gx-star-chart" aria-hidden="true"><svg viewBox="0 0 440 440" fill="none"><circle cx="220" cy="220" r="188"/><circle cx="220" cy="220" r="137"/><circle cx="220" cy="220" r="72"/><path class="gx-chart-axis" d="M220 16V424M16 220H424M75 75L365 365M75 365L365 75"/><ellipse class="gx-chart-orbit" cx="220" cy="220" rx="197" ry="80" transform="rotate(-28 220 220)"/><path class="gx-chart-constellation" d="M96 147L181 102L273 163L326 287L242 335L157 271L96 147"/><circle class="gx-chart-star" cx="96" cy="147" r="4"/><circle class="gx-chart-star" cx="181" cy="102" r="3"/><circle class="gx-chart-star" cx="273" cy="163" r="6"/><circle class="gx-chart-star" cx="326" cy="287" r="3"/><circle class="gx-chart-star" cx="242" cy="335" r="4"/><circle class="gx-chart-star" cx="157" cy="271" r="3"/><circle class="gx-chart-core" cx="220" cy="220" r="19"/><path class="gx-chart-ticks" d="M220 24V36M220 404V416M24 220H36M404 220H416M82 82L91 91M349 349L358 358M82 358L91 349M349 91L358 82"/></svg><span class="gx-chart-label gx-chart-label-1">SYSTEMS</span><span class="gx-chart-label gx-chart-label-2">PRACTICE</span><span class="gx-chart-label gx-chart-label-3">CURIOSITY</span><span class="gx-chart-center">探索<br><small>IN PROGRESS</small></span></div>
+</th:block>
+
+<th:block th:fragment="hero(kicker, title, typed)">
+    <section class="gx-hero gx-hero-page">
+        <canvas class="gx-stars" data-gx-stars="5000" aria-hidden="true"></canvas>
+        <div class="gx-hero-chart-bg"><th:block th:replace="~{themes/galaxy/header :: chart}"></th:block></div>
+        <div class="gx-hero-inner">
+            <p class="gx-hero-kicker" th:text="${kicker}">PAGE</p>
+            <h1 class="gx-hero-title" th:text="${title}">标题</h1>
+            <p class="gx-hero-typed" th:if="${typed != null}"><span th:attr="data-gx-typed=${typed}"></span><i class="gx-caret" aria-hidden="true"></i></p>
+        </div>
+        <th:block th:replace="~{themes/galaxy/header :: wave}"></th:block>
+    </section>
+</th:block>
+</body>
+</html>

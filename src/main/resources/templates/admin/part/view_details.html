@@ -1,19 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
+<meta name="_csrf" th:content="${csrfToken}">
+<meta name="_csrf_header" th:content="${csrfHeaderName}">
 <title>附件详情</title>
 <link rel="stylesheet" type="text/css"
 	href="/plugins/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
 <link rel="stylesheet" type="text/css" href="/plugins/vali/css/main.css">
 <link rel="stylesheet" type="text/css"
 	href="/plugins/toast/jquery.toast.css">
+<link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body>
+<body class="admin-standalone">
+<header class="admin-part-heading"><p>内容素材</p><h1>附件详情</h1></header>
 	<div class="col-md-12">
 		<div class="row">
 			<div class="col-lg-6 mt-3">
-				<img alt="" class="img-thumbnail img-fluid"
+				<img class="img-thumbnail img-fluid"
+					th:alt="${attachment != null ? attachment.pictureName : '附件预览'}"
 					th:src="${attachment.picturePath}">
 			</div>
 			<div class="col-lg-6 mt-3">
@@ -22,44 +34,44 @@
 					<div class="tile-body">
 						<form class="form-horizontal">
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">附件名：</h6>
+								<label class="control-label col-md-2" for="attachmentName">附件名：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text"
+									<input class="form-control" id="attachmentName" type="text"
 										th:value="${attachment!=null?attachment.pictureName:''}">
 								</div>
 							</div>
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">附件类型：</h6>
+								<label class="control-label col-md-2" for="attachmentType">附件类型：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text" readonly="readonly"
+									<input class="form-control" id="attachmentType" type="text" readonly="readonly"
 										th:value="${attachment!=null?attachment.pictureType:''}">
 								</div>
 							</div>
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">附件路径：</h6>
+								<label class="control-label col-md-2" for="attachmentPath">附件路径：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text" readonly="readonly"
+									<input class="form-control" id="attachmentPath" type="text" readonly="readonly"
 										th:value="${attachment!=null?attachment.picturePath:''}">
 								</div>
 							</div>
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">上传时间：</h6>
+								<label class="control-label col-md-2" for="attachmentCreatedAt">上传时间：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text" readonly="readonly"
+									<input class="form-control" id="attachmentCreatedAt" type="text" readonly="readonly"
 										th:value="${#dates.format(attachment!=null?attachment.pictureCreateDate:'','yyyy-MM-dd HH:mm') }">
 								</div>
 							</div>
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">附件大小：</h6>
+								<label class="control-label col-md-2" for="attachmentSize">附件大小：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text" readonly="readonly"
+									<input class="form-control" id="attachmentSize" type="text" readonly="readonly"
 										th:value="${attachment!=null?attachment.pictureSize:''}">
 								</div>
 							</div>
 							<div class="form-group row">
-								<h6 class="control-label col-md-2">图片尺寸：</h6>
+								<label class="control-label col-md-2" for="attachmentDimensions">图片尺寸：</label>
 								<div class="col-md-9">
-									<input class="form-control" type="text" readonly="readonly"
+									<input class="form-control" id="attachmentDimensions" type="text" readonly="readonly"
 										th:value="${attachment!=null?attachment.pictureWh:''}">
 								</div>
 							</div>
@@ -80,12 +92,23 @@
 	<script type="text/javascript" src="/plugins/vali/js/bootstrap.min.js"></script>
 	<script type="text/javascript"
 		src="/plugins/vali/js/plugins/pace.min.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.6/dist/clipboard.min.js">
-	</script>
+    <script th:src="@{/js/admin-clipboard.js}"></script>
 	<script type="text/javascript" src="/js/mayday.js"></script>
 	<script type="text/javascript" src="/plugins/toast/jquery.toast.js"></script>
 	<script type="text/javascript" src="/static/plugins/layer/layer.js"></script>
 	<script type="text/javascript">
+		$(function() {
+			var token = $('meta[name="_csrf"]').attr('content');
+			var header = $('meta[name="_csrf_header"]').attr('content') || 'X-CSRF-TOKEN';
+			$.ajaxSetup({
+				beforeSend: function(xhr, settings) {
+					if (token && !/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type || 'GET')) {
+						xhr.setRequestHeader(header, token);
+					}
+				}
+			});
+		});
+
 		function deleteAttachment(id) {
 			layer.confirm('您确定要删除该附件吗？', {
 				icon : 3,
@@ -97,7 +120,7 @@
 					data : {
 						id : id
 					},
-					dataTpye : 'json',
+					dataType : 'json',
 					success : function(data) {
 						if (data.flag == true) {
 							layer.close(index);
@@ -128,13 +151,14 @@
 				});
 			});
 		}
-		$(document).ready(function() {
-			new ClipboardJS('#copyVal');
-		});
-
-		$("#copyVal").click(function() {
-			showMsg("复制成功", "success", 3000);
-		});
+        $("#copyVal").on('click', function () {
+            var button = this;
+            window.AdminClipboard.copy(button.getAttribute('data-clipboard-text') || '').then(function () {
+                showMsg("复制成功", "success", 3000);
+            }).catch(function () {
+                showMsg("复制失败，请选择链接后手动复制", "error", 3000);
+            });
+        });
 	</script>
 </body>
 </html>

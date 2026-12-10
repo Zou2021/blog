@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 页脚沿用站点版权和备案数据，以清晰导航结束阅读。 */-->
+<th:block th:fragment="footer">
+    <footer class="ff-foot">
+        <div class="ff-foot-inner">
+            <th:block th:replace="~{components/chrome :: copyright}"></th:block>
+            <p class="ff-foot-links" aria-label="页脚导航">
+                <a href="/feed">RSS</a><span>/</span><a th:href="@{/archives}">归档</a><span>/</span><a href="/sitemap.xml">Sitemap</a><span>/</span><a th:href="@{/links}">留言</a>
+            </p>
+        </div>
+    </footer>
+    <th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+    <th:block th:replace="~{components/chrome :: footerScripts}"></th:block>
+</th:block>
+</body>
+</html>

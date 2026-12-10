@@ -59,13 +59,15 @@ public class CategoryController extends BaseController {
 	 * @return
 	 */
 	@PostMapping(value = "/save")
-	public String save(Category category) {
+	public String save(Category category, org.springframework.web.servlet.mvc.support.RedirectAttributes feedback) {
 		try {
 			if (category.getCategoryId() == null) {
 				categoryService.save(category);
 			} else {
 				categoryService.update(category);
 			}
+		} catch (org.springframework.dao.DuplicateKeyException duplicate) {
+            feedback.addFlashAttribute("categoryError","分类路径已存在，请选择其他路径");
 		} catch (Exception e) {
 			log.error(e.getMessage());
 		}
@@ -78,7 +80,7 @@ public class CategoryController extends BaseController {
 	 * @param categoryId
 	 * @return
 	 */
-	@GetMapping(value = "/remove")
+	@PostMapping(value = "/remove")
 	public String remove(@RequestParam(value = "categoryId") int categoryId) {
 		try {
 			categoryService.delete(categoryId);

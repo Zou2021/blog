@@ -1,0 +1,156 @@
+    .admin-music-page .music-layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .admin-music-page .music-side {
+        display: grid;
+        gap: 20px;
+    }
+
+    .admin-music-page .music-form-actions,
+    .admin-music-page .music-search-form,
+    .admin-music-page .music-row-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* 搜索框跟着卡片宽度伸展，按钮紧跟在后面（原来框只有 360px、按钮被推到最右，中间一大片空） */
+    .admin-music-page .music-search-form {
+        justify-content: flex-start;
+    }
+
+    .admin-music-page .music-search-field {
+        min-width: 0;
+        max-width: 560px;
+        flex: 1 1 320px;
+    }
+
+    .admin-music-page .music-field-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+    }
+
+    .admin-music-page .music-hint {
+        margin: 0 0 14px;
+        color: var(--admin-text-muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .admin-music-page .music-cover-preview {
+        width: 46px;
+        height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        color: var(--admin-text-muted);
+        background: var(--admin-surface-soft);
+    }
+
+    .admin-music-page .music-cover-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .admin-music-page .music-name-cell strong {
+        display: block;
+        line-height: 1.5;
+    }
+
+    .admin-music-page .music-artist,
+    .admin-music-page .music-album {
+        display: inline-block;
+        margin-right: 10px;
+        color: var(--admin-text-muted);
+        font-size: 13px;
+    }
+
+    .admin-music-page .music-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .admin-music-page .music-badge-on {
+        color: var(--admin-success);
+        background: var(--admin-success-soft);
+    }
+
+    .admin-music-page .music-badge-warn {
+        color: var(--admin-warning);
+        background: var(--admin-warning-soft);
+    }
+
+    .admin-music-page .music-netease-count {
+        color: var(--admin-text-muted);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    /* 搜索结果里曲名和标记同行，标记不要顶到曲名上去 */
+    .admin-music-page .music-netease .music-name-cell .music-badge {
+        margin-top: 2px;
+    }
+
+    .admin-music-page .music-badge-off {
+        color: var(--admin-text-muted);
+        background: var(--admin-surface-soft);
+    }
+
+    .admin-music-page .music-empty {
+        padding: 28px 0;
+        color: var(--admin-text-muted);
+        text-align: center;
+    }
+
+    @media (max-width: 992px) {
+        .admin-music-page .music-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .admin-music-page .music-field-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* PC 端表单栏收窄一点、状态徽标不拆字；操作按钮在宽屏上并排（1280 屏放不下三个，仍折行） */
+    @media (min-width: 1200px) {
+        .admin-music-page .music-layout {
+            grid-template-columns: minmax(300px, 1fr) minmax(0, 3fr);
+        }
+
+        .admin-music-page .music-search-field {
+            max-width: none;
+        }
+
+        .admin-music-page .music-badge {
+            white-space: nowrap;
+        }
+    }
+
+    @media (min-width: 1440px) {
+        .admin-music-page .music-row-actions {
+            flex-wrap: nowrap;
+        }
+    }
+
+.admin-music-page .music-layout, .admin-music-page .music-side { gap: 24px; }
+.admin-music-page .music-search-form { margin-bottom: 20px; padding: 16px; gap: 12px; border: 1px solid var(--admin-divider); border-radius: var(--admin-radius-sm); background: var(--admin-surface-soft); }
+.admin-music-page .music-search-field { max-width: none; }
+.admin-music-page .music-search-form .btn { min-height: 44px; }
+.admin-music-page .music-form-actions { gap: 12px; }
+.admin-music-page .music-cover-preview { border-radius: var(--admin-radius-sm); }
+.admin-music-page .music-empty { padding: 40px 20px; font-size: 13px; line-height: 1.8; }
+@media (max-width:767px) { .admin-music-page .music-search-form { padding: 12px; } .admin-music-page .music-row-actions .btn { min-height: 44px; } }

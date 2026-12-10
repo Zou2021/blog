@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  主题共用的页面外壳组件：搜索弹层、明暗切换按钮、返回顶部、页脚小组件（天气 / 每日一句）、页脚脚本。
+  DOM 的 id / class 是脚本契约（site-header.js、love-timer.js、daily-quote.js、back-to-top.js、blog-weather.js、
+  blog-theme-transition.js），只能加类，不能改 id。
+*/-->
+<body>
+
+<!-- Spotlight 搜索：site-header.js 负责打开/关闭/提交，Ctrl+K 快捷键 -->
+<th:block th:fragment="searchOverlay">
+    <div class="search-overlay" id="search-overlay" th:classappend="${blogTheme == 'firefly'} ? 'search-overlay-compact'" hidden>
+        <div class="search-dialog" th:classappend="${blogTheme == 'firefly'} ? 'search-dialog-compact'" role="dialog" aria-modal="true" aria-label="搜索文章">
+            <div class="site-search-heading">
+                <div th:unless="${blogTheme == 'firefly'}"><h2 id="site-search-title">搜索手记</h2><p>从关键词出发，找到想读的内容。</p></div>
+                <button type="button" class="site-search-close" data-search-close aria-label="关闭搜索"><i class="fa fa-times" aria-hidden="true"></i><span th:if="${blogTheme == 'firefly'}" class="site-search-cancel">取消</span></button>
+            </div>
+            <div class="search-input-area">
+                <div class="search-input-icon" aria-hidden="true"><i class="fa fa-search"></i></div>
+                <input type="text" id="search-input-field" class="search-input-field"
+                       placeholder="搜索文章…" maxlength="30" autocomplete="off" enterkeyhint="search" aria-label="搜索关键词"/>
+                <div class="search-actions">
+                    <button class="search-clear-btn" id="search-clear-btn" type="button" aria-label="清空搜索词">
+                        清空
+                    </button>
+                    <button class="search-submit-btn" id="search-submit-btn" type="button">搜索</button>
+                </div>
+            </div>
+            <!--/* 流萤下弹层里放热门标签和最近文章，点了直接去（10-08；以前只有一个输入框）。ff 只在流萤主题有 */-->
+            <div class="search-suggest" th:if="${ff != null and (!#lists.isEmpty(ff.tags) or !#lists.isEmpty(ff.recent))}">
+                <div class="search-suggest-group" th:unless="${#lists.isEmpty(ff.tags)}">
+                    <p class="search-suggest-title">热门标签</p>
+                    <div class="search-suggest-tags">
+                        <a class="search-suggest-tag" th:each="t, st : ${ff.tags}" th:if="${st.index < 10}"
+                           th:href="@{/tags/{u}(u=${t.url})}" th:text="${blogTheme == 'firefly' ? '#' + t.name : t.name}">标签</a>
+                    </div>
+                </div>
+                <div class="search-suggest-group" th:unless="${#lists.isEmpty(ff.recent)}">
+                    <p class="search-suggest-title">最近文章</p>
+                    <ul class="search-suggest-posts">
+                        <li th:each="p : ${ff.recent}"><a th:href="@{/post/{u}(u=${p.url})}" th:text="${p.name}">文章标题</a></li>
+                    </ul>
+                </div>
+            </div>
+            <p th:unless="${blogTheme == 'firefly'}" class="site-search-shortcuts"><span><kbd>Enter</kbd> 搜索</span><span><kbd>Esc</kbd> 关闭</span></p>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="themeToggle">
+    <button type="button" id="blog-theme-toggle" class="blog-theme-toggle"
+            aria-label="切换到黑夜模式" aria-pressed="false" title="切换到黑夜模式">
+        <i class="fa fa-moon-o blog-theme-toggle-icon" aria-hidden="true"></i>
+        <span class="blog-theme-toggle-text">黑夜</span>
+    </button>
+</th:block>
+
+<th:block th:fragment="backToTop">
+    <button class="back-to-top" id="scroll-to-top-btn" type="button" aria-label="返回顶部">
+        <span class="back-top-glyph" aria-hidden="true"></span>
+    </button>
+</th:block>
+
+<!-- 页脚小组件：天气内容在云笺的 weather.html（三套主题共用），页面加载后由 blog-weather.js 换成访客所在地的天气 -->
+<th:block th:fragment="weatherFooter">
+    <div class="weather-widget" id="footer-weather">
+        <th:block th:if="${weather != null}" th:replace="~{themes/pinghsu/weather :: footerWeather}"></th:block>
+    </div>
+</th:block>
+
+<th:block th:fragment="weatherHome">
+    <div class="home-widget home-widget-weather" id="home-weather" th:if="${weather != null}" tabindex="0"
+         role="button" aria-expanded="false" aria-controls="home-weather-detail"
+         aria-label="天气，点击展开或收起明日预报">
+        <th:block th:replace="~{themes/pinghsu/weather :: homeWeather}"></th:block>
+    </div>
+</th:block>
+
+<th:block th:fragment="dailyQuote">
+    <div class="daily-quote" id="daily-quote">
+        <div class="daily-quote-content">
+            <div class="daily-quote-en" id="quote-en">Loading...</div>
+            <div class="daily-quote-cn" id="quote-cn">正在获取每日一句...</div>
+        </div>
+        <button class="quote-play-btn" id="quote-play-btn" type="button" title="播放英文音频" aria-label="播放英文音频">
+            <i class="fas fa-play" id="quote-play-icon"></i>
+        </button>
+    </div>
+</th:block>
+
+<th:block th:fragment="loveTimer"></th:block>
+
+<th:block th:fragment="copyright">
+    <div class="footer-copyright">
+        Copyright &copy; 2021-<th:block th:text="${commons.getYear()}"></th:block>
+        <a th:href="${options['blog_url']}" th:text="${options['blog_name']}">Blog</a>. All Rights Reserved.
+    </div>
+    <div class="footer-custom" th:utext="${options['blog_footer']}"></div>
+</th:block>
+
+<!-- 页脚脚本：每日一句、返回顶部、天气片段、代码高亮库（新主题的高亮由 theme-kit.js 在页面就绪时做） -->
+<th:block th:fragment="footerScripts">
+    <script th:src="@{/js/daily-quote.js}"></script>
+    <script th:src="@{/js/back-to-top.js}"></script>
+    <script th:unless="${articles != null or archivesHtml != null}" th:src="@{/js/highlight.min.js}"></script>
+    <script th:src="@{/js/blog-weather.js}"></script>
+</th:block>
+
+<th:block th:fragment="headerScripts">
+    <script th:src="@{/js/site-header.js}"></script>
+</th:block>
+</body>
+</html>

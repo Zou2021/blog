@@ -7,8 +7,14 @@
 	display: table-cell;
 }
 
+@media (hover: hover) and (pointer: fine) {
+
+
 .img-thumbnail:hover {
 	border: solid #009688;
+}
+
+
 }
 
 .thumbnail {

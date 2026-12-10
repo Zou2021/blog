@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.HtmlUtils;
 
 import com.github.pagehelper.PageInfo;
 import com.zou.blog.model.dto.MaydayConst;
@@ -16,19 +17,6 @@ import cn.hutool.core.util.StrUtil;
 @Component
 public class Commons {
 
-    private static final String[] ICONS = {"bg-ico-book", "bg-ico-game", "bg-ico-note", "bg-ico-chat", "bg-ico-code",
-            "bg-ico-image", "bg-ico-web", "bg-ico-link", "bg-ico-design", "bg-ico-lock"};
-
-    /**
-     * 显示文章图标
-     *
-     * @param id
-     * @return
-     */
-    public static String show_icon(int id) {
-        return ICONS[id % ICONS.length];
-    }
-
     /**
      * 显示分类
      *
@@ -38,13 +26,15 @@ public class Commons {
      */
     public static String show_categories(String categorysUrl, String categorysName) throws Exception {
         StringBuffer sb = new StringBuffer();
-        if (StrUtil.isNotBlank(categorysUrl)) {
+        if (StrUtil.isNotBlank(categorysUrl) && StrUtil.isNotBlank(categorysName)) {
             String[] categoryUrl = categorysUrl.split(",");
             String[] categoryName = categorysName.split(",");
-            int i = 0;
-            for (String url : categoryUrl) {
-                sb.append("<a href=\"/category/" + URLEncoder.encode(url, "UTF-8") + "\">" + categoryName[i] + "</a>");
-                i++;
+            // 确保两个数组长度一致，防止索引越界
+            int length = Math.min(categoryUrl.length, categoryName.length);
+            for (int i = 0; i < length; i++) {
+                if (StrUtil.isNotBlank(categoryUrl[i]) && StrUtil.isNotBlank(categoryName[i])) {
+                    sb.append("<a href=\"/category/" + URLEncoder.encode(categoryUrl[i].trim(), "UTF-8") + "\">" + categoryName[i].trim() + "</a>");
+                }
             }
         }
         return sb.toString();
@@ -58,13 +48,22 @@ public class Commons {
      */
     public static String show_tags(String tagsUrl, String tagsName) throws Exception {
         StringBuffer sb = new StringBuffer();
-        if (StrUtil.isNotBlank(tagsUrl)) {
+        if (StrUtil.isNotBlank(tagsUrl) && StrUtil.isNotBlank(tagsName)) {
             String[] tagUrl = tagsUrl.split(",");
             String[] tagName = tagsName.split(",");
-            int i = 0;
-            for (String url : tagUrl) {
-                sb.append("<a href=\"/tags/" + URLEncoder.encode(url, "UTF-8") + "\">" + tagName[i] + "</a>");
-                i++;
+            // 确保两个数组长度一致，防止索引越界
+            int length = Math.min(tagUrl.length, tagName.length);
+            for (int i = 0; i < length; i++) {
+                if (StrUtil.isNotBlank(tagUrl[i]) && StrUtil.isNotBlank(tagName[i])) {
+                    String encodedUrl = URLEncoder.encode(tagUrl[i].trim(), "UTF-8")
+                            .replace("+", "%20");
+                    String escapedName = HtmlUtils.htmlEscape(tagName[i].trim(), "UTF-8");
+                    sb.append("<a href=\"/tags/")
+                            .append(encodedUrl)
+                            .append("\">")
+                            .append(escapedName)
+                            .append("</a>");
+                }
             }
         }
         return sb.toString();
@@ -85,6 +84,20 @@ public class Commons {
      *
      * @return 年份
      */
+    /** 模板里用：文章封面换成通栏大图尺寸（七牛以外的地址原样返回）。 */
+    public static String banner(String url) {
+        return QiniuImageUrlUtil.banner(url);
+    }
+
+    public static String bannerSmall(String url) {
+        return QiniuImageUrlUtil.bannerSmall(url);
+    }
+
+    /** 模板里用：文章卡片封面的 srcset（480/600/720 三档），七牛以外的地址返回 null。 */
+    public static String coverSrcset(String url) {
+        return QiniuImageUrlUtil.cardSrcset(url);
+    }
+
     public static int getYear() {
         return DateUtil.year(new Date());
     }

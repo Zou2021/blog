@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/journal/header :: head('首页', null)}"></head>
+<body class="ff-page ff-home" th:classappend="${articles != null and articles.pageNum > 1} ? 'ff-paged'">
+<th:block th:replace="~{themes/journal/header :: nav}"></th:block>
+<th:block th:if="${articles == null or articles.pageNum <= 1}">
+<th:block th:replace="~{themes/journal/header :: banner('home', ${options['blog_name']}, '关于技术实践，也关于认真生活。', ${homeBannerCover})}"></th:block>
+</th:block>
+
+<main id="ff-main" class="ff-grid">
+    <th:block th:replace="~{themes/journal/header :: leftSide(true)}"></th:block>
+    <section class="ff-center" aria-label="文章列表">
+        <header class="ff-journal-heading"><div><h1 th:if="${articles != null and articles.pageNum > 1}" th:text="'文章 · 第 ' + ${articles.pageNum} + ' 页'">文章</h1><h2 th:unless="${articles != null and articles.pageNum > 1}">最新文章</h2><p th:if="${articles != null}" th:text="'共 ' + ${articles.total} + ' 篇记录，按更新时间排列'">持续更新</p></div><a th:href="@{/archives}">浏览归档 <i class="fa fa-angle-right" aria-hidden="true"></i></a></header>
+        <th:block th:replace="~{themes/journal/header :: catBar}"></th:block>
+        <div class="ff-post-grid" th:if="${articles != null and !#lists.isEmpty(articles.list)}">
+            <article class="ff-card ff-post-card" th:each="article, stat : ${articles.list}"
+                     th:classappend="${((article.articleThumbnail == null or #strings.isEmpty(article.articleThumbnail)) ? ' no-cover' : '') + (stat.first and articles.pageNum <= 1 ? ' is-featured' : '')}">
+                <a class="ff-post-cover" th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}"
+                   th:href="@{'/post/'+${article.articleUrl}}" aria-hidden="true" tabindex="-1">
+                    <img th:src="${article.articleThumbnail}" th:srcset="${commons.coverSrcset(article.articleThumbnail)}" sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 45vw, 480px" alt="" th:attr="loading=${stat.index < 2 ? 'eager' : 'lazy'},fetchpriority=${stat.first ? 'high' : null}" decoding="async">
+                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                </a>
+                <div class="ff-post-body">
+                    <p class="ff-post-kicker"><span th:text="${stat.first and articles.pageNum <= 1} ? '最新发布' : '文章'">文章</span><span class="ff-post-sequence" th:text="${stat.index + 1 < 10 ? '0' + (stat.index + 1) : stat.index + 1}">01</span></p>
+                    <h2 class="ff-post-title"><a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a></h2>
+                    <div class="ff-meta">
+                        <span class="ff-meta-item"><i class="ff-meta-icon fa fa-calendar-o" aria-hidden="true"></i><time th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">2026-01-01</time></span>
+                        <span class="ff-meta-item" th:if="${article.categorysName != null and !#strings.isEmpty(article.categorysName)}"><i class="ff-meta-icon fa fa-book" aria-hidden="true"></i><span th:utext="${commons.show_categories(article.categorysUrl, article.categorysName)}"></span></span>
+                    </div>
+                    <p class="ff-post-desc" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">摘要</p>
+                    <p class="ff-post-read">阅读全文 <span aria-hidden="true">↗</span></p>
+                    <p class="ff-post-tags" th:if="${article.tagsName != null and !#strings.isEmpty(article.tagsName)}" th:utext="${commons.show_tags(article.tagsUrl, article.tagsName)}"></p>
+                </div>
+            </article>
+        </div>
+        <section class="ff-card ff-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}">
+            <h2>暂时没有文章</h2><p>新的技术手记发布后会出现在这里。</p>
+        </section>
+        <nav class="ff-pager" th:if="${articles != null and articles.pages > 1}" aria-label="分页">
+            <a class="ff-page-btn" th:if="${articles.hasPreviousPage}" th:href="@{/page/{page}(page=${articles.prePage})}" aria-label="上一页"><i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            <!--/* 没有上一页：不带 href（键盘和读屏不再当成可点的链接），role=link 让 aria-label 合法 */-->
+            <a class="ff-page-btn is-disabled" th:unless="${articles.hasPreviousPage}" role="link" aria-disabled="true" aria-label="上一页"><i class="fa fa-angle-left" aria-hidden="true"></i></a>
+            <th:block th:each="n : ${articles.navigatepageNums}">
+                <a class="ff-page-btn" th:classappend="${n == articles.pageNum ? 'is-active' : ''} + ${(n < articles.pageNum - 1 or n > articles.pageNum + 1) ? ' is-far' : ''}" th:href="@{/page/{page}(page=${n})}" th:text="${n}">1</a>
+            </th:block>
+            <a class="ff-page-btn" th:if="${articles.hasNextPage}" th:href="@{/page/{page}(page=${articles.nextPage})}" aria-label="下一页"><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            <a class="ff-page-btn is-disabled" th:unless="${articles.hasNextPage}" role="link" aria-disabled="true" aria-label="下一页"><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+        </nav>
+    </section>
+</main>
+
+<th:block th:replace="~{themes/journal/footer :: footer}"></th:block>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block>
+<th:block th:replace="~{components/home :: homeScripts}"></th:block>
+</body>
+</html>

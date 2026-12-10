@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head(${article.articleTitle}, ${article.tagsName})}"></head>
+<body class="bt-page bt-article article-tools-page">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<main class="bt-shell">
+    <!-- 标题瓦片 -->
+    <header class="bt-tile bt-post-head" th:classappend="'bt-tone-' + ${article.id % 4}">
+        <nav class="bt-post-register" aria-label="阅读路径"><a th:href="@{/}">工作台</a><span>/</span><a th:href="@{/archives}">手记索引</a><span>/ 正文</span></nav>
+        <span class="bt-tile-label bt-post-category" th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"></span>
+        <h1 class="bt-post-heading post-title" itemprop="name headline">
+            <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}" data-no-instant=""></a>
+        </h1>
+        <p class="bt-post-lead" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}"></p>
+        <div class="bt-post-facts">
+            <span><b th:text="${#dates.format(article.articleNewstime,'MM.dd')}">01.01</b><small th:text="${#dates.format(article.articleNewstime,'yyyy')}">2026</small></span>
+            <span><b th:text="${readTime}">6</b><small>分钟</small></span>
+            <span><b th:text="${article.articleViews}">0</b><small>阅读</small></span>
+            <a href="#comment-form" class="post-comment-jump"><b th:text="${commentCount}">0</b><small>评论</small></a>
+            <span class="bt-chip" th:text="${article.articleType == 1} ? '转载' : '原创'">原创</span>
+        </div>
+    </header>
+
+    <div class="bt-grid bt-post-layout post-page-wrapper">
+        <article class="bt-span-8 bt-post-column main-content" itemscope="" itemtype="http://schema.org/Article">
+            <div class="bt-tile bt-reading"><div class="bt-reading-register"><span>THE NOTEBOOK / 正文</span><span>记录 · 思考 · 实践</span></div>
+                <div id="post-content" class="bt-prose post-content" itemprop="articleBody">
+                    <div id="article-content-wrapper">
+                        <div id="article-content" th:utext="${article.articleContent}" class="article-content-full"></div>
+                    </div>
+                </div>
+                <p class="bt-tags post-tags" th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></p>
+                <th:block th:replace="~{components/article :: readingActions}"></th:block>
+                <th:block th:replace="~{components/article :: copyright}"></th:block>
+            </div>
+            <th:block th:replace="~{components/article :: readingNav}"></th:block>
+            <div class="bt-tile"><th:block th:replace="~{components/article :: reward}"></th:block></div>
+
+            <section class="bt-tile bt-comments" aria-label="评论">
+                <div class="bt-tile-head">
+                    <h2>评论 <span class="bt-count" th:text="${commentCount}">0</span></h2>
+                </div>
+                <th:block th:replace="~{components/comments :: commentForm(${article.id}, ${article.articleUrl})}"></th:block>
+                <div id="comment-container" class="bt-comment-list">
+                    <div th:fragment="commentList">
+                        <th:block th:replace="~{components/comments :: postCommentList}"></th:block>
+                    </div>
+                </div>
+            </section>
+        </article>
+
+        <aside class="bt-span-4 bt-post-side">
+            <th:block th:replace="~{components/article :: toc}"></th:block>
+            <section class="bt-tile bt-author">
+                <img src="/images/avatar-default.svg" alt="" width="52" height="52">
+                <div><b th:text="${options['blog_name']}">Mayday</b><small>从 Java 出发，向系统深处走。</small></div>
+            </section>
+        </aside>
+    </div>
+
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+
+<th:block th:replace="~{components/article :: shareModal}"></th:block>
+<th:block th:replace="~{components/article :: customAlert}"></th:block>
+
+<th:block th:replace="~{components/comments :: postCommentScripts}"></th:block>
+<th:block th:replace="~{components/article :: articleScripts}"></th:block>
+<th:block th:replace="~{components/article :: aiChat}"></th:block>
+</body>
+</html>

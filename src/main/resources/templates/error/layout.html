@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(code)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}">
+    <title th:text="${code}">页面暂时不可用</title>
+    <script th:src="@{/js/error-404.js}"></script>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/{theme}/theme.css(theme=${blogTheme ?: 'firefly'})}">
+    <link rel="stylesheet" th:href="@{/css/extracted/error-404.css}">
+    <link rel="stylesheet" th:href="@{/css/site-components.css}">
+</head>
+<body th:fragment="content(code, heading, description)">
+<main class="nf" aria-labelledby="nf-title">
+    <img class="nf-art" th:src="@{/images/error/404.svg}" width="200" height="200" alt="">
+    <p class="nf-code" th:text="${code}">404</p>
+    <h1 class="nf-title" id="nf-title" th:text="${heading}">这一页走丢了</h1>
+    <p class="nf-text" th:text="${description}">你可以搜索文章，或从下面的入口继续浏览。</p>
+    <form class="nf-search" action="/search" method="get" role="search">
+        <input type="search" name="q" maxlength="30" placeholder="搜索一篇文章…" aria-label="搜索关键词" required>
+        <button type="submit">搜索</button>
+    </form>
+    <nav class="nf-links" aria-label="去别处看看">
+        <a href="/">回到首页</a>
+        <a href="/archives">文章归档</a>
+        <a href="/links">留言反馈</a>
+    </nav>
+</main>
+</body>
+</html>

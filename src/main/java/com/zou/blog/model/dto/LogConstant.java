@@ -24,5 +24,6 @@ public interface LogConstant {
     String REVIEW_COMMENT = "审核评论";
     String DELETE_COMMENT = "删除评论";
     String DISABLED_COMMENT = "屏蔽评论";
+    String EDIT_SORT = "修改排序";
 
 }

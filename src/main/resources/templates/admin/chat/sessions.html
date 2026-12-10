@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/module/macros :: head('Chat 管理')}"></head>
+<body class="app sidebar-mini rtl">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css">
+<link rel="stylesheet" th:href="@{/css/admin-modules/chat-sessions.css}">
+<link rel="stylesheet" th:href="@{/css/admin-modules/workspace.css}">
+<div th:replace="~{admin/module/macros :: header}"></div>
+<div th:replace="~{admin/module/macros :: sidebar}"></div>
+<main class="app-content"><div id="app" class="module-workspace" v-cloak>
+
+                <div class="page-header">
+                    <h2>会话管理<span v-if="filterUserId" style="font-size: 14px; color: #909399; font-weight: normal;">（用户ID: {{ filterUserId }}）</span></h2>
+                    <el-button type="success" icon="el-icon-download" @click="exportSessions">导出会话</el-button>
+                </div>
+
+                <div class="search-box">
+                    <el-input v-model="searchKeyword" placeholder="搜索会话标题或用户ID" style="width: 300px; margin-right: 10px;" clearable @input="handleSearchInput" @clear="handleClearSearch">
+                        <el-button slot="append" icon="el-icon-search" @click="handleSearch"></el-button>
+                    </el-input>
+                </div>
+
+                <section class="table-container records-panel" aria-label="会话记录">
+                    <header class="records-heading"><h2>会话记录 <span v-if="!listError && !loading">{{ total }}</span></h2>
+                        <button type="button" class="records-reload" @click="loadSessions" :disabled="loading"><i class="el-icon-refresh" aria-hidden="true"></i>刷新</button>
+                    </header>
+                    <p v-if="listError" class="records-status" role="alert">记录未能加载。请点击刷新重试。</p>
+                    <el-table v-if="!compactRecords && !listError" :data="sessionList" v-loading="loading" border style="width: 100%">
+                        <el-table-column prop="id" label="ID" width="60"></el-table-column>
+                        <el-table-column prop="title" label="会话标题"></el-table-column>
+                        <el-table-column prop="userId" label="用户ID" width="80"></el-table-column>
+                        <el-table-column prop="model" label="模型" width="120"></el-table-column>
+                        <el-table-column label="创建时间" width="160">
+                            <template slot-scope="scope">
+                                {{ formatDateTime(scope.row.createTime) }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="操作" width="180" fixed="right">
+                            <template slot-scope="{row}">
+                                <button type="button" class="record-inspect" @click="inspectedRecord=row">详情</button>
+                                <th:block th:replace="~{admin/chat/record-actions :: sessions}"></th:block>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <div v-if="compactRecords && !listError" class="record-list" :aria-busy="String(loading)">
+                        <p v-if="loading" class="records-status" role="status">正在加载记录…</p>
+                        <p v-else-if="!sessionList.length" class="records-status">当前条件下没有记录。</p>
+                        <details v-for="row in sessionList" :key="row.id" v-show="!loading" class="record-entry">
+                            <summary><span><strong>{{ row.title || '未命名会话' }}</strong><small>{{ row.model || '模型未记录' }}</small></span><i class="el-icon-arrow-down" aria-hidden="true"></i></summary>
+                            <th:block th:replace="~{admin/chat/record-details :: sessions}"></th:block>
+                            <div class="record-actions"><th:block th:replace="~{admin/chat/record-actions :: sessions}"></th:block></div>
+                        </details>
+                    </div>
+
+                    <div style="margin-top: 20px; text-align: right;">
+                        <el-pagination @current-change="handlePageChange" :current-page="currentPage" :page-size="pageSize" :total="total" layout="total, prev, pager, next, jumper" :page-sizes="[10, 20, 50, 100]" @size-change="handleSizeChange"></el-pagination>
+                    </div>
+                </section>
+                <el-drawer :visible="!!inspectedRecord" title="会话详情" size="min(28rem, 90vw)" @close="inspectedRecord=null" custom-class="record-drawer">
+                    <template v-for="row in (inspectedRecord ? [inspectedRecord] : [])">
+                        <th:block th:replace="~{admin/chat/record-details :: sessions}"></th:block>
+                    </template>
+                </el-drawer>
+
+
+
+        <!-- 会话详情对话框 -->
+        <el-dialog :title="'会话详情 - ' + currentSession.title" :visible.sync="dialogVisible" width="90%" :fullscreen="isMobile">
+            <div v-loading="messageLoading">
+                <div v-for="msg in messageList" :key="msg.id" style="margin-bottom: 15px; padding: 10px; border-radius: 8px;" :style="msg.role === 'user' ? 'background: #ecf5ff;' : 'background: #f0f9eb;'">
+                    <div style="font-weight: bold; margin-bottom: 5px; color: #606266;">
+                        {{ msg.role === 'user' ? '用户' : 'AI' }} - {{ formatDateTime(msg.createTime) }}
+                    </div>
+                    <div v-if="msg.role === 'user'" style="color: #303133; white-space: pre-wrap;">{{ msg.content }}</div>
+                    <div v-else class="markdown-body" v-html="renderMarkdown(msg.content)"></div>
+                    <div style="text-align: right; margin-top: 5px;">
+                        <el-button size="mini" type="danger" @click="deleteMessage(msg)">删除</el-button>
+                    </div>
+                </div>
+            </div>
+        </el-dialog>
+
+</div></main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-modules/request.js}"></script>
+<script th:src="@{/js/admin-modules/records.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js"></script>
+    <!-- Markdown 渲染依赖随 jar 分发，避免 CDN 不可达时会话详情退化成纯文本 -->
+    <script th:src="@{/js/admin-modules/vendor/markdown-it.min.js}"></script>
+    <script th:src="@{/js/admin-modules/vendor/purify.min.js}"></script>
+    <script th:src="@{/js/admin-modules/markdown-renderer.js}"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            mixins: [window.adminRecordView],
+            data: {
+                sessionList: [],
+                loading: false,
+                searchKeyword: '',
+                dialogVisible: false,
+                currentSession: {},
+                messageList: [],
+                messageLoading: false,
+                filterUserId: null,
+                currentPage: 1,
+                pageSize: 10,
+                total: 0,
+                searchTimer: null,
+                sidebarOpen: false,
+                isMobile: window.innerWidth <= 768
+            },
+            mounted() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userId = urlParams.get('userId');
+                if (userId) {
+                    this.filterUserId = userId;
+                    this.searchKeyword = userId;
+                    this.loadSessionsByUserId(userId);
+                } else {
+                    this.loadSessions();
+                }
+                window.addEventListener('resize', () => {
+                    this.isMobile = window.innerWidth <= 768;
+                });
+            },
+            methods: {
+                formatDateTime(dateStr) {
+                    if (!dateStr) return '';
+                    return dateStr.replace('T', ' ');
+                },
+                loadSessions() {
+                    const params = new URLSearchParams({page: this.currentPage, size: this.pageSize});
+                    if (this.filterUserId) params.set('userId', this.filterUserId);
+                    else if (this.searchKeyword) params.set('keyword', this.searchKeyword);
+                    return this.fetchRecordPage('/admin/chat/api/sessions?' + params, 'sessionList');
+                },
+                loadSessionsByUserId(userId) {
+                    this.filterUserId = userId;
+                    return this.loadSessions();
+                },
+                handleSearch() {
+                    this.currentPage = 1;
+                    if (String(this.filterUserId) !== this.searchKeyword) this.filterUserId = null;
+                    this.loadSessions();
+                },
+                handlePageChange(page) {
+                    this.currentPage = page;
+                    if (this.filterUserId) {
+                        this.loadSessionsByUserId(this.filterUserId);
+                    } else {
+                        this.loadSessions();
+                    }
+                },
+                handleSizeChange(size) {
+                    this.pageSize = size;
+                    this.currentPage = 1;
+                    if (this.filterUserId) {
+                        this.loadSessionsByUserId(this.filterUserId);
+                    } else {
+                        this.loadSessions();
+                    }
+                },
+                handleSearchInput() {
+                    clearTimeout(this.searchTimer);
+                    this.searchTimer = setTimeout(() => {
+                        this.handleSearch();
+                    }, 300);
+                },
+                handleClearSearch() {
+                    this.searchKeyword = '';
+                    this.filterUserId = null;
+                    this.currentPage = 1;
+                    const url = new URL(window.location);
+                    url.searchParams.delete('userId');
+                    window.history.replaceState({}, '', url);
+                    this.loadSessions();
+                },
+                viewSession(session) {
+                    this.currentSession = session;
+                    this.dialogVisible = true;
+                    this.loadMessages(session.id);
+                },
+                loadMessages(sessionId) {
+                    this.messageLoading = true;
+                    managedFetch(`/admin/chat/api/sessions/${sessionId}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            this.messageLoading = false;
+                            if (data.code === 200) {
+                                this.messageList = data.data;
+                            } else {
+                                this.$message.error(data.message || '加载消息失败');
+                            }
+                        })
+                        .catch(err => {
+                            this.messageLoading = false;
+                            this.$message.error('加载消息失败');
+                            console.error(err);
+                        });
+                },
+                deleteSession(session) {
+                    // 会话标题由用户决定，按纯文本弹窗，不走 HTML
+                    this.$confirm(`确定要删除会话 "${session.title}" 吗？此操作将删除该会话下的所有消息，不可恢复！`, '警告', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        managedFetch(`/admin/chat/api/sessions/${session.id}`, { method: 'DELETE' })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.code === 200) {
+                                this.$message.success('删除成功');
+                                this.loadSessions();
+                            } else {
+                                this.$message.error(data.message || '删除失败');
+                            }
+                        })
+                        .catch(err => {
+                            this.$message.error('删除失败');
+                            console.error(err);
+                        });
+                    });
+                },
+                deleteMessage(message) {
+                    this.$confirm('确定要删除这条消息吗？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        managedFetch(`/admin/chat/api/messages/${message.id}`, { method: 'DELETE' })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.code === 200) {
+                                this.$message.success('删除成功');
+                                this.loadMessages(this.currentSession.id);
+                            } else {
+                                this.$message.error(data.message || '删除失败');
+                            }
+                        })
+                        .catch(err => {
+                            this.$message.error('删除失败');
+                            console.error(err);
+                        });
+                    });
+                },
+                renderMarkdown(content) {
+                    if (!content) return '';
+                    if (window.ChatMarkdown && window.DOMPurify) return window.ChatMarkdown.render(content);
+                    const text = document.createElement('span');
+                    text.textContent = String(content);
+                    return text.innerHTML;
+                },
+                exportSessions() {
+                    this.$message.info('正在导出会话数据...');
+                    window.location.href = '/admin/chat/api/sessions/export';
+                },
+                toggleSidebar() {
+                    this.sidebarOpen = !this.sidebarOpen;
+                },
+                closeSidebar() {
+                    this.sidebarOpen = false;
+                }
+            }
+        });
+    </script>
+
+</body></html>

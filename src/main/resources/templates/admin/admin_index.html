@@ -1,129 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
-<div th:replace="admin/module/macros :: head('后台首页')"></div>
-<body class="app sidebar-mini rtl">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('后台首页')}"></div>
+<body class="app sidebar-mini rtl admin-dashboard-page">
 <main class="app-content">
-    <div th:replace="admin/module/macros :: header"></div>
-    <div th:replace="admin/module/macros :: sidebar"></div>
-    <div class="app-title">
-        <div>
-            <h1><i class="fa fa-dashboard"></i> 仪表盘</h1>
-        </div>
-        <ul class="app-breadcrumb breadcrumb">
-            <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
-            <li class="breadcrumb-item"><a href="#">仪表盘</a></li>
-        </ul>
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div><p class="admin-page-kicker">工作台概览</p><h1>工作台</h1><p>创作、交流和日常记录，在这里有条不紊地继续。</p></div>
+        <a class="admin-text-link" href="/" target="_blank" rel="noopener">浏览我的博客 <i class="fa fa-arrow-up" aria-hidden="true"></i></a>
     </div>
-    <div class="row">
-        <div class="col-md-6 col-lg-3">
-            <div class="widget-small primary coloured-icon"><i class="icon fa fa-book fa-3x"></i>
-                <div class="info">
-                    <h4>文章</h4>
-                    <p><b th:text="${countPublish}"></b></p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="widget-small info coloured-icon"><i class="icon fa fa-comments fa-3x"></i>
-                <div class="info">
-                    <h4>留言板</h4>
-                    <p><b th:text="${commentCount}"></b></p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="widget-small warning coloured-icon"><i class="icon fa fa-file-image-o fa-3x"></i>
-                <div class="info">
-                    <h4>图库</h4>
-                    <p><b th:text="${countAttachment}"></b></p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-            <div class="widget-small danger coloured-icon"><i class="icon fa fa-star fa-3x"></i>
-                <div class="info">
-                    <h4>成立天数</h4>
-                    <p><b th:text="${establishDate}"></b></p>
-                </div>
-            </div>
-        </div>
+    <section class="admin-dashboard-hero" aria-labelledby="workspace-welcome">
+        <div class="admin-hero-copy"><p class="admin-eyebrow">创作</p><h2 id="workspace-welcome">开始新的创作</h2><p>继续草稿，或写下今天的新想法。</p></div>
+        <div class="admin-hero-actions"><a class="btn btn-primary" href="/admin/article/new"><i class="fa fa-plus" aria-hidden="true"></i> 写一篇新文章</a><a class="btn btn-outline-secondary" href="/admin/article?status=1">继续草稿 <i class="fa fa-angle-right" aria-hidden="true"></i></a></div>
+    </section>
+    <section class="admin-stat-grid" aria-label="博客数据概况">
+        <div class="widget-small primary coloured-icon admin-metric"><i class="icon fa fa-file-text-o" aria-hidden="true"></i><div class="info"><h4>已发布文章</h4><p><b th:text="${countPublish}">0</b></p></div><span class="admin-metric-caption">每一次认真表达</span></div>
+        <div class="widget-small info coloured-icon admin-metric"><i class="icon fa fa-comment-o" aria-hidden="true"></i><div class="info"><h4>读者评论</h4><p><b th:text="${commentCount}">0</b></p></div><span class="admin-metric-caption">让想法相互遇见</span></div>
+        <div class="widget-small warning coloured-icon admin-metric"><i class="icon fa fa-picture-o" aria-hidden="true"></i><div class="info"><h4>媒体附件</h4><p><b th:text="${countAttachment}">0</b></p></div><span class="admin-metric-caption">留住文字之外的片刻</span></div>
+        <div class="widget-small danger coloured-icon admin-metric"><i class="icon fa fa-calendar-o" aria-hidden="true"></i><div class="info"><h4>记录天数</h4><p><b th:text="${establishDate}">0</b></p></div><span class="admin-metric-caption">与博客一起慢慢积累</span></div>
+    </section>
+    <div class="admin-dashboard-panels">
+        <section class="tile admin-dashboard-articles" aria-labelledby="recent-articles-title">
+            <div class="admin-section-heading"><div><span class="admin-eyebrow">内容</span><h3 class="tile-title" id="recent-articles-title">最近的创作</h3></div><a class="admin-text-link" href="/admin/article">全部文章 <i class="fa fa-angle-right" aria-hidden="true"></i></a></div>
+            <table class="table table-hover">
+                <caption class="sr-only">最近文章、发布状态与更新时间</caption>
+                <thead><tr><th scope="col">文章标题</th><th scope="col">状态</th><th scope="col">更新时间</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(articles)}"><td colspan="3"><div class="admin-empty-state"><i class="fa fa-file-text-o" aria-hidden="true"></i><strong>第一篇记录，从这里开始</strong><p>把想法写下来，它就有了自己的位置。</p><a class="btn btn-outline-primary" href="/admin/article/new">写第一篇文章</a></div></td></tr>
+                <tr th:each="article : ${articles}">
+                    <td><a class="admin-clamp-2 admin-content-title" th:text="${article.articleTitle}" th:title="${article.articleTitle}" th:href="@{/admin/article/edit(article_id=${article.id})}"></a></td>
+                    <td class="admin-nowrap" th:switch="${article.articleStatus}"><span th:case="0" class="badge badge-success">已发布</span><span th:case="1" class="badge badge-info">草稿</span><span th:case="2" class="badge badge-danger">回收站</span></td>
+                    <td class="admin-nowrap" th:text="${#dates.format(article.articleNewstime,'MM/dd HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+        <section class="tile admin-dashboard-activity" aria-labelledby="recent-activity-title">
+            <div class="admin-section-heading"><div><span class="admin-eyebrow">动态</span><h3 class="tile-title" id="recent-activity-title">最近的活动</h3></div><div class="dropdown"><button type="button" class="btn btn-box-tool dropdown-toggle" data-toggle="dropdown" aria-label="活动记录操作"><i class="fa fa-ellipsis-h" aria-hidden="true"></i></button><div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="#" onclick="viewLogs(); return false;">查看所有日志</a><a class="dropdown-item" href="javascript:void(0)" data-admin-confirm="确定清空全部博客操作日志吗？清空后无法恢复。" onclick="submitCsrfPost('/admin/logs/clear')">清空日志</a></div></div></div>
+            <table class="table table-hover">
+                <caption class="sr-only">最近管理操作、结果与时间</caption>
+                <thead><tr><th scope="col">事件</th><th scope="col">结果</th><th scope="col">时间</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(logs)}"><td colspan="3"><div class="admin-empty-state"><i class="fa fa-clock-o" aria-hidden="true"></i><strong>这里还很安静</strong><p>新的管理操作会记录在这里。</p></div></td></tr>
+                <tr th:each="log : ${logs}"><td th:text="${log.logTitle}"></td><td><span class="admin-clamp-2" th:text="${log.logContent}" th:title="${log.logContent}"></span><small class="admin-activity-meta" th:text="${log.logIp}"></small></td><td class="admin-nowrap" th:text="${#dates.format(log.logDate,'MM/dd HH:mm')}"></td></tr>
+                </tbody>
+            </table>
+        </section>
     </div>
-    <div class="row">
-        <div class="col-lg-6 col-md-12">
-            <div class="tile">
-                <h3 class="tile-title">最新文章</h3>
-                <table class="table">
-                    <tr>
-                        <td>标题</td>
-                        <td>状态</td>
-                        <td>时间</td>
-                    </tr>
-                    <tr th:each="article : ${articles}">
-                        <td><a th:text="${article.articleTitle}" target="_blank" th:title="${article.articleTitle}"
-                               th:href="'/post/'+${article.articleUrl}"></a></td>
-                        <td th:switch="${article.articleStatus}">
-                            <th:block th:case="0">
-                                <span class="badge badge-success">已发布</span>
-                            </th:block>
-                            <th:block th:case="1">
-                                <span class="badge badge-info">草 稿</span>
-                            </th:block>
-                            <th:block th:case="2">
-                                <span class="badge badge-danger">回收站</span>
-                            </th:block>
-                        </td>
-                        <td th:text="${#dates.format(article.articleNewstime,'yyyy/MM/dd HH:mm:ss')}"></td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-        <div class="col-lg-6 col-md-12">
-            <div class="tile">
-                <div>
-                    <h3 class="tile-title" style="float: left;">最新日志</h3>
-                    <div class="dropdown" style="float: right;">
-                        <button type="button" class="btn btn-box-tool dropdown-toggle" data-toggle="dropdown">
-                            <i class="fa fa-bars"></i>
-                        </button>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="#" onclick="viewLogs()">查看所有</a>
-                            <a class="dropdown-item" href="/admin/logs/clear">清空日志</a>
-                        </div>
-                    </div>
-                </div>
-                <table class="table">
-                    <tr>
-                        <td>事件</td>
-                        <td>结果</td>
-                        <td>IP</td>
-                        <td>时间</td>
-                    </tr>
-                    <tr th:each="log : ${logs}">
-                        <td th:text="${log.logTitle}"></td>
-                        <td th:text="${log.logContent}"></td>
-                        <td th:text="${log.logIp}"></td>
-                        <td th:text="${#dates.format(log.logDate,'yyyy/MM/dd HH:mm:ss')}"></td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-    </div>
+    <section class="admin-workspace-shortcuts" aria-labelledby="workspace-shortcuts-title">
+        <div class="admin-section-heading"><div><span class="admin-eyebrow">快捷入口</span><h3 id="workspace-shortcuts-title">打理博客的每一面</h3></div></div>
+        <nav class="admin-quick-links" aria-label="常用工作">
+            <a class="admin-quick-link" href="/admin/comments"><i class="fa fa-comment-o" aria-hidden="true"></i><span><strong>回应读者</strong><small>审核留言，继续交流</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            <a class="admin-quick-link" href="/admin/themes"><i class="fa fa-paint-brush" aria-hidden="true"></i><span><strong>博客外观</strong><small>选择适合你的阅读风格</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            <a class="admin-quick-link" href="/admin/image"><i class="fa fa-picture-o" aria-hidden="true"></i><span><strong>整理媒体</strong><small>管理创作素材与引用</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+            <a class="admin-quick-link" href="/admin/miniapp"><i class="fa fa-cutlery" aria-hidden="true"></i><span><strong>炊想小程序</strong><small>查看用户、菜谱和反馈</small></span><i class="fa fa-angle-right" aria-hidden="true"></i></a>
+        </nav>
+    </section>
 </main>
-<div th:replace="admin/module/macros :: comm"></div>
+<div th:replace="~{admin/module/macros :: comm}"></div>
 <script type="text/javascript" src="/static/plugins/layer/layer.js"></script>
 <script type="text/javascript">
-    function viewLogs() {
-        layer.open({
-            type: 2,
-            title: '所有日志',
-            anim: 2,
-            area: ['90%', '90%'],
-            maxmin: true,
-            content: "/admin/logs"
-        });
-    }
+    function viewLogs() { layer.open({type: 2, title: '所有日志', anim: 2, area: ['90%', '90%'], maxmin: true, content: "/admin/logs"}); }
 </script>
 </body>
 </html>

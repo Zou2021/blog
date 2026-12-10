@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/firefly/header :: head('归档', null)}"></head>
+<body class="ff-page ff-archives">
+<th:block th:replace="~{themes/firefly/header :: nav}"></th:block>
+<th:block th:replace="~{themes/firefly/header :: banner('page', '归档', null, ${ff != null ? ff.bannerCover : null})}"></th:block>
+<main class="ff-grid">
+    <th:block th:replace="~{themes/firefly/header :: leftSide(false)}"></th:block>
+    <section class="ff-center">
+        <th:block th:replace="~{themes/firefly/header :: catBar}"></th:block>
+        <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（类名 archive-index-*） -->
+        <section class="ff-card archive-index-list ff-archive" th:if="${not #strings.isEmpty(archivesHtml)}" aria-label="文章归档" th:utext="${archivesHtml}"></section>
+        <section class="ff-card ff-empty" th:if="${#strings.isEmpty(archivesHtml)}"><h2>暂时没有归档</h2><p>文章发布后会在这里按年份和月份自动整理。</p></section>
+    </section>
+</main>
+<th:block th:replace="~{themes/firefly/footer :: footer}"></th:block>
+<script th:src="@{/js/archive-years.js}"></script>
+</body>
+</html>

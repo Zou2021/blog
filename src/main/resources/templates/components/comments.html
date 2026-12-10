@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  评论区（文章页、留言板共用）：AI 审核提示与结果弹窗、灯箱、留言表单、评论列表。
+  id / class 是脚本契约：comment-audit-core.js（#ai-audit-toast、#audit-result-modal、#comment-btn、#comment-container）、
+  comment-core.js（#QQ、#nickname、#avatar、#comment-editable、#aaa、#comment-btn、input[name=blogid/blogUrl]）、
+  comment-main-editor.js（#emoji-button、#emoji-panel、#comment-editable、#aaa）、
+  comment-input-clear.js（.ui.left.icon.input input、.clear-input）、comment-sticker-picker.js（挂在 .emoji-container 旁）、
+  comment-lightbox.js（#lightbox、#lightboxImg、#prevButton、#nextButton、#zoomIn、#zoomOut）、
+  comment-replies.js / comment-deep-link.js（.show-replies、.replies-container、data-commentid）。
+*/-->
+<body>
+
+<th:block th:fragment="auditToast">
+    <div id="ai-audit-toast" class="ai-audit-toast style-particle">
+        <div class="ai-icon">
+            🤖
+            <div class="particle-ring"></div>
+            <div class="particle-ring"></div>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title">AI审核中</div>
+            <div class="tech-animation" style="display: none;">
+                <div class="tech-dot"></div><div class="tech-dot"></div><div class="tech-dot"></div>
+            </div>
+            <div class="minimal-animation" style="display: none;">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="particle-dots" style="display: none;">
+                <div class="particle-dot"></div><div class="particle-dot"></div><div class="particle-dot"></div>
+            </div>
+        </div>
+    </div>
+    <div id="audit-result-modal" class="audit-result-modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">✓</div>
+            <div class="modal-title" id="modal-title">审核通过</div>
+            <div class="modal-message" id="modal-message">您的评论已通过审核</div>
+            <button class="modal-btn" type="button" onclick="closeAuditModal()">确定</button>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="lightbox">
+    <div id="lightbox" style="display:none;">
+        <img id="lightboxImg" alt="">
+        <button id="prevButton" class="navButton" type="button" aria-label="上一张">❮</button>
+        <button id="nextButton" class="navButton" type="button" aria-label="下一张">❯</button>
+        <button id="zoomOut" class="zoomButton" type="button" style="display: none;" aria-label="缩小"><i class="fa fa-search-minus"></i></button>
+        <button id="zoomIn" class="zoomButton" type="button" style="display: none;" aria-label="放大"><i class="fa fa-search-plus"></i></button>
+        <!-- 第几张 / 共几张：只在可翻页时出现；目前只有流萤显示（themes/firefly/theme.css），其它主题由 comment-overlays.css 隐藏 -->
+        <div id="lightboxCounter" class="lightbox-counter" hidden><span class="lightbox-counter-index"></span><span class="lightbox-counter-sep">/</span><span class="lightbox-counter-total"></span></div>
+    </div>
+</th:block>
+
+<!-- 留言表单。blogId / blogUrl：文章页传文章的，留言板传 1 / 'about'。 -->
+<th:block th:fragment="commentForm(blogId, blogUrl)">
+    <iframe width="0" height="0" frameborder="0" id="myiframe" name="myiframe" title="提交占位" aria-hidden="true"></iframe>
+    <form target="myiframe" id="main-comment-form" class="cmt-form">
+        <input type="hidden" name="blogid" th:value="${blogId}"/>
+        <input type="hidden" name="blogUrl" th:value="${blogUrl}"/>
+        <input type="hidden" name="parentCommentId" value="-1">
+        <div id="comment-form" class="ui form">
+            <div class="field cmt-form-editor">
+                <textarea id="aaa" name="content" placeholder="分享你的想法或经验…" style="display:none;"></textarea>
+                <div id="comment-editable" contenteditable="true" class="comment-input-div" role="textbox" aria-multiline="true"
+                     placeholder="分享你的想法或经验…" aria-label="留言内容"></div>
+            </div>
+            <div class="emoji-container">
+                <button id="emoji-button" class="emoji-trigger" type="button" aria-label="插入表情">
+                    <i class="far fa-smile" aria-hidden="true"></i>
+                </button>
+                <div class="emoji-panel" id="emoji-panel"></div>
+            </div>
+            <div class="fields cmt-form-identity">
+                <div class="field cmt-form-avatar">
+                    <div class="ui left icon input">
+                        <img id="avatar" src="/images/avatar-default.svg" alt="头像"
+                             class="ui mini circular image" width="40" height="40">
+                    </div>
+                </div>
+                <div class="field cmt-form-field">
+                    <div class="ui left icon input">
+                        <i class="fa fa-qq icon" aria-hidden="true"></i>
+                        <input type="text" id="QQ" name="qq" placeholder="QQ" aria-label="QQ 号" inputmode="numeric" autocomplete="off">
+                        <span class="clear-input" style="display: none;"><i class="fa fa-times-circle"></i></span>
+                    </div>
+                </div>
+                <div class="field cmt-form-field">
+                    <div class="ui left icon input">
+                        <i class="fa fa-user icon" aria-hidden="true"></i>
+                        <input type="text" id="nickname" name="nickname" placeholder="昵称" aria-label="昵称" autocomplete="nickname">
+                        <span class="clear-input" style="display: none;"><i class="fa fa-times-circle"></i></span>
+                    </div>
+                </div>
+                <div class="field cmt-form-field" hidden>
+                    <div class="ui left icon input">
+                        <input type="text" id="ccc" name="email" placeholder="邮箱" hidden="hidden" autocomplete="email">
+                    </div>
+                </div>
+                <div id="comment-top"></div>
+                <div class="field cmt-form-submit">
+                    <button id="comment-btn" type="button" class="ui violet button cmt-submit">
+                        <i class="fa fa-pencil icon" aria-hidden="true"></i>发布
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</th:block>
+
+<!-- 一条评论（两个列表共用） -->
+<th:block th:fragment="commentItem(comment)">
+    <div class="comment" th:id="'comment-' + ${comment.id}">
+        <a class="avatar">
+            <img th:src="@{${comment.avatarThumb}}" loading="lazy" decoding="async" alt="">
+        </a>
+        <div class="content">
+            <div class="cmt-heading"><div class="cmt-heading-info">
+            <a class="author">
+                <span th:text="${comment.nickname}"></span>
+                <span class="tk-tag tk-tag-green" th:if="${comment.authorRole == 'owner'}">博主</span>
+                <span class="tk-tag tk-tag-teal" th:if="${comment.authorRole == 'spouse'}">博主夫人</span>
+            </a>
+            <div class="metadata">
+                <span class="author cmt-pinned" th:if="${comment.sort}<=0"><i class="fas fa-thumbtack"></i>&nbsp;置顶</span>
+                <span class="date" th:text="${#dates.format(comment.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span>
+                <span class="cmt-province" th:text="${comment.province}"></span>
+            </div>
+            </div>
+                <button type="button" class="comment-link-share" title="复制这条留言的链接" aria-label="复制这条留言的链接"
+                        th:attr="data-comment-id=${comment.id},data-thread-id=${comment.id}">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                    <span class="comment-share-label">分享</span>
+                </button>
+            </div>
+            <div class="text">
+                <div class="comment-content" th:utext="${comment.content}"></div>
+            </div>
+            <div class="actions">
+                <a class="reply" onclick="reply(this)"
+                   th:attr="data-commentid=${comment.id}, data-commentnickname=${comment.nickname}">
+                    <button class="mini ui teal basic circular button" type="button">
+                        <i class="fas fa-reply" aria-hidden="true"></i>
+                        回复
+                    </button>
+                </a>
+                <a th:if="${comment.replyCount != null and comment.replyCount > 0}"
+                   class="show-replies"
+                   th:attr="data-commentid=${comment.id}, data-replycount=${comment.replyCount}"
+                   onclick="loadReplies(this)">
+                    <button class="toggle-replies-btn" type="button">
+                        展开[[${comment.replyCount}]]条回复
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                </a>
+
+            </div>
+            <div class="replies-container" th:attr="id='replies-' + ${comment.id}"></div>
+        </div>
+    </div>
+</th:block>
+
+<!-- 文章页评论列表：控制器的 comments/fragment 会返回主题 post.html 里 commentList 片段（其内容就是这个） -->
+<th:block th:fragment="postCommentList">
+    <div class="ui threaded comments cmt-list">
+        <span class="cmt-count"><i class="fa fa-commenting" aria-hidden="true"></i>&nbsp;<th:block th:text="${commentCount}"></th:block> 条评论</span>
+        <th:block th:each="comment : ${comments}">
+            <th:block th:replace="~{components/comments :: commentItem(${comment})}"></th:block>
+        </th:block>
+    </div>
+</th:block>
+
+<!-- 留言板评论列表（分页；翻页链接与 comment-page-jump.js 的跳页逻辑一致） -->
+<th:block th:fragment="guestbookCommentList">
+    <div class="ui threaded comments cmt-list">
+        <span class="cmt-count"><i class="fa fa-commenting" aria-hidden="true"></i>&nbsp;<th:block th:text="${commentCount}"></th:block> 条留言</span>
+        <th:block th:each="comment : ${commentsPage.records}">
+            <th:block th:replace="~{components/comments :: commentItem(${comment})}"></th:block>
+        </th:block>
+        <th:block th:replace="~{components/comments :: numberedPager(${commentsPage.current}, ${commentsPage.pages}, '/links?page=', '#comment-container')}"></th:block>
+    </div>
+</th:block>
+
+<!-- Each caller supplies its encoded URL prefix and fragment, so page links also work without JavaScript. -->
+<nav th:fragment="numberedPager(current, total, prefix, suffix)" th:if="${total > 1}"
+     class="site-numbered-pages" aria-label="分页"
+     th:with="first=${total <= 7 or current <= 3 ? 2 : (current >= total - 2 ? total - 3 : current - 1)},
+              last=${total <= 7 or current >= total - 2 ? total - 1 : (current <= 3 ? 4 : current + 1)}">
+    <div class="el-pagination">
+        <a th:if="${current > 1}" class="item arrow" th:href="|${prefix}${current - 1}${suffix}|" aria-label="上一页">&laquo;</a>
+        <span th:unless="${current > 1}" class="item arrow disabled" role="link" aria-disabled="true" aria-label="上一页">&laquo;</span>
+        <a class="item page" th:classappend="${current == 1} ? 'active'" th:attr="aria-current=${current == 1 ? 'page' : null}"
+           th:href="|${prefix}1${suffix}|">1</a>
+        <span th:if="${first > 2}" class="item ellipsis" aria-hidden="true">…</span>
+        <th:block th:if="${first <= last}">
+            <a th:each="i : ${#numbers.sequence(first, last)}" class="item page" th:classappend="${i == current} ? 'active'"
+               th:attr="aria-current=${i == current ? 'page' : null},data-distant=${i < current - 1 or i > current + 1}"
+               th:href="|${prefix}${i}${suffix}|" th:text="${i}"></a>
+        </th:block>
+        <span th:if="${last < total - 1}" class="item ellipsis" aria-hidden="true">…</span>
+        <a class="item page" th:classappend="${current == total} ? 'active'" th:attr="aria-current=${current == total ? 'page' : null}"
+           th:href="|${prefix}${total}${suffix}|" th:text="${total}"></a>
+        <a th:if="${current < total}" class="item arrow" th:href="|${prefix}${current + 1}${suffix}|" aria-label="下一页">&raquo;</a>
+        <span th:unless="${current < total}" class="item arrow disabled" role="link" aria-disabled="true" aria-label="下一页">&raquo;</span>
+        <form class="page-jump" th:attr="data-prefix=${prefix},data-suffix=${suffix},data-current=${current}">
+            <label class="page-jump-label">跳转到 <input type="number" class="page-jump-input" min="1" th:max="${total}"
+                    inputmode="numeric" required placeholder="页码" aria-label="跳转到第几页"></label>
+            <button class="page-jump-btn" type="submit">确定</button>
+        </form>
+    </div>
+    <div class="page-info">当前第 <span th:text="${current}"></span> 页 / 共 <span th:text="${total}"></span> 页</div>
+</nav>
+
+<!-- 评论脚本：文章页和留言板共用同一套（2026-10-08 合并），两页的差别只在各自的配置脚本里
+     （comment-config-post.js / comment-config-guestbook.js 定义 window.BlogCommentConfig，必须在 comment-core.js 之前）。
+     旧主题 pinghsu 的 post.html / links.html 也引用这两个片段。 -->
+<th:block th:fragment="commentScriptsBefore">
+    <script th:src="@{/js/comment-emoji-recent.js}"></script>
+    <script th:src="@{/js/comment-photo-upload.js}"></script>
+    <script th:src="@{/js/comment-sticker-picker.js}"></script>
+    <script th:src="@{/js/comment-submit-navigation.js}"></script>
+    <script th:src="@{/js/comment-toast.js}"></script>
+    <script th:src="@{/js/comment-emoji-catalog.js}"></script>
+    <script th:src="@{/js/comment-editable.js}"></script>
+    <script th:src="@{/js/comment-lightbox.js}"></script>
+    <script th:src="@{/js/comment-audit-core.js}"></script>
+</th:block>
+<th:block th:fragment="commentScriptsAfter">
+    <script th:src="@{/js/comment-link-share.js}"></script>
+    <script th:src="@{/js/comment-ai-poller.js}"></script>
+    <script th:src="@{/js/comment-core.js}"></script>
+    <script th:src="@{/js/comment-input-clear.js}"></script>
+    <script th:src="@{/js/comment-replies.js}"></script>
+</th:block>
+
+<!-- 文章页：主输入框随内容长高（200~300px）；找不到深链评论时提示 -->
+<th:block th:fragment="postCommentScripts">
+    <th:block th:replace="~{components/comments :: commentScriptsBefore}"></th:block>
+    <script th:src="@{/js/comment-config-post.js}"></script>
+    <th:block th:replace="~{components/comments :: commentScriptsAfter}"></th:block>
+    <script th:src="@{/js/comment-main-editor.js}" data-auto-height="200,300"></script>
+    <script th:src="@{/js/comment-deep-link.js}" data-missing-toast="true"></script>
+</th:block>
+
+<!-- 留言板：分页跳转、长留言折叠；留言分页，深链的留言不在本页很正常，不提示 -->
+<th:block th:fragment="guestbookCommentScripts">
+    <th:block th:replace="~{components/comments :: commentScriptsBefore}"></th:block>
+    <script th:src="@{/js/comment-config-guestbook.js}"></script>
+    <th:block th:replace="~{components/comments :: commentScriptsAfter}"></th:block>
+    <script th:src="@{/js/comment-main-editor.js}"></script>
+    <script th:src="@{/js/comment-page-jump.js}"></script>
+    <script th:src="@{/js/comment-deep-link.js}"></script>
+    <script th:src="@{/js/comment-collapse.js}"></script>
+</th:block>
+</body>
+</html>

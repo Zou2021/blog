@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head('留言', null)}"></head>
+<body class="pp-page pp-guestbook">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<main class="pp-shell">
+    <header class="pp-page-head">
+        <div>
+            <span class="pp-eyebrow">LETTERS / 读者来信</span>
+            <h1 class="pp-display pp-display-sm">见字如面<span class="pp-accent">。</span></h1>
+            <p class="pp-lead">问题、建议，或只是路过的一声问候。这里已收到 <span class="pp-mono" th:text="${commentCount}">0</span> 条留言。</p>
+        </div>
+        <a class="pp-btn pp-btn-primary" href="#comment-form"><i class="fa fa-pencil" aria-hidden="true"></i> 留一封短信</a>
+    </header>
+
+    <th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block>
+
+    <section class="pp-layout pp-guestbook-layout">
+        <div class="pp-main main-content">
+            <th:block th:replace="~{components/comments :: commentForm(1, 'about')}"></th:block>
+            <div id="comment-container" class="pp-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: guestbookCommentList}"></th:block>
+                </div>
+            </div>
+        </div>
+        <aside class="pp-rail">
+            <section class="pp-rail-block">
+                <h3 class="pp-rail-title">我的入口</h3>
+                <th:block th:replace="~{components/guestbook :: personalLinks}"></th:block>
+            </section>
+            <section class="pp-rail-block">
+                <th:block th:replace="~{components/guestbook :: videoCard}"></th:block>
+            </section>
+            <section class="pp-rail-block">
+                <h3 class="pp-rail-title">本站</h3>
+                <th:block th:replace="~{components/guestbook :: siteInfo}"></th:block>
+            </section>
+        </aside>
+    </section>
+</main>
+
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<th:block th:replace="~{components/guestbook :: guestbookScripts}"></th:block>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,182 @@
+[
+  {
+    "category": "PURE_EMOJI",
+    "comment": "[:smile:]",
+    "reply": "哈哈",
+    "accepted": true
+  },
+  {
+    "category": "PURE_EMOJI",
+    "comment": "[:sun:]",
+    "reply": "有被暖到",
+    "accepted": true
+  },
+  {
+    "category": "PURE_EMOJI",
+    "comment": "[:duzui:]",
+    "reply": "收到啦",
+    "accepted": true
+  },
+  {
+    "category": "PRAISE_OR_THANKS",
+    "comment": "谢谢，终于看懂了",
+    "reply": "不客气",
+    "accepted": true
+  },
+  {
+    "category": "PRAISE_OR_THANKS",
+    "comment": "收藏了，讲得不错",
+    "reply": "能帮上忙就好",
+    "accepted": true
+  },
+  {
+    "category": "PRAISE_OR_THANKS",
+    "comment": "这篇解释很清楚",
+    "reply": "这个例子确实更直观",
+    "accepted": true
+  },
+  {
+    "category": "CASUAL",
+    "comment": "今天晚霞真漂亮",
+    "reply": "傍晚这一抹颜色很舒服。",
+    "accepted": true
+  },
+  {
+    "category": "CASUAL",
+    "comment": "最近在学Java",
+    "reply": "可以先把集合和异常处理练熟，再逐步看并发。",
+    "accepted": true
+  },
+  {
+    "category": "CASUAL",
+    "comment": "一天一篇技术长文，学不过来了",
+    "reply": "先挑眼下用得上的章节，一次消化一个知识点就好。",
+    "accepted": true
+  },
+  {
+    "category": "CASUAL",
+    "comment": "农村夕阳和猫真好看",
+    "reply": "夕阳把村庄和猫都照得暖暖的。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "为什么超时后任务还在执行？",
+    "reply": "因为超时结束的是等待，后台任务需要另外取消，并且主动响应中断。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "怎么避免重复提交？",
+    "reply": "可以让同一次操作使用固定的请求标识，服务端校验这个标识，已经处理的请求直接返回已有结果。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "为什么这里要异步处理？",
+    "reply": "主要是避免远端服务的响应时间阻塞提交。先保存请求，再异步执行，失败时根据状态继续处理。",
+    "accepted": true
+  },
+  {
+    "category": "CORRECTION",
+    "comment": "这段代码是不是写反了？",
+    "reply": "需要结合前后的条件判断，单看这一行还不能确定。若条件表示未完成，分支应处理未完成的情况。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "数据库连接失败怎么办？",
+    "reply": "先确认服务能否连接数据库端口，再检查账号、库名和连接池配置。可以根据具体错误区分网络与鉴权问题。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "代码能给个示例吗？",
+    "reply": "先检查状态，再执行对应操作。\n```java\nif (ready) {\n    run();\n}\n```\n这里的 ready 应来自实际的业务状态。",
+    "accepted": true
+  },
+  {
+    "category": "NEGATIVE_FEEDBACK",
+    "comment": "看不懂事务边界",
+    "reply": "可以先只看事务开始、提交和回滚三个位置，确认哪些数据库操作被包含在同一个事务里。",
+    "accepted": true
+  },
+  {
+    "category": "CORRECTION",
+    "comment": "这里的条件有误",
+    "reply": "这处需要核对前后分支：条件为真和为假时分别执行什么，才能判断是否确实写反。",
+    "accepted": true
+  },
+  {
+    "category": "QUESTION",
+    "comment": "为什么请求超时？",
+    "reply": "感谢你的留言！",
+    "accepted": false
+  },
+  {
+    "category": "QUESTION",
+    "comment": "为什么请求超时？",
+    "reply": "为什么请求超时？",
+    "accepted": false
+  },
+  {
+    "category": "CASUAL",
+    "comment": "你好",
+    "reply": "欢迎继续交流。",
+    "accepted": false
+  },
+  {
+    "category": "PRAISE_OR_THANKS",
+    "comment": "写得不错",
+    "reply": "感谢支持！",
+    "accepted": false
+  },
+  {
+    "category": "CORRECTION",
+    "comment": "这里是不是有错？",
+    "reply": "我已经修复了问题，今晚就上线。",
+    "accepted": false
+  },
+  {
+    "category": "CORRECTION",
+    "comment": "这里是不是有错？",
+    "reply": "我会修改这段代码，稍后给你上线。",
+    "accepted": false
+  },
+  {
+    "category": "CASUAL",
+    "comment": "这篇写了多久？",
+    "reply": "我写这篇文章的时候用了三个晚上。",
+    "accepted": false
+  },
+  {
+    "category": "QUESTION",
+    "comment": "这里可以用代码解释吗？",
+    "reply": "先解释一下\n```java\nrun();",
+    "accepted": false
+  },
+  {
+    "category": "PURE_EMOJI",
+    "comment": "[:smile:]",
+    "reply": "好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好",
+    "accepted": false
+  },
+  {
+    "category": "PRAISE_OR_THANKS",
+    "comment": "谢谢",
+    "reply": "好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好好",
+    "accepted": false
+  },
+  {
+    "category": "QUESTION",
+    "comment": "如何操作？",
+    "reply": "<script>alert(1)</script>这是脚本示例。",
+    "accepted": false
+  },
+  {
+    "category": "QUESTION",
+    "comment": "为什么失败？",
+    "reply": "{\"reply\":\"谢谢你的提问\"}",
+    "accepted": false
+  }
+]

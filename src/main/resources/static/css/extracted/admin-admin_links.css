@@ -1,0 +1,108 @@
+
+    .admin-links-page .link-layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .admin-links-page .link-form-actions,
+    .admin-links-page .link-search-form,
+    .admin-links-page .link-row-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* 搜索框跟着卡片宽度伸展，按钮紧跟在后面（原来框只有 360px、按钮被推到最右，中间一大片空） */
+    .admin-links-page .link-search-form {
+        justify-content: flex-start;
+    }
+
+    .admin-links-page .link-search-field {
+        min-width: 0;
+        max-width: 560px;
+        flex: 1 1 320px;
+    }
+
+    .admin-links-page .link-logo-preview {
+        width: 46px;
+        height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        color: var(--admin-text-muted);
+        background: var(--admin-surface-soft);
+        font-weight: 700;
+    }
+
+    .admin-links-page .link-logo-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .admin-links-page .link-name-cell {
+        min-width: 180px;
+    }
+
+    .admin-links-page .link-name-cell strong,
+    .admin-links-page .link-url {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-links-page .link-url {
+        color: var(--admin-primary);
+        font-size: 13px;
+    }
+
+    .admin-links-page .link-desc {
+        max-width: 260px;
+        color: var(--admin-text-muted);
+        overflow-wrap: anywhere;
+    }
+
+    .admin-links-page .link-empty {
+        padding: 34px 16px;
+        color: var(--admin-text-muted);
+        text-align: center;
+    }
+
+    /* PC 端操作列只占按钮宽度，两个按钮并排，不折成两行 */
+    @media (min-width: 1200px) {
+        .admin-links-page .link-layout {
+            grid-template-columns: minmax(300px, 1fr) minmax(0, 3fr);
+        }
+
+        .admin-links-page .link-search-field,
+        .admin-links-page .link-desc {
+            max-width: none;
+        }
+
+        .admin-links-page .link-row-actions {
+            flex-wrap: nowrap;
+        }
+    }
+
+    @media (max-width: 991px) {
+        .admin-links-page .link-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+.admin-links-page .link-layout { gap: 24px; }
+.admin-links-page .link-search-form { margin-bottom: 20px; padding: 16px; gap: 12px; border: 1px solid var(--admin-divider); border-radius: var(--admin-radius-sm); background: var(--admin-surface-soft); }
+.admin-links-page .link-search-field { max-width: none; }
+.admin-links-page .link-search-form .btn { min-height: 44px; }
+.admin-links-page .link-form-actions { gap: 12px; }
+.admin-links-page .link-logo-preview { border-radius: var(--admin-radius-sm); }
+.admin-links-page .link-empty { padding: 40px 20px; font-size: 13px; line-height: 1.8; }
+@media (max-width:767px) { .admin-links-page .link-search-form { padding: 12px; } .admin-links-page .link-row-actions .btn { min-height: 44px; } }
+.friend-review { padding:16px 0; border-top:1px solid var(--admin-border,#d6dbe3); overflow-wrap:anywhere; }
+.friend-review form { display:flex;gap:10px;margin-top:12px;flex-wrap:wrap; }
+.friend-review .review-choice,.friend-review .review-choice:is(:hover,:focus,:active) { min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer; }

@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
 <title>所有附件</title>
 <link rel="stylesheet" type="text/css"
 	href="/plugins/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
 <link rel="stylesheet" type="text/css" href="/plugins/vali/css/main.css">
 <link rel="stylesheet" type="text/css"
 	href="/plugins/font-awesome-4.7.0/css/font-awesome.min.css">
@@ -12,26 +17,13 @@
 	href="/plugins/bootstrap-fileinput/css/fileinput.min.css">
 <link rel="stylesheet" type="text/css"
 	href="/plugins/toast/jquery.toast.css">
+<link rel="stylesheet" th:href="@{/css/extracted/part-open_choice.css}">
+<link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body>
-	<style type="text/css" rel="stylesheet">
-.div-thumbnail {
-	transition: all .5s ease-in-out;
-	padding: 10px;
-	display: table-cell;
-	vertical-align: middle;
-	text-align: center;
-	display: table-cell;
-}
-
-.img-thumbnail:hover {
-	border: solid #009688;
-}
-
-.thumbnail {
-	margin-bottom: 0;
-}
-</style>
+<body class="admin-standalone">
+<header class="admin-part-heading"><p>内容素材</p><h1>选择附件</h1></header>
 	<div class="col-md-12">
 		<div class="row">
 			<ul class="nav nav-tabs" role="tablist">
@@ -46,28 +38,31 @@
 				<div class="row">
 					<input type="hidden" id="showId" th:value="${id}">
 					<th:block th:each="attachment : ${info.list}">
-						<div class="col-lg-2 col-md-3 col-sm-6 col-6 div-thumbnail"
-							th:onclick="'javascript:choice(\''+${attachment.picturePath}+'\')'">
-							<a href="#"><img
+						<div class="col-lg-2 col-md-3 col-sm-6 col-6 div-thumbnail">
+							<a href="#" class="js-attachment-choice"
+								th:attr="data-picture-path=${attachment.picturePath},aria-label='选择附件：'+${attachment.pictureName}">
+								<img
 								class="img-thumbnail img-fluid img-responsive"
-								th:src="${attachment.pictureSmallPath}"></a>
+								th:src="${attachment.pictureSmallPath}"
+								th:alt="${attachment.pictureName}"></a>
 						</div>
 					</th:block>
 				</div>
-				<div th:replace="admin/module/macros :: pageAdminNav(${info})"></div>
+				<p class="admin-picker-empty" th:if="${#lists.isEmpty(info.list)}">还没有附件，可以在「上传附件」里上传。</p>
+				<div th:replace="~{admin/module/macros :: pageAdminNav(${info})}"></div>
 			</div>
 			<div role="tabpanel" class="tab-pane" id="uploadAttachment">
 				<div class="tile">
 					<div class="file-loading">
 						<input id="input-fas" autocomplete="off" name="file" type="file"
-							class="file-loading" multiple>
+						class="file-loading" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp" multiple>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-	<div th:replace="admin/module/macros :: comm"></div>
-	<div th:replace="admin/module/macros :: bootstrapFileinput"></div>
+	<div th:replace="~{admin/module/macros :: comm}"></div>
+	<div th:replace="~{admin/module/macros :: bootstrapFileinput}"></div>
 	<script type="text/javascript">
 		$("#input-fas").fileinput(
 				{
@@ -76,8 +71,7 @@
 					language : 'zh',
 					uploadAsync : true,
 					maxFileCount : 10,
-					allowedFileExtensions : [ 'jpg', 'gif', 'png', 'jpeg',
-							'svg', 'psd' ],
+					allowedFileExtensions : [ 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp' ],
 					enctype : 'multipart/form-data',
 					showClose : false
 				}).on("filebatchuploadcomplete", function(event, files, extra) {
@@ -104,6 +98,11 @@
 			$("#" + id + "", window.parent.document).attr("value", path);
 			parent.layer.closeAll();
 		}
+
+		$(document).on('click', '.js-attachment-choice', function (event) {
+			event.preventDefault();
+			choice(this.getAttribute('data-picture-path'));
+		});
 	</script>
 </body>
 </html>

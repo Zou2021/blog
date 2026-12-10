@@ -1,87 +1,78 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
 <head>
-    <link rel="shortcut icon" th:href="@{/static/img/favicon.ico}"/>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+    <link rel="shortcut icon" th:href="@{/img/favicon.ico}"/>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f5">
+    <th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
     <link rel="stylesheet" type="text/css" href="/plugins/vali/css/main.css">
     <link rel="stylesheet" type="text/css" href="/plugins/font-awesome-4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" href="/plugins/toast/jquery.toast.css">
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
     <title thSys:text="'后台登录'"></title>
+    <link rel="stylesheet" th:href="@{/css/extracted/admin-admin_login.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+    <!-- 站点主题（设置 → 外观）：后台跟前台同一套主题，云笺即原样式，其余主题各有一份后台样式，见 BlogTheme -->
+    <link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body>
-<section class="material-half-bg">
-    <div class="cover"></div>
-</section>
+<body class="admin-auth-page">
+<main class="admin-auth-layout">
+<aside class="admin-auth-aside" aria-labelledby="admin-auth-welcome">
+    <a class="admin-auth-brand" href="/"><span class="admin-auth-mark" aria-hidden="true"><i class="fa fa-pencil"></i></span><span>博客工作台<small>记录生活，分享所见</small></span></a>
+    <div class="admin-auth-story"><p class="admin-eyebrow">给每一个想法，留一个位置</p><h2 id="admin-auth-welcome">写下所见，<br>整理所想。</h2><p>从一篇文章到一段交流，<br>用心打理属于自己的小小天地。</p></div>
+    <div class="admin-auth-capabilities"><span><i class="fa fa-file-text-o" aria-hidden="true"></i> 专注创作</span><span><i class="fa fa-comment-o" aria-hidden="true"></i> 连接读者</span><span><i class="fa fa-sliders" aria-hidden="true"></i> 打理站点</span></div>
+    <a class="admin-auth-back" href="/"><i class="fa fa-angle-left" aria-hidden="true"></i> 返回博客前台</a>
+</aside>
 <section class="login-content">
     <div class="logo">
-        <h1>Blog</h1>
+        <span class="admin-auth-mark" aria-hidden="true"><i class="fa fa-pencil"></i></span>
+        <h1>欢迎回到工作台</h1>
+        <p th:text="${adminReturnTo != null and adminReturnTo != '/admin/index' ? '登录后返回刚才的页面。' : '从这里，继续你的创作。'}">从这里，继续你的创作。</p>
     </div>
     <div class="login-box">
         <form class="login-form">
-            <h3 class="login-head"><i class="fa fa-lg fa-fw fa-user"></i>登录</h3>
+            <input type="hidden" id="adminReturnTo" name="returnTo" th:value="${adminReturnTo}">
+            <h3 class="login-head">登录账户</h3>
             <div class="form-group">
-                <input class="form-control" id="userName" type="text" name="userName" placeholder="用户名" autofocus>
+                <label for="userName">用户名</label>
+                <input class="form-control" id="userName" type="text" name="userName" placeholder="用户名"
+                       autocomplete="username">
             </div>
             <div class="form-group">
-                <input class="form-control" id="userPwd" type="password" name="userPwd" placeholder="密码">
+                <label for="userPwd">密码</label>
+                <input class="form-control" id="userPwd" type="password" name="userPwd" placeholder="密码"
+                       autocomplete="current-password">
             </div>
             <div class="form-group btn-container">
-                <button class="btn btn-outline-primary btn-block" id="btn_login" type="button" onclick="getLogin()">
-                    登录
+                <button class="btn btn-primary btn-block" id="btn_login" type="button">
+                    登录工作台 <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </button>
+                <p class="admin-auth-status" id="adminAuthStatus" role="status" aria-live="polite"></p>
             </div>
         </form>
     </div>
+    <p class="admin-login-note"><i class="fa fa-lock" aria-hidden="true"></i> 登录后管理文章、评论与站点设置</p>
 </section>
-<div th:replace="admin/module/macros :: comm"></div>
-<script type="text/javascript">
-    //回车登录事件
-    $("#userPwd").keyup(function (event) {
-        if (event.keyCode == 13) {
-            getLogin();
-        }
-    });
-
-    function getLogin() {
-        var userName = $("#userName").val();
-        var userPwd = $("#userPwd").val();
-        loadingText("btn_login", "登录中...");
-        $.ajax({
-            type: "post",
-            url: "/admin/getLogin",
-            dataType: "json",
-            async: false,
-            data: {userName: userName, userPwd: userPwd},
-            success: function (data) {
-                if (data.flag == true) {
-                    $.toast({
-                        text: data.msg,
-                        heading: '提示',
-                        icon: 'success',
-                        showHideTransition: 'fade',
-                        allowToastClose: true,
-                        hideAfter: 1000,
-                        stack: 1,
-                        position: 'top-center',
-                        textAlign: 'left',
-                        loader: true,
-                        loaderBg: '#ffffff',
-                        afterHidden: function () {
-                            window.location.href = "/admin/login";
-                        }
-                    });
-                } else {
-                    loadingBack("btn_login", "登录");
-                    showMsg(data.msg, "error", 3000);
-                }
-            }, error: function (data) {
-                loadingBack("btn_login", "登录");
-                showMsg("登录失败", "error", 3000);
-            }
-        });
-    }
-</script>
+</main>
+<!-- 算式验证模态框 -->
+<div class="verify-modal" id="verifyModal" role="dialog" aria-modal="true"
+     aria-labelledby="verifyQuestion" aria-hidden="true">
+    <div class="verify-modal-content">
+        <p id="verifyQuestion"></p>
+        <label class="sr-only" for="verifyInput">计算结果</label>
+        <input type="text" id="verifyInput" class="verify-input" placeholder="输入结果"
+               inputmode="numeric" autocomplete="off">
+        <div class="verify-actions">
+            <button class="verify-cancel-btn" id="cancelVerify" type="button">取消</button>
+            <button class="verify-btn" type="button" onclick="verifyAnswer()">确认</button>
+        </div>
+    </div>
+</div>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-login.js}"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 package com.zou.blog.model.domain;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ArticleTagExample {
+public class ArticleTagExample implements Serializable {
 	protected String orderByClause;
 
 	protected boolean distinct;
@@ -104,73 +105,8 @@ public class ArticleTagExample {
 			criteria.add(new Criterion(condition, value1, value2));
 		}
 
-		public Criteria andArticleIdIsNull() {
-			addCriterion("article_id is null");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdIsNotNull() {
-			addCriterion("article_id is not null");
-			return (Criteria) this;
-		}
-
 		public Criteria andArticleIdEqualTo(Integer value) {
 			addCriterion("article_id =", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdNotEqualTo(Integer value) {
-			addCriterion("article_id <>", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdGreaterThan(Integer value) {
-			addCriterion("article_id >", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdGreaterThanOrEqualTo(Integer value) {
-			addCriterion("article_id >=", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdLessThan(Integer value) {
-			addCriterion("article_id <", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdLessThanOrEqualTo(Integer value) {
-			addCriterion("article_id <=", value, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdIn(List<Integer> values) {
-			addCriterion("article_id in", values, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdNotIn(List<Integer> values) {
-			addCriterion("article_id not in", values, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdBetween(Integer value1, Integer value2) {
-			addCriterion("article_id between", value1, value2, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andArticleIdNotBetween(Integer value1, Integer value2) {
-			addCriterion("article_id not between", value1, value2, "articleId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdIsNull() {
-			addCriterion("tag_id is null");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdIsNotNull() {
-			addCriterion("tag_id is not null");
 			return (Criteria) this;
 		}
 
@@ -179,50 +115,6 @@ public class ArticleTagExample {
 			return (Criteria) this;
 		}
 
-		public Criteria andTagIdNotEqualTo(Long value) {
-			addCriterion("tag_id <>", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdGreaterThan(Long value) {
-			addCriterion("tag_id >", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdGreaterThanOrEqualTo(Long value) {
-			addCriterion("tag_id >=", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdLessThan(Long value) {
-			addCriterion("tag_id <", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdLessThanOrEqualTo(Long value) {
-			addCriterion("tag_id <=", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdIn(List<Long> values) {
-			addCriterion("tag_id in", values, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdNotIn(List<Long> values) {
-			addCriterion("tag_id not in", values, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdBetween(Long value1, Long value2) {
-			addCriterion("tag_id between", value1, value2, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdNotBetween(Long value1, Long value2) {
-			addCriterion("tag_id not between", value1, value2, "tagId");
-			return (Criteria) this;
-		}
 	}
 
 	public static class Criteria extends GeneratedCriteria {

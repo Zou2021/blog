@@ -1,106 +1,277 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
-<div th:replace="themes/pinghsu/header::header(title='关于',keywords=null)"></div>
-<body>
-<article class="main-content page-page">
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<div th:replace="~{themes/pinghsu/header::header(title='留言',keywords=null)}">
+</div>
+<!-- 留言板的规范地址是 /links；/about 为兼容旧链接同样返回本页。canonical 由 header.html 在 <head> 里输出
+     （SeoMeta 把 /about 归到 /links）——原先写在这里，落在 <body> 里，搜索引擎会忽略。 -->
+<link rel="stylesheet" th:href="@{/css/comment-overlays.css}">
+<link rel="stylesheet" th:href="@{/css/extracted/pinghsu-guestbook.css}">
+<link rel="stylesheet" th:href="@{/css/airjournal.css}">
+<link rel="stylesheet" th:href="@{/css/comment-photo.css}">
+<body class="airjournal-page airjournal-about">
+<!-- AI审核状态提示 - 3种动画方案可选 -->
+<!-- 切换方案：修改 class 中的 style-tech / style-minimal / style-particle -->
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+<th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+<section class="air-shell air-about-shell">
+    <div class="air-page-head air-about-head">
+        <div>
+            <span class="air-eyebrow">A LITTLE CONNECTION</span>
+            <h1>隔着屏幕，也能遇见<span>。</span></h1>
+            <p>很高兴你来到这里。聊聊技术，分享近况，或留下一句简单的问候。</p>
+        </div>
+        <div class="air-stat-grid">
+            <div class="air-stat">
+                <b th:text="${commentCount}">0</b>
+                <span>留言</span>
+            </div>
+            <div class="air-stat">
+                <b>6</b>
+                <span>个人链接</span>
+            </div>
+            <div class="air-stat">
+                <b th:text="${commentsPage != null ? commentsPage.pages : 0}">0</b>
+                <span>留言分页</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<article class="main-content page-page air-about-content">
     <div id="post-content" class="post-content">
-        <i class="app-menu__icon fa fa-user"></i>&emsp;基本信息
+        <!--        <i class="app-menu__icon fa fa-user"></i>&emsp;基本信息-->
+        <h1 style="margin-top: -10px;margin-bottom: -10px;margin-left: -20px">基本信息</h1>
         <blockquote>
             <ul>
-                <li>站长名称：<span th:text="${options['blog_name']}"></span></li>
-                <li>网站地址：<a href="https://www.hqxiaozou.top" target="_blank"><span
+                <li>网站名称：<span th:text="${options['blog_name']}"></span></li>
+                <li>网站地址：<a th:href="@{/}" target="_blank"><span
                         th:text="${options['blog_url']}"></span></a></li>
                 <li>站长邮箱：<span th:text="${options['email_username']}"></span></li>
+                <li>站长箴言：<span><strong>你羡慕的生活都是你没熬过的苦。</strong></span></li>
             </ul>
         </blockquote>
-        <i class="app-menu__icon fa fa-link"></i>&emsp;友情链接
+        <div class="anime-divider"></div>
+        <!--        <i class="app-menu__icon fa fa-link"></i>&emsp;个人链接-->
+        <h1 style="margin-top: -5px;margin-bottom: 10px;margin-left: -20px">个人链接</h1>
         <!--        <a th:href="@{map}" style="float: right;margin-right: 45px" target="_blank">-->
         <!--            <button class="mini ui orange basic button">疫情地图</button>-->
         <!--        </a>-->
-        <a href="https://www.hqxiaozou.top/static/game.html" style="float: right;margin-right: 45px" target="_blank">
-            <button class="mini ui orange basic button">狼了个狼</button>
-        </a>
-<!--        <a th:href="@{proverbs}" style="float: right;margin-right: 20px" target="_blank">-->
-        <a href="https://niu.hqxiaozou.top/Lee%20Sin.mp4" style="float: right;margin-right: 20px" target="_blank">
-            <button class="mini ui teal basic button">李青教学</button>
-        </a>
-        <ul class="flinks">
-            <th:block>
-                <!--                <a class="avatar" href="https://wch666.com/" target="_blank">-->
-                <!--                    <img src="https://wch666.com//index.ico">-->
-                <!--                </a>-->
-                <li>
-                    ✌ <a href="https://zou2021.github.io/resume/static/image/weixin.png"
-                         target="_blank">站长微信</a>
-                </li>
-                <li>
-                    ❤️ <a th:href="@{baby}" target="_blank">琪琪专属</a>
-                </li>
-                <!--                <li>-->
-                <!--                    🎉 <a th:href="@{fireworks}" target="_blank">点我试试</a>-->
-                <!--                </li>-->
-                <li>
-                    &#128175; <a href="https://zou2021.github.io/resume/" target="_blank">个人简历</a>
-                </li>
-            </th:block>
+        
+        <!--            <button class="mini ui orange basic button">狼了个狼</button>-->
+        <!--        </a>-->
+        <!--        <a th:href="@{proverbs}" style="float: right;margin-right: 20px" target="_blank">-->
+        <!--        <a href="/images/avatar-default.svg" style="float: right;margin-right: 20px" target="_blank">-->
+        <!--            <button class="mini ui teal basic button">李青教学</button>-->
+        <!--        </a>-->
+
+        <ul class="flinks" style="margin-top: 10px">
+            <li>
+                <a
+                        href="https://example.invalid"
+                        target="_self"
+                        aria-label="通意千应"
+                >
+                    <div class="link-item">
+                        <div class="link-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                                <circle cx="12" cy="5" r="2"></circle>
+                                <path d="M12 7v4"></path>
+                                <path d="M8 15h8"></path>
+                                <path d="M9 18h6"></path>
+                            </svg>
+                        </div>
+                        <div class="link-text">
+                            <span class="title">通意千应</span>
+                        </div>
+                    </div>
+                </a>
+            </li>
+            <li>
+                
+            </li>
+            <li>
+                
+            </li>
+            <li>
+                
+            </li>
+            <li>
+                
+            </li>
+            <!-- <li>
+                <a
+                        href="https://y.qq.com/n/ryqq/playlist/9125597356"
+                        target="_self"
+                        aria-label="我的音乐"
+                >
+                    <div class="link-item">
+                        <div class="link-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 18V5l12-2v13"></path>
+                                <circle cx="6" cy="18" r="3"></circle>
+                                <circle cx="18" cy="16" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div class="link-text">
+                            <span class="title">我的音乐</span>
+                        </div>
+                    </div>
+                </a>
+            </li> -->
+            <li>
+                <a href="/fireworks" target="_self" aria-label="新年烟花">
+                    <div class="link-item">
+                        <div class="link-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                        d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+                                ></path>
+                            </svg>
+                        </div>
+                        <div class="link-text">
+                            <span class="title">新年烟花</span>
+                        </div>
+                    </div>
+                </a>
+            </li>
         </ul>
-        <i class="app-menu__icon fa fa-comments"></i>&emsp;留言板
-        <!--页面嵌入视频-->
-        <!--src="https://live.csdn.net/v/embed/267834"-->
-        <iframe frameborder="0" allowfullscreen="1"
-                allow="accelerometer; autoplay; encrypted-media; gyroscope"
-                title="lol video player" width="100%" height="100%"
-                src="https://niu.hqxiaozou.top/thresh"
-                style="padding-top: 20px">
-        </iframe>
+
+        <div class="anime-divider" style="margin-top: 15px"></div>
+
+        <!--        <i class="app-menu__icon fa fa-comments"></i>&emsp;留言板-->
+        <h1 style="margin-top: -5px;margin-bottom: 5px;margin-left: -20px">留言板</h1>
+        <!--锤石 /images/avatar-default.svg -->
+        <!--蜘蛛 /images/avatar-default.svg -->
+        <!--蜘蛛 /images/avatar-default.svg -->
+        
+        
+        <!--        <iframe frameborder="0" allowfullscreen="1"-->
+        <!--                allow="accelerometer; autoplay; encrypted-media; gyroscope"-->
+        <!--                title="lol video player" width="100%" height="100%"-->
+        
+        <!--                style="padding-top: 20px">-->
+        <!--        </iframe>-->
         <iframe width=0 height=0 frameborder=0 id="myiframe" name="myiframe"></iframe>
         <!-- 表单提交区 -->
-        <form target="myiframe">
+        <!--        <form target="myiframe" id="main-comment-form" style="padding-top: 20px">-->
+        <form target="myiframe" id="main-comment-form">
             <input type="hidden" name="blogid" value="1"/>
             <input type="hidden" name="blogUrl" value="about"/>
             <input type="hidden" name="parentCommentId" value="-1">
             <div id="comment-form" class="ui form">
                 <div class="field">
-                    <textarea id="aaa" name="content" placeholder="善语结善缘，恶语伤人心"
-                              required="required"></textarea>
+                    <textarea id="aaa" name="content" placeholder="善语结善缘，恶言伤人心"
+                              style="display:none;"></textarea>
+                    <div id="comment-editable" contenteditable="true" class="comment-input-div" role="textbox" aria-multiline="true"
+                         placeholder="善语结善缘，恶言伤人心" aria-label="留言内容"></div>
+                    <link rel="stylesheet" th:href="@{/css/extracted/pinghsu-guestbook-editor.css}">
                 </div>
+
+                <div class="emoji-container">
+                    <button id="emoji-button" class="emoji-trigger" style="background: none;" type="button" aria-label="插入表情">
+                        <i class="far fa-smile fa-2x" style="color: #2575fc;"></i>
+                    </button>
+
+                    <div class="emoji-panel" id="emoji-panel">
+                        <!-- 表情将通过JS动态添加 -->
+                    </div>
+                </div>
+
                 <div class="fields">
                     <div class="field m-mobile-wide m-margin-bottom-small">
                         <div class="ui left icon input">
-                            <img id="avatar" src="https://q1.qlogo.cn/g?b=qq&nk=1565453341&s=100"
+                            <img id="avatar" src="/images/avatar-default.svg" alt="头像"
                                  class="ui mini circular image" style="margin-top: 11px">
                         </div>
                     </div>
                     <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
                         <div class="ui left icon input">
-                            <i class="qq icon"></i>
-                            <input type="text" id="QQ" name="qq" placeholder="输入QQ号自动获取昵称头像"
-                                   required="required"/>
+                            <i class="fa fa-qq icon"></i>
+                            <!--                            <input type="text" id="QQ" name="qq" placeholder="输入QQ号自动获取昵称头像">-->
+                            <input type="text" id="QQ" name="qq" placeholder="QQ" aria-label="QQ 号" inputmode="numeric" autocomplete="off">
+                            <span class="clear-input" style="display: none;">
+                            <i class="fa fa-times-circle"></i>
+                                </span>
                         </div>
                     </div>
+
                     <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
                         <div class="ui left icon input">
-                            <i class="user icon"></i>
-                            <input type="text" id="nickname" name="nickname" placeholder="昵称"
-                                   required="required"/>
+                            <i class="fa fa-user icon"></i>
+                            <input type="text" id="nickname" name="nickname" placeholder="昵称" aria-label="昵称" autocomplete="nickname">
+                            <span class="clear-input" style="display: none;">
+                            <i class="fa fa-times-circle"></i>
+                                </span>
                         </div>
                     </div>
+                    <!--                    <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">-->
+                    <!--                        <div class="ui left icon input">-->
+                    <!--                            <i class="fa fa-envelope icon"></i>-->
+                    <!--                            <input type="text" id="ccc" name="email" placeholder="邮箱"-->
+                    <!--                                   required="required">-->
+                    <!--                        </div>-->
+                    <!--                    </div>-->
                     <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
                         <div class="ui left icon input">
-                            <!--                            <i class="mail icon"></i>-->
+                            <!--                            <i class="fa fa-envelope icon"></i>-->
                             <input type="text" id="ccc" name="email" placeholder="邮箱"
-                                   hidden="hidden" required="required">
+                                   hidden="hidden">
                         </div>
                     </div>
-                    <div class="field m-margin-bottom-small m-mobile-wide" style="padding-top: 10px">
-                        <button id="comment-btn" type="submit" class="ui violet button m-mobile-wide "><i
-                                class="edit icon"></i>发布
+                    <div id="comment-top">
+                        <!--占位符，用于翻页时定位-->
+                    </div>
+                    <div class="field m-margin-bottom-small m-mobile-wide"
+                         style="padding-top: 10px;padding-bottom: 10px">
+                        <button id="comment-btn" type="button" class="ui violet button m-mobile-wide "><i
+                                class="fa fa-pencil icon"></i>发布
                         </button>
                     </div>
                 </div>
             </div>
         </form>
         <!-- 评论列表 -->
+        <th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block>
+        <aside class="about-resource-rail" aria-label="视频">
+            <section class="about-resource-card guestbook-video-card"
+                     aria-labelledby="guestbook-video-title"
+                     data-api-url="/api/fun/video">
+                <div class="about-resource-head guestbook-video-head">
+                    <span id="guestbook-video-title">抖音博客版</span>
+                </div>
+                <div class="guestbook-video-frame">
+                    <!-- 访客开始看之前，当前和下一条都只取元数据和首帧，按了播放才下载正文（见 guestbook-video.js）。 -->
+                    <video id="guestbook-video"
+                           class="guestbook-video-player is-active"
+                           controls
+                           playsinline
+                           preload="metadata"
+                           aria-label="抖音博客版播放器"></video>
+                    <video id="guestbook-video-buffer"
+                           class="guestbook-video-player"
+                           playsinline
+                           preload="none"
+                           tabindex="-1"
+                           aria-hidden="true"></video>
+                    <div class="guestbook-video-status" id="guestbook-video-status" role="status" aria-live="polite">
+                        正在准备视频
+                    </div>
+                </div>
+                <div class="guestbook-video-actions" aria-label="视频播放设置">
+                    <button class="guestbook-video-action guestbook-video-auto is-active"
+                            id="guestbook-video-auto"
+                            type="button"
+                            aria-label="自动连播，当前开启"
+                            aria-pressed="true"><span>连播</span><span class="guestbook-video-switch" aria-hidden="true"></span></button>
+                    <button class="guestbook-video-action guestbook-video-next"
+                            id="guestbook-video-next"
+                            type="button">下一个</button>
+                </div>
+            </section>
+        </aside>
         <div id="comment-container" class="ui teal segment">
             <div th:fragment="commentList">
                 <div class="ui threaded comments" style="max-width: 100%">
@@ -108,197 +279,168 @@
                         <th:block th:text="${commentCount}"></th:block>
                         条留言
                     </span>
-                    <div class="comment" th:each="comment : ${comments}">
-                        <a class="avatar">
-                            <img th:src="@{${comment.avatar}}">
-                        </a>
-                        <div class="content">
-                            <a class="author">
-                                <span th:text="${comment.nickname}"></span>
-                                <a class="ui teal mini tag label m-padded-tb-tiny"
-                                   th:if="${comment.avatar}=='https://img.aliyundrive.com/avatar/a53edf897adc4624a3b7590a45005ac4.jpeg'">博主</a>
-                                <a class="ui teal mini tag label m-padded-tb-tiny"
-                                   th:if="${comment.avatar}=='https://www.hqxiaozou.top/upload/2023/3/mybaby20230313093134328.jpg'">blogger's
-                                    baby</a>
+                    <th:block th:each="comment : ${commentsPage.records}"><th:block th:replace="~{components/comments :: commentItem(${comment})}"></th:block></th:block>
+                    <!-- 分页组件 -->
+                    <div class="el-pagination-container" th:if="${commentsPage.pages > 1}">
+                        <div class="el-pagination">
+                            <!-- 上一页 -->
+                            <a th:classappend="${commentsPage.current == 1} ? 'disabled' : ''"
+                               class="item arrow"
+                               th:href="|/links?page=${commentsPage.current-1}#comment-container|"
+                               target="_self"
+                               onclick="if (!this.classList.contains('disabled')) { document.documentElement.classList.add('is-loading'); }">
+                                &laquo;
                             </a>
-                            <div class="metadata">
-                                <span class="author" style="color: #1b95e0"
-                                      th:if="${comment.sort}<=0">置顶</span>
-                                <span class="date"
-                                      th:text="${#dates.format(comment.createTime, 'yyyy-MM-dd HH:mm')}"></span>
-                            </div>
-                            &nbsp;
-                            <span th:text="'来自'+${#strings.substring(comment.province,0,2)}"
-                                  style="color: darkgray"></span>
-                            <div class="text">
-                                <p style="white-space: pre-wrap; background:#fafafa repeating-linear-gradient(-45deg,#fff,#fff 1.125rem,transparent 1.125rem,transparent 2.25rem);box-shadow:0 2px 5px rgba(0,0,0,.15);margin:20px 0;padding:15px;border-radius:5px;font-size:14px;color:#555"
-                                   th:utext="${comment.content}"></p>
-                            </div>
-                            <div class="actions">
-                                <a class="reply" data-commentid="1" data-commentnickname="zou"
-                                   th:attr="data-commentid=${comment.id}, data-commentnickname=${comment.nickname}"
-                                   onclick="reply(this)">
-                                    <button class="mini ui teal basic circular button">回复</button>
-                                </a>
+
+                            <!-- 总页数少于等于7页时显示所有页码 -->
+                            <th:block th:if="${commentsPage.pages <= 7}">
+                                <a th:each="i : ${#numbers.sequence(1, commentsPage.pages)}"
+                                   th:classappend="${commentsPage.current == i} ? 'active' : ''"
+                                   class="item page"
+                                   th:href="|/links?page=${i}#comment-container|"
+                                   target="_self"
+                                   onclick="if (!this.classList.contains('active')) { document.documentElement.classList.add('is-loading'); }"
+                                   th:text="${i}"></a>
+                            </th:block>
+
+                            <!-- 总页数超过7页时动态显示 -->
+                            <th:block th:if="${commentsPage.pages > 7}">
+                                <!-- 当前页小于等于3时 -->
+                                <th:block th:if="${commentsPage.current <= 3}">
+                                    <a th:each="i : ${#numbers.sequence(1, 4)}"
+                                       th:classappend="${commentsPage.current == i} ? 'active' : ''"
+                                       class="item page"
+                                       th:href="|/links?page=${i}#comment-container|"
+                                       target="_self"
+                                       onclick="if (!this.classList.contains('active')) { document.documentElement.classList.add('is-loading'); }"
+                                       th:text="${i}"></a>
+                                    <span class="item ellipsis">...</span>
+                                    <a class="item page"
+                                       th:href="|/links?page=${commentsPage.pages}#comment-container|"
+                                       target="_self"
+                                       onclick="document.documentElement.classList.add('is-loading');"
+                                       th:text="${commentsPage.pages}"></a>
+                                </th:block>
+
+                                <!-- 当前页在中间位置时 -->
+                                <th:block
+                                        th:if="${commentsPage.current > 3 and commentsPage.current <= commentsPage.pages - 3}">
+                                    <a class="item page"
+                                       th:href="|/links?page=1#comment-container|"
+                                       target="_self"
+                                       onclick="document.documentElement.classList.add('is-loading');"
+                                       th:text="1"></a>
+                                    <span class="item ellipsis">...</span>
+                                    <a th:each="i : ${#numbers.sequence(commentsPage.current - 1, commentsPage.current + 1)}"
+                                       th:classappend="${commentsPage.current == i} ? 'active' : ''"
+                                       class="item page"
+                                       th:href="|/links?page=${i}#comment-container|"
+                                       target="_self"
+                                       onclick="if (!this.classList.contains('active')) { document.documentElement.classList.add('is-loading'); }"
+                                       th:text="${i}"></a>
+                                    <span class="item ellipsis">...</span>
+                                    <a class="item page"
+                                       th:href="|/links?page=${commentsPage.pages}#comment-container|"
+                                       target="_self"
+                                       onclick="document.documentElement.classList.add('is-loading');"
+                                       th:text="${commentsPage.pages}"></a>
+                                </th:block>
+
+                                <!-- 当前页接近尾页时 -->
+                                <th:block th:if="${commentsPage.current > commentsPage.pages - 3}">
+                                    <a class="item page"
+                                       th:href="|/links?page=1#comment-container|"
+                                       target="_self"
+                                       onclick="document.documentElement.classList.add('is-loading');"
+                                       th:text="1"></a>
+                                    <span class="item ellipsis">...</span>
+                                    <a th:each="i : ${#numbers.sequence(commentsPage.pages - 3, commentsPage.pages)}"
+                                       th:classappend="${commentsPage.current == i} ? 'active' : ''"
+                                       class="item page"
+                                       th:href="|/links?page=${i}#comment-container|"
+                                       target="_self"
+                                       onclick="if (!this.classList.contains('active')) { document.documentElement.classList.add('is-loading'); }"
+                                       th:text="${i}"></a>
+                                </th:block>
+                            </th:block>
+
+                            <!-- 下一页 -->
+                            <a th:classappend="${commentsPage.current == commentsPage.pages} ? 'disabled' : ''"
+                               class="item arrow"
+                               th:href="|/links?page=${commentsPage.current+1}#comment-container|"
+                               target="_self"
+                               onclick="if (!this.classList.contains('disabled')) { document.documentElement.classList.add('is-loading'); }">
+                                &raquo;
+                            </a>
+
+                            <!-- 跳转页码组件 -->
+                            <div class="page-jump">
+                                <span class="page-jump-label">跳转到</span>
+                                <input type="number" class="page-jump-input" min="1" th:max="${commentsPage.pages}"
+                                       placeholder="页码" aria-label="跳转到第几页"/>
+                                <button class="page-jump-btn">确定</button>
                             </div>
                         </div>
-                        <div class="comments" th:if="${#arrays.length(comment.replyComments)} gt 0">
-                            <div class="comment" th:each="reply : ${comment.replyComments}">
-                                <a class="avatar">
-                                    <img th:src="@{${reply.avatar}}">
-                                </a>
-                                <div class="content">
-                                    <a class="author">
-                                        <span th:text="${reply.nickname}"></span>
-                                    </a>
-                                    <span> @ </span>
-                                    <a class="author" style="color: teal">
-                                        <span th:text="|${reply.parentName}|"></span>
-                                    </a>
-                                    <div class="metadata">
-                                        <span class="date"
-                                              th:text="${#dates.format(reply.createTime, 'yyyy-MM-dd HH:mm')}"></span>
-                                    </div>
-                                    &nbsp;
-                                    <span th:text="'来自'+${#strings.substring(reply.province,0,2)}"
-                                          style="color: darkgray"></span>
-                                    <div class="text">
-                                        <p style="white-space: pre-wrap; background:#fafafa repeating-linear-gradient(-45deg,#fff,#fff 1.125rem,transparent 1.125rem,transparent 2.25rem);box-shadow:0 2px 5px rgba(0,0,0,.15);margin:20px 0;padding:15px;border-radius:5px;font-size:14px;color:#555"
-                                           th:utext="${reply.content}"></p>
-                                    </div>
-                                    <div class="actions">
-                                        <a class="reply" data-commentid="1" data-commentnickname="zou"
-                                           th:attr="data-commentid=${reply.id}, data-commentnickname=${reply.nickname}"
-                                           onclick="reply(this)">
-                                            <button class="mini ui teal basic circular button">回复</button>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="page-info">
+                        当前第 <span th:text="${commentsPage.current}"></span> 页 /
+                        共 <span th:text="${commentsPage.pages}"></span> 页
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </article>
-<!--音乐播放器-->
-<meting-js
-        server="netease"
-        type="playlist"
-        id="19723756"
-        mini="true"
-        fixed="true">
-</meting-js>
-</body>
-<div th:replace="themes/pinghsu/footer::footer"></div>
+<script th:src="@{/js/guestbook-video.js}"></script>
 <script type="application/javascript">
-    <!--根据QQ自动获取头像信息-->
-    $('#QQ').blur(function () {
-        var QQ = $("#QQ").val();
-        $.ajax({
-            url: "https://api.usuuu.com/qq/" + QQ,
-            type: "GET",
-            dataType: "json",
-            success: function (result) {
-                console.log(result["data"].name, result["data"].avatar);
-                $("#nickname").val(result["data"].name);
-                var obj = document.getElementById("avatar");
-                obj.src = result["data"].avatar;
-                $("#avatar").val(result["data"].avatar);
-                $("[name='email']").val(QQ + '@qq.com');
-            }
-        });
-    });
+    (function () {
+        function markBrokenAvatars() {
+            document.querySelectorAll('.air-about-content .comment .avatar img').forEach(function (img) {
+                function markIfBroken() {
+                    if (!img.naturalWidth) {
+                        img.classList.add('is-broken-avatar');
+                    }
+                }
 
-    //回复
-    var reply1;
-    var replyCommentId = 0;
+                img.addEventListener('error', function () {
+                    img.classList.add('is-broken-avatar');
+                }, {once: true});
 
-    function reply(obj) {
-        let commentId = $(obj).data('commentid');
-        let commentNickname = $(obj).data('commentnickname');
-        reply1 = commentNickname;
-        replyCommentId = commentId;
-        //添加信息到评论表单
-        $("[name='content']").attr("placeholder", "@" + commentNickname).focus();
-        $("[name='parentCommentId']").val(commentId);
-        //滚动到评论表单
-        $(window).scrollTo($('#comment-form'), 500);
-    }
-
-    //点击图片查看大图
-    const img = document.images;
-    for (let i = 0; i < img.length; i++) {
-        if (img[i].src !== "https://wch666.com//index.ico") {
-            $(img[i]).bind("click", function () {
-                //新开一个页面
-                window.open($(this).attr('src'), '_blank');
-                // window.location.href = $(this).attr('src');
+                if (img.complete) {
+                    markIfBroken();
+                }
             });
         }
-    }
 
-    $(function () {
-        $('#comment-btn').click(function () {
-            var blogid = $("input[name='blogid']").val().trim();
-            var blogUrl = $("input[name='blogUrl']").val().trim();
-            var tem = $("textarea[name='content']").val().trim();
-            let url = "<img src=" + tem + ">"
-            if (tem.startsWith("http://") || tem.startsWith("https://")) {
-                var content = url;
-            } else {
-                content = tem;
-            }
-            var nickname = $("input[name='nickname']").val().trim();
-            var email = $("input[name='email']").val().trim();
-            var avatar = $("#avatar").val();
-            var parentId = $("input[name='parentCommentId']").val();
-            if (reply1 != null) {
-                var parentName = reply1;
-            } else {
-                parentName = nickname;
-            }
-            var data = {
-                blogid: blogid,
-                blogUrl: blogUrl,
-                content: content,
-                nickname: nickname,
-                email: email,
-                avatar: avatar,
-                parentId: parentId,
-                parentName: parentName,
-                parentCommentId: replyCommentId
-            };
-            if (content !== "" && content !== null && content !== undefined && nickname !== "" && nickname !== null && nickname !== undefined) {
-                //验证邮箱格式
-                const emailReg = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
-                if (!emailReg.test(email)) {
-                    alert('邮箱格式错误');
-                    return;
+        document.addEventListener('DOMContentLoaded', markBrokenAvatars);
+        window.addEventListener('load', markBrokenAvatars);
+    })();
+</script>
+<!--音乐播放器-->
+<!--<meting-js-->
+<!--        server="netease"-->
+<!--        type="playlist"-->
+<!--        id="3778678"-->
+<!--        mini="true"-->
+<!--        fixed="true"-->
+<!--        order="random">-->
+<!--</meting-js>-->
+<script th:src="@{/js/guestbook-danmaku.js}"></script>
+</body>
+<div th:replace="~{themes/pinghsu/footer::footer}"></div>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.documentElement.classList.remove('is-loading');
+
+        // 添加额外的事件处理，防止当前页点击添加加载状态
+        document.querySelectorAll('.pagination.menu .item').forEach(item => {
+            item.addEventListener('click', function (e) {
+                if (this.classList.contains('active') || this.classList.contains('disabled')) {
+                    e.preventDefault();
                 }
-                $.ajax({
-                    type: "POST",
-                    url: '/comments',
-                    data: data,
-                    dataType: 'json',
-                    contentType: 'application/x-www-form-urlencoded',
-                    success: function (req) {
-                        console.log(req)
-                    },
-                    error: function (e) {
-                        console.log(e)
-                    }
-                })
-                alert('您的评论已成功投递至召田最帅boy，请耐心等待他审核吧！');
-                $('#aaa').val('');
-                //一秒后刷新页面
-                // setTimeout('location.reload()', 100);
-            } else {
-                alert("昵称和评论内容不能为空！")
-                return;
-            }
-        })
-    })
+            });
+        });
+    });
 </script>
 </html>

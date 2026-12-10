@@ -1,0 +1,23 @@
+/* bento · Shared workspace proportions with a quiet theme accent. */
+:root {
+    --admin-canvas: #f5f6f1;
+    --admin-surface: #ffffff;
+    --admin-surface-soft: #f0f3e9;
+    --admin-surface-muted: #e7eddd;
+    --admin-text: #2b3527;
+    --admin-text-body: #4c5a43;
+    --admin-text-muted: #718066;
+    --admin-text-soft: #718066;
+    --admin-border: #dfe5d6;
+    --admin-divider: #f0f3e9;
+    --admin-primary: #586c43;
+    --admin-primary-hover: #425432;
+    --admin-primary-soft: #ebf0df;
+    --admin-nav-bg: #243026;
+    --admin-nav-hover: #334238;
+    --admin-nav-divider: #455249;
+    --admin-nav-active-bg: #42573d;
+    --admin-radius-sm: 12px;
+    --admin-radius-md: 18px;
+    --admin-radius-lg: 24px;
+}

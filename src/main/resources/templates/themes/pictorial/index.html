@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/pictorial/header :: head('首页', null)}"></head>
+<body class="pc-page pc-home">
+<th:block th:replace="~{themes/pictorial/header :: sidebar}"></th:block>
+
+<main class="pc-content">
+    <header class="pc-page-head" th:if="${articles != null and articles.pageNum > 1}">
+        <span class="pc-kicker">THE ARCHIVE / CONTINUED</span>
+        <h1 class="pc-page-title">继续探索</h1>
+        <p class="pc-page-lead" th:text="'第 ' + ${articles.pageNum} + ' 页 · 技术档案'">第 2 页 · 技术档案</p>
+    </header>
+    <header class="pc-masthead" th:if="${articles == null or articles.pageNum <= 1}">
+        <div>
+            <span class="pc-kicker">THE PERSONAL ARCHIVE / 个人技术档案</span>
+            <h1 class="pc-masthead-title">保持好奇，<br><em>持续探索。</em></h1>
+        </div>
+        <div class="pc-masthead-note">
+            <span class="pc-masthead-caption">CODE. SYSTEMS. PERSPECTIVES.</span>
+            <p>从技术的细节，看到更大的图景。<br>关于代码、系统，以及新的可能。</p>
+            <div class="pc-strip-stats">
+                <span><b th:text="${articles != null ? articles.total : 0}">0</b>篇文章</span>
+                <span><b th:text="${totalCommentCount != null ? totalCommentCount : 0}">0</b>条留言</span>
+                <span><b th:text="${categoryCount != null ? categoryCount : 0}">0</b>个专题</span>
+            </div>
+        </div>
+    </header>
+
+    <th:block th:if="${articles != null and !#lists.isEmpty(articles.list)}">
+        <th:block th:with="lead=${articles.list[0]}">
+            <a class="pc-hero" th:href="@{'/post/'+${lead.articleUrl}}" th:classappend="'pc-tone-' + ${lead.id % 5}"
+               th:style="${lead.articleThumbnail != null and !#strings.isEmpty(lead.articleThumbnail)} ? 'background-image:url(' + ${lead.articleThumbnail} + '), var(--pc-tone)' : ''">
+                <span class="pc-hero-topline"><span>COVER STORY <b>01</b></span><span th:text="${articles.pageNum > 1 ? '本页精选 ↗' : '最新发布 ↗'}">最新发布 ↗</span></span>
+                <span class="pc-hero-initial" aria-hidden="true" th:if="${lead.articleThumbnail == null or #strings.isEmpty(lead.articleThumbnail)}" th:text="${#strings.substring(lead.articleTitle,0,1)}">记</span>
+                <span class="pc-hero-body">
+                    <span class="pc-kicker" th:text="${lead.categorysName != null and !#strings.isEmpty(lead.categorysName) ? #strings.arraySplit(lead.categorysName, ',')[0] : '技术随笔'}">技术随笔</span>
+                    <span class="pc-hero-title" th:text="${lead.articleTitle}">文章标题</span>
+                    <span class="pc-hero-summary" th:if="${lead.articleSummary != null and !#strings.isEmpty(lead.articleSummary)}" th:text="${lead.articleSummary}">摘要</span>
+                    <span class="pc-hero-meta">
+                        <time th:text="${#dates.format(lead.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time>
+                        <span th:text="${lead.articleViews != null ? lead.articleViews : 0} + ' 阅读'">0 阅读</span>
+                        <span class="pc-hero-cta">阅读这篇 <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                    </span>
+                </span>
+            </a>
+        </th:block>
+
+        <section class="pc-section">
+            <div class="pc-section-head">
+                <h2><span class="pc-section-number">02 /</span> 更多视角</h2>
+                <a th:href="@{/archives}">浏览完整档案 ↗</a>
+            </div>
+            <div class="pc-grid pc-editorial-grid">
+                <article class="pc-card" th:each="article, stat : ${articles.list}" th:if="${stat.index > 0}">
+                    <a class="pc-card-cover" th:href="@{'/post/'+${article.articleUrl}}" th:classappend="'pc-tone-' + ${article.id % 5}" aria-hidden="true" tabindex="-1">
+                        <span class="pc-card-initial" th:text="${#strings.substring(article.articleTitle, 0, 1)}">文</span>
+                        <img th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}" th:src="${article.articleThumbnailCard}" alt="" loading="lazy" decoding="async">
+                        <span class="pc-card-cover-number" th:text="${#numbers.formatInteger(stat.count,2)}">02</span>
+                    </a>
+                    <div class="pc-card-body">
+                        <span class="pc-card-tag" th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">随笔</span>
+                        <h3 class="pc-card-title"><a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a></h3>
+                        <p class="pc-card-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">摘要</p>
+                        <div class="pc-card-meta">
+                            <time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time>
+                            <span th:text="${article.articleViews != null ? article.articleViews : 0} + ' 阅读'">0 阅读</span>
+                            <span class="pc-card-arrow" aria-hidden="true">↗</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <p class="pc-page-lead" th:if="${#lists.size(articles.list) == 1}">本页内容已读完，前往完整档案继续探索。</p>
+        </section>
+    </th:block>
+    <section class="pc-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}">
+        <h2>下一篇，正在路上。</h2><p>新的技术手记发布后会出现在这里。</p>
+    </section>
+    <nav class="pc-pagination" th:if="${articles != null and articles.pages > 1}" aria-label="分页">
+        <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="pc-page-btn" th:href="@{/page/{page}(page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a>
+        <span class="pc-page-now"><b th:text="${articles.pageNum}">1</b> / <span th:text="${articles.pages}">1</span></span>
+        <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="pc-page-btn" th:href="@{/page/{page}(page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </nav>
+    <section class="pc-section pc-projects home-project-card">
+        <div class="pc-section-head">
+            <h2><span class="pc-section-number">03 /</span> 不只写代码</h2>
+            <span>把想法做成自己会用的小工具</span>
+        </div>
+        <th:block th:replace="~{components/home :: projects}"></th:block>
+    </section>
+    <div class="pc-daily-strip"><span class="pc-kicker">此时此地 / RIGHT NOW</span><th:block th:replace="~{components/chrome :: weatherHome}"></th:block></div>
+    <th:block th:replace="~{themes/pictorial/footer :: footer}"></th:block>
+</main>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block>
+<th:block th:replace="~{components/home :: homeScripts}"></th:block>
+</body>
+</html>

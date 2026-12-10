@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.zou.blog.model.domain.Tag;
 import com.zou.blog.service.TagService;
+import com.zou.blog.service.TagValidationException;
 
 @Controller
 @RequestMapping(value = "/admin/tag")
@@ -55,15 +57,20 @@ public class TagController extends BaseController {
 	 * @return
 	 */
 	@PostMapping(value = "save")
-	public String save(Tag tag, Model model) {
+	public String save(Tag tag, RedirectAttributes redirectAttributes) {
 		try {
 			if (tag.getTagId() == null) {
 				tagService.save(tag);
+				redirectAttributes.addFlashAttribute("message", "标签添加成功");
 			} else {
 				tagService.update(tag);
+				redirectAttributes.addFlashAttribute("message", "标签修改成功");
 			}
+		} catch (TagValidationException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
 		} catch (Exception e) {
-			log.error(e.getMessage());
+			log.error("保存标签失败", e);
+			redirectAttributes.addFlashAttribute("error", "标签保存失败，请稍后重试");
 		}
 		return "redirect:/admin/tag";
 	}
@@ -74,7 +81,7 @@ public class TagController extends BaseController {
 	 * @param tagId
 	 * @return
 	 */
-	@GetMapping(value = "remove")
+	@PostMapping(value = "remove")
 	public String remove(@RequestParam(value = "tagId") int tagId) {
 		try {
 			tagService.remove(tagId);

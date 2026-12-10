@@ -1,74 +1,79 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<th:block th:replace="~{admin/module/macros :: colorMode}"></th:block>
 <title>Blog - 注册</title>
-<link rel="shortcut icon" th:href="@{/static/img/favicon.ico}" />
+<link rel="shortcut icon" th:href="@{/img/favicon.ico}" />
 <link rel="stylesheet" type="text/css"
 	th:href="@{/plugins/bootstrap/css/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
 <link rel="stylesheet" type="text/css"
 	th:href="@{/plugins/vali/css/main.css}">
 <link rel="stylesheet" type="text/css" th:href="@{/plugins/toast/jquery.toast.css}">
 <link rel="stylesheet" type="text/css"
 	th:href="@{/plugins/font-awesome-4.7.0/css/font-awesome.min.css}">
+<link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body style="background-color: #F2F2F2;">
-	<div class="col-md-12" th:if="${isInstall == false}">
-		<div class="row mt-5">
-			<div class="col-md-8 offset-md-2">
-				<h1 class="font-weight-bold text-center"
-					style="font-family: 'verdana'">
-					Blog&nbsp; <small class="font-weight-bold"
-						style="font-family: 'verdana'">注册</small>
-				</h1>
-			</div>
-		</div>
-		<div class="row mt-5">
-			<div class="col-md-8 offset-md-2">
-				<div class="tile">
-					<form class="form-horizontal" id="installForm">
+<body class="admin-auth-page admin-install-page admin-standalone">
+	<main class="admin-install-shell" th:if="${isInstall == false}">
+		<header class="admin-install-heading">
+			<h1>Blog <small>注册</small></h1>
+			<p>完成基础信息设置，创建站点管理员账号。</p>
+		</header>
+		<section class="tile" aria-labelledby="installFormTitle">
+			<h2 class="sr-only" id="installFormTitle">初始化站点</h2>
+			<form class="form-horizontal" id="installForm">
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">博客标题：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="blogName">博客标题：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="text" name="blogName">
+								<input class="form-control" id="blogName" type="text" name="blogName">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">博客地址：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="blogUrl">博客地址：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="text" name="blogUrl">
+								<input class="form-control" id="blogUrl" type="text" name="blogUrl">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">电子邮箱：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="emailUsername">电子邮箱：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="text" name="emailUsername">
+								<input class="form-control" id="emailUsername" type="text" name="emailUsername"
+									autocomplete="email">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">用户名：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="userName">用户名：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="text" name="userName">
+								<input class="form-control" id="userName" type="text" name="userName"
+									autocomplete="username">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">显示昵称：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="userDisplayName">显示昵称：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="text" name="userDisplayName">
+								<input class="form-control" id="userDisplayName" type="text" name="userDisplayName">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">登录密码：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="nowPwd">登录密码：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="password" name="nowPwd">
+								<input class="form-control" id="nowPwd" type="password" name="nowPwd"
+									autocomplete="new-password">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-form-label font-weight-bold col-md-3">确认密码：</label>
+							<label class="col-form-label font-weight-bold col-md-3" for="confirmPwd">确认密码：</label>
 							<div class="col-md-9">
-								<input class="form-control" type="password" name="confirmPwd">
+								<input class="form-control" id="confirmPwd" type="password" name="confirmPwd"
+									autocomplete="new-password">
 							</div>
 						</div>
 						<div class="tile-footer">
@@ -81,25 +86,25 @@
 								</div>
 							</div>
 						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div th:unless="${isInstall != true}">
-				<h3>你已经注册过了，请直接登录</h3>
-	</div>
-	<div th:replace="admin/module/macros :: comm"></div>
-	<div th:replace="admin/module/macros :: bootstrapValidator"></div>
+			</form>
+		</section>
+	</main>
+	<main class="admin-install-shell" th:unless="${isInstall != true}">
+		<section class="tile" role="status">
+			<h3 class="tile-title">你已经注册过了，请直接登录</h3>
+		</section>
+	</main>
+	<div th:replace="~{admin/module/macros :: comm}"></div>
+	<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
 <script type="text/javascript">
 	$(function(){
 		$("#installForm").bootstrapValidator({
 			message: 'This value is not valid',
-           　		feedbackIcons: {
-               　　　　　　　　valid: 'glyphicon glyphicon-ok',
-               　　　　　　　　invalid: 'glyphicon glyphicon-remove',
-               　　　　　　　　validating: 'glyphicon glyphicon-refresh'
-           　　　　　　　　   },
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
             fields: {
             	blogName: {
                    message: '博客标题验证失败',
@@ -174,7 +179,7 @@
 					if(data.flag==true){
 						 $.toast({
 	                         text: data.msg,
-	                         heading: '提示',
+	                         heading: false,
 	                         icon: 'success',
 	                         showHideTransition: 'fade',
 	                         allowToastClose: true,

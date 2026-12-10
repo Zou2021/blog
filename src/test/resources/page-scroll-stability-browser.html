@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { margin: 0; min-height: 3200px; }
+        #return-focus { position: absolute; top: 1200px; left: 20px; }
+    </style>
+</head>
+<body data-result="PENDING">
+<button id="return-focus" type="button">回复</button>
+<script src="../../main/resources/static/js/page-scroll-stability.js"></script>
+<script>
+    (function () {
+        function fail(message) {
+            document.body.dataset.result = 'FAIL:' + message;
+        }
+        window.scrollTo(0, 900);
+        setTimeout(function () {
+                try {
+                    var original = window.PageScrollStability.capture();
+                    if (Math.abs(original.y - 900) > 2) throw new Error('initial-scroll');
+                    var replyLock = window.PageScrollStability.acquire('reply-modal');
+                    var pickerLock = window.PageScrollStability.acquire('comment-sticker-picker');
+                    if (document.body.style.position !== 'fixed') throw new Error('not-locked');
+                    window.PageScrollStability.release(pickerLock);
+                    if (document.body.style.position !== 'fixed') throw new Error('nested-lock-released');
+                    window.PageScrollStability.release(replyLock);
+                    window.PageScrollStability.focusWithoutScrolling(
+                        document.getElementById('return-focus'),
+                        original);
+                    setTimeout(function () {
+                        if (document.body.style.position === 'fixed') return fail('body-still-fixed');
+                        if (Math.abs(window.pageYOffset - original.y) > 2) return fail('scroll-not-restored');
+                        if (document.activeElement.id !== 'return-focus') return fail('focus-not-restored');
+                        document.body.dataset.result = 'PASS';
+                    }, 250);
+                } catch (error) {
+                    fail(error.message);
+                }
+        }, 100);
+    }());
+</script>
+</body>
+</html>

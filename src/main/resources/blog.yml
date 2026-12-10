@@ -1,0 +1,260 @@
+server:
+  port: ${BLOG_PORT:8091}
+  address: ${BLOG_BIND_ADDRESS:127.0.0.1}
+  shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        # 后台登录会话。全站只走 HTTPS（80 端口只做跳转），会话 Cookie 只在 HTTPS 下发送；
+        # 本地用 http 调试时设 BLOG_SESSION_COOKIE_SECURE=false，否则登录后拿不到会话。
+        secure: ${BLOG_SESSION_COOKIE_SECURE:true}
+        same-site: lax
+  tomcat:
+    # Nginx terminates HTTPS. Relative redirects preserve the browser's scheme and avoid an HTTP round trip.
+    use-relative-redirects: true
+    threads:
+      max: ${BLOG_TOMCAT_MAX_THREADS:32}
+      min-spare: ${BLOG_TOMCAT_MIN_SPARE_THREADS:2}
+logging:
+  level:
+    org.springframework: info
+    data: DEBUG
+    security: DEBUG
+  config: classpath:logback-blog.xml
+spring:
+  # 合并部署：排除来自其他模块依赖的自动装配（chat 的 Security、WeChatSteps 的 JPA）
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+  # 合并部署后 classpath 上出现多个缓存实现，显式固定为内存缓存（支持按名动态创建）
+  cache:
+    type: caffeine
+    caffeine:
+      spec: "${BLOG_CACHE_SPEC:maximumSize=512,expireAfterWrite=30m}"
+  # zjh 把 Flyway 带入聚合 classpath；旧应用必须禁止扫描 zjh 的迁移脚本。
+  flyway:
+    enabled: false
+  # 文章编辑器粘贴截图直接传七牛（ArticleImageController）。默认 1 MB 连一张 Retina 截图都装不下。
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  mvc:
+    static-path-pattern: /**
+  web:
+    # 页面是中文，响应头 Content-Language 也固定成 zh-CN。默认按请求的 Accept-Language 走，
+    # 不带这个头的抓取（搜索引擎、curl）拿到的是 JVM 默认的 en-US。
+    locale: zh_CN
+    locale-resolver: fixed
+    resources:
+      cache:
+        period: ${BLOG_STATIC_CACHE_PERIOD:1h}
+      # 关掉 Boot 默认的 /** 静态映射，改由 WebMvcConfig.STATIC_PREFIXES 按真实前缀挂载。
+      # 映射成 /** 时，Thymeleaf 每个 @{...} 都会问 ResourceUrlProvider「这是不是
+      # 静态资源」，于是 /post/xxx 这类业务 URL 也要进整条解析链走一遍；miss 的结果
+      # CachingResourceResolver 并不缓存（只缓存命中），所以每次请求都重来。
+      # 实测每链接 1~2 ms，归档页 387 个链接约 770 ms，线程栈有一半落在
+      # DefaultResourceResolverChain.resolveUrlPath 上。
+      # 先前试过只把 static-locations 从 4 个收窄到 1 个——完全没效果，
+      # 成本在链的机制本身，不在位置数量。
+      add-mappings: false
+      # chain 必须开着：ResourceUrlEncodingFilter 靠它注册，没有它 Thymeleaf 的
+      # @{...} 就拿不到内容哈希后的文件名。但这里不配 strategy——
+      # add-mappings 已关，Boot 不再注册任何资源处理器，配了也是空转。
+      # 真正的 VersionResourceResolver 挂在 WebMvcConfig 的 /css/** 与 /js/** 上。
+      chain:
+        enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: ${BLOG_SHUTDOWN_TIMEOUT:20s}
+  mail:
+    username: ${BLOG_MAIL_USERNAME:}
+    password: ${BLOG_MAIL_PASSWORD:}
+    host: ${BLOG_MAIL_HOST:localhost}
+    port: ${BLOG_MAIL_PORT:465}
+    properties:
+      mail:
+        smtp:
+          connectiontimeout: ${BLOG_MAIL_CONNECTION_TIMEOUT_MS:5000}
+          timeout: ${BLOG_MAIL_READ_TIMEOUT_MS:15000}
+          writetimeout: ${BLOG_MAIL_WRITE_TIMEOUT_MS:15000}
+          ssl:
+            enable: ${BLOG_MAIL_SSL:true}
+    default-encoding: utf-8
+  thymeleaf:
+    servlet:
+      content-type: text/html
+    encoding: UTF-8
+    cache: ${BLOG_THYMELEAF_CACHE:true}
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    url: ${BLOG_DB_URL:jdbc:mysql://127.0.0.1:3306/myblog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${BLOG_DB_USER:}
+    password: ${BLOG_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    initial-size: ${BLOG_DB_INITIAL_SIZE:1}
+    min-idle: ${BLOG_DB_MIN_IDLE:1}
+    max-active: ${BLOG_DB_MAX_ACTIVE:6}
+    max-wait: ${BLOG_DB_MAX_WAIT_MS:3000}
+  # Redis 配置。Redisson 默认的配置足够使用，一般不需要进行调优
+  redis:
+    host: ${BLOG_REDIS_HOST:127.0.0.1}
+    port: ${BLOG_REDIS_PORT:6379} # 端口
+    database: 0 # 数据库索引
+    password: ${BLOG_REDIS_PASSWORD:}
+mybatis:
+  typeAliasesPackage: com.zou.blog.model.domain
+  mapperLocations: classpath*:/mapper-blog/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+# 实际生效的是 MyBatis-Plus 的 SqlSessionFactory，必须在 mybatis-plus 前缀下配置
+mybatis-plus:
+  type-aliases-package: com.zou.blog.model.domain
+  mapper-locations: classpath*:/mapper-blog/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+gaode:
+  key: ${GAODE_API_KEY:}
+
+qiniu:
+  access-key: ${QINIU_ACCESS_KEY:}
+  secret-key: ${QINIU_SECRET_KEY:}
+  cover:
+    bucket: ${BLOG_QINIU_COVER_BUCKET:}
+    prefix: ${BLOG_QINIU_COVER_PREFIX:blog_cover/}
+    domain: ${BLOG_QINIU_COVER_DOMAIN:}
+    cache-ttl: ${BLOG_QINIU_COVER_CACHE_TTL:10m}
+  image:
+    bucket: ${BLOG_QINIU_IMAGE_BUCKET:${BLOG_QINIU_COVER_BUCKET:}}
+    domain: ${BLOG_QINIU_IMAGE_DOMAIN:${BLOG_QINIU_COVER_DOMAIN:}}
+    delete-code-email: ${BLOG_QINIU_DELETE_CODE_EMAIL:}
+
+http:
+  client:
+    connect-timeout-ms: ${BLOG_HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${BLOG_HTTP_READ_TIMEOUT_MS:5000}
+
+weather:
+  api:
+    key: "${SENIVERSE_API_KEY:}"
+  cache:
+    location-max-entries: ${WEATHER_LOCATION_CACHE_MAX:4096}
+    weather-max-entries: ${WEATHER_CITY_CACHE_MAX:256}
+    location-ttl: ${WEATHER_LOCATION_CACHE_TTL:6h}
+    weather-ttl: ${WEATHER_CITY_CACHE_TTL:10m}
+    negative-ttl: ${WEATHER_NEGATIVE_CACHE_TTL:30s}
+
+ai:
+  security:
+    public-origins: "${BLOG_PUBLIC_ORIGINS:http://localhost:8091,http://127.0.0.1:8091}"
+  # Same single source of configuration as the miniapp's original image supplier.
+  image-fallback:
+    enabled: ${RECIPE_IMAGE_ENABLED:false}
+    base-url: ${RECIPE_IMAGE_BASE_URL:}
+    fallback-base-url: ${ZHI_API_URL:https://zhi-api.com/v1}
+    api-key: ${RECIPE_IMAGE_API_KEY:}
+    fallback-api-key: ${ZHI_API_KEY:}
+    model: ${RECIPE_IMAGE_MODEL:gpt-image-2.5-sunburst}
+    connect-timeout-ms: ${RECIPE_CONNECT_TIMEOUT_MS:5000}
+    timeout-ms: ${RECIPE_IMAGE_TIMEOUT_MS:150000}
+    max-bytes: ${RECIPE_IMAGE_MAX_BYTES:8388608}
+    size: ${RECIPE_IMAGE_SIZE:1024x1024}
+    quality: ${RECIPE_IMAGE_QUALITY:medium}
+    output-format: ${RECIPE_IMAGE_OUTPUT_FORMAT:jpeg}
+    response-format: ${RECIPE_IMAGE_RESPONSE_FORMAT:}
+  preferred:
+    enabled: ${BLOG_PREFERRED_AI_ENABLED:false}
+    base-url: ${BLOG_PREFERRED_AI_BASE_URL:}
+    api-key: ${BLOG_PREFERRED_AI_API_KEY:}
+    text-model: ${TOTAL_AI_TEXT_MODEL:gpt-6.2-astra}
+    image-model: ${TOTAL_AI_IMAGE_MODEL:gpt-image-2-codex}
+    connect-timeout-ms: ${TOTAL_AI_CONNECT_TIMEOUT_MS:2000}
+    text-timeout-ms: ${TOTAL_AI_TEXT_TIMEOUT_MS:45000}
+    image-timeout-ms: ${TOTAL_AI_IMAGE_TIMEOUT_MS:90000}
+    reference-image-timeout-ms: ${TOTAL_AI_REFERENCE_IMAGE_TIMEOUT_MS:180000}
+    cooldown-ms: ${TOTAL_AI_COOLDOWN_MS:30000}
+  chat:
+    # 是否启用AI对话功能
+    enabled: ${BLOG_ARTICLE_AI_ENABLED:false}
+    # 文章助手继续使用独立的 ChatAnywhere 主、备用凭据。
+    api-key: "${CHATANYWHERE_PRIMARY_API_KEY:}"
+    fallback-api-key: "${CHATANYWHERE_FALLBACK_API_KEY:}"
+    # API地址
+    api-url: "${CHATANYWHERE_API_URL:https://api.chatanywhere.tech/v1/chat/completions}"
+    # 使用的模型
+    model: "deepseek-v4-flash"
+    # 最大生成token数（对话需要更长的回复）
+    max-tokens: 4096
+    # 温度参数
+    temperature: 0.7
+    # 请求超时时间（毫秒）
+    timeout: 30000
+  # AI评论审核与回复配置
+  comment:
+    # 首选网关不可用时，保留文字、图片和斗图留言原有的 Zhi gpt-6-luna 审核/回复链。
+    audit-enabled: ${BLOG_COMMENT_AI_AUDIT_ENABLED:false}
+    reply-enabled: ${BLOG_COMMENT_AI_REPLY_ENABLED:false}
+    api-key: "${ZHI_API_KEY:}"
+    base-url: "${ZHI_API_URL:https://zhi-api.com/v1}"
+    model: "gpt-6-luna"
+    # 后台任务独立于页面等待；不把前台较短的预算套在审核、回复和生图上。
+    background-text-timeout-ms: ${AI_COMMENT_BACKGROUND_TEXT_TIMEOUT_MS:300000}
+    background-image-timeout-ms: ${AI_COMMENT_BACKGROUND_IMAGE_TIMEOUT_MS:600000}
+    # 评论回复最多 80 字，500 token 足够并可避免模型长篇输出。
+    max-tokens: 500
+    temperature: 0.7
+    # 上一代 gpt-5.6-luna 实测单次要 57s 以上（max_tokens=10 的请求也一样）；
+    # 2026-09-28 换成 gpt-6-luna 后实测约 3s，超时仍保留 90s 作余量。
+    # 原来设 30s 会在服务端已经算完并计费之后才放弃，结果被丢掉再重试一次，
+    # 等于同一条评论付两次钱。放宽到 90s 覆盖真实延迟，与图片超时取齐。
+    timeout: "${AI_COMMENT_TIMEOUT_MS:90000}"
+    # 图片理解使用独立读超时，避免多模态请求被普通文字超时过早中断。
+    image-timeout: "${AI_COMMENT_IMAGE_TIMEOUT_MS:90000}"
+    audit-confidence-threshold: 0.7
+    reply-quality-threshold: 0.6
+    max-retries: 3
+    retry-interval: 1000
+    enable-local-filter: true
+    sensitive-words:
+      - "垃圾"
+      - "广告"
+      - "诈骗"
+      - "色情"
+      - "赌博"
+    blogger-name: "${BLOG_AI_DISPLAY_NAME:Mayday}"
+    blogger-avatar: ""
+    reply-style: "humorous"
+
+# 接口盒子IP定位API配置
+# 文档参考: https://developer.aliyun.com/article/1696003
+ipapi:
+  # 用户中心的数字ID（在接口盒子官网注册获取）
+  id: ${IPAPI_ID:}
+  # 用户中心通讯秘钥（在接口盒子官网注册获取）
+  key: ${IPAPI_KEY:}
+  # API请求地址
+  url: ${IPAPI_URL:}
+  # 查询通道(0-2)，0为综合通道(默认)
+  channel: 0
+
+# 博客后台《小程序管理》调用炊想小程序后端（recipe，8094）的内部后台 API。
+miniapp:
+  admin:
+    base-url: ${RECIPE_ADMIN_BASE_URL:http://127.0.0.1:8094/recipe/internal/admin}
+    token: ${RECIPE_ADMIN_TOKEN:}
+    connect-timeout-ms: 3000
+    read-timeout-ms: 10000
+
+# 留言板竖屏视频目录。页面只返回 Hefollo 的 MP4 直链，不在服务端下载或转码。
+fun-video:
+  source-url: ${FUN_VIDEO_SOURCE_URL:https://hefollo.com/?%E5%B0%8F%E5%A7%90%E5%A7%90%E7%AB%96%E5%B1%8F%E8%A7%86%E9%A2%91}
+  catalog-cache-ttl-seconds: ${FUN_VIDEO_CATALOG_CACHE_TTL_SECONDS:1800}

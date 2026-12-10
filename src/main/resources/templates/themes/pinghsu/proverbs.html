@@ -1,63 +1,559 @@
 <!DOCTYPE html>
+<html lang="zh-CN">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>箴言 - 召田最帅boy</title>
+    <title>箴言 - Mayday</title>
     <link rel="shortcut icon" href="../../../static/img/favicon.ico">
-    <link rel="stylesheet" href="../../../static/css/index.css">
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai-screen/lxgwwenkaiscreen.css?v=site-20260924a">
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-fonts.css}">
+    <link rel="stylesheet" th:href="@{/css/focus-reset.css}">
+    <link rel="stylesheet" th:href="@{/css/extracted/pinghsu-proverbs.css}">
+    <link rel="stylesheet" th:href="@{/css/fontawesome-subset.css}">
+    <link rel="stylesheet" th:href="@{/css/back-to-top.css}">
+    <link rel="stylesheet" th:href="@{/css/special-pages.css}">
 </head>
 <body>
-<div class="box_display">
-    <div class="__center"><span class="__moveing1"></span><span class="__moveing2"></span><span
-            class="__moveing3"></span>
-        <div class="__text"> 正在努力加载中...</div>
-    </div>
-</div>
-<div class="box">
-    <div class="tit">
-        <div class="tit_index"><img src="https://q1.qlogo.cn/g?b=qq&nk=1565453341&s=100"></div>
-        <div class="add">
-            <svg t="1615122271754" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
-                 p-id="2907" width="23" height="23">
-                <path d="M853.333333 480H544V170.666667c0-17.066667-14.933333-32-32-32s-32 14.933333-32 32v309.333333H170.666667c-17.066667 0-32 14.933333-32 32s14.933333 32 32 32h309.333333V853.333333c0 17.066667 14.933333 32 32 32s32-14.933333 32-32V544H853.333333c17.066667 0 32-14.933333 32-32s-14.933333-32-32-32z"
-                      p-id="2908" fill="#333333"></path>
-            </svg>
-            <div class="add_pc_box">
-                <div class="add_pc_list me_can">我也想写</div>
-                <div class="add_pc_list"><a href="https://www.hqxiaozou.top/about" target="_blank">联系我</a></div>
-                <div class="add_pc_list"><a href="https://www.hqxiaozou.top/" target="_blank">博客</a></div>
+<th:block th:replace="~{components/special :: navigation}"></th:block>
+    <!-- 页面加载动画 -->
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+            <div class="nav-avatar">
+                <img src="/images/avatar-default.svg" alt="头像">
+            </div>
+            <span class="nav-title">箴言</span>
+        </div>
+        <div class="nav-actions">
+            <div class="nav-dropdown">
+                <button class="nav-btn" aria-label="菜单">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"/>
+                        <circle cx="19" cy="12" r="1"/>
+                        <circle cx="5" cy="12" r="1"/>
+                    </svg>
+                </button>
+                <div class="dropdown-menu">
+                    <a href="/" class="dropdown-item" target="_blank">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        博客首页
+                    </a>
+                    <a href="/links" class="dropdown-item" target="_blank">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                        关于我
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item" id="menuAddProverb">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        写箴言
+                    </a>
+                </div>
+            </div>
+            <button class="nav-btn nav-btn-primary" id="addProverbBtn" aria-label="添加箴言">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="main-container">
+        <!-- 页面标题 -->
+        <header class="page-header">
+            <h1 class="page-title">箴言</h1>
+            <p class="page-subtitle">记录生活中的点滴感悟与智慧</p>
+        </header>
+
+        <!-- 箴言列表容器 -->
+        <div class="proverbs-container" id="proverbsContainer">
+            <!-- 第一页到之前先占位，到了原地替换，避免整页往下跳 -->
+            <div class="proverb-card proverb-skeleton" aria-hidden="true"></div>
+            <div class="proverb-card proverb-skeleton" aria-hidden="true"></div>
+            <div class="proverb-card proverb-skeleton" aria-hidden="true"></div>
+        </div>
+
+        <!-- 加载更多触发器 -->
+        <div class="load-more-trigger" id="loadMoreTrigger" style="display: none;">
+            <div class="loading-dots">
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+                <div class="loading-dot"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 添加箴言模态框 -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">写下你的箴言</h2>
+                <button class="modal-close" id="closeModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-wrapper">
+                    <textarea 
+                        class="proverb-textarea" 
+                        id="proverbInput"
+                        placeholder="在这里写下你的感悟、思考或任何想记录的文字..."
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-counter">
+                        <span id="charCount">0</span> / 500
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">取消</button>
+                <button class="btn btn-primary" id="saveBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    保存
+                </button>
             </div>
         </div>
     </div>
-    <div class="say_box"></div>
-    <div class="push"></div>
-</div>
-<div class="add_box">
-    <div class="add_kk">
-        <div class="add_tit">
-            <svg viewBox="0 0 36 36" class="kshome-tododetailsiconclose">
-                <path d="M28.753 8.247a1.5 1.5 0 010 2.121L20.621 18.5l8.132 8.132a1.5 1.5 0 01-2.121 2.121L18.5 20.621l-8.132 8.132a1.5 1.5 0 01-2.121-2.121l8.132-8.132-8.132-8.132a1.5 1.5 0 012.121-2.121l8.132 8.132 8.132-8.132a1.5 1.5 0 012.121 0z"
-                      fill="#9DA3A9" fill-rule="evenodd"></path>
-            </svg>
-        </div>
-        <div class="add_input"><textarea cols="30" rows="10"></textarea></div>
-        <div class="add_btn"><span>保存</span></div>
-    </div>
-</div>
-<div class="up_top">
-    <div class="up_top_box">
-        <svg class="up_top_btn" aria-hidden="true" id="darkMode">
-            <use xlink:href="#arrow-up">
-                <svg id="arrow-up" viewBox="0 0 1024 1024">
-                    <path d="M512 853.333333c-25.6 0-42.666667-17.066667-42.666667-42.666666V213.333333c0-25.6 17.066667-42.666667 42.666667-42.666666s42.666667 17.066667 42.666667 42.666666v597.333334c0 25.6-17.066667 42.666667-42.666667 42.666666z"></path>
-                    <path d="M810.666667 554.666667c-12.8 0-21.333333-4.266667-29.866667-12.8L512 273.066667l-268.8 268.8c-17.066667 17.066667-42.666667 17.066667-59.733333 0s-17.066667-42.666667 0-59.733334l298.666666-298.666666c17.066667-17.066667 42.666667-17.066667 59.733334 0l298.666666 298.666666c17.066667 17.066667 17.066667 42.666667 0 59.733334-8.533333 8.533333-17.066667 12.8-29.866666 12.8z"></path>
-                </svg>
-            </use>
-        </svg>
-    </div>
-</div>
-<script src="../../../static/js/jquery.js"></script>
-<script src="../../../static/js/msg.js"></script>
-<script src="../../../static/js/index.js"></script>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">
+        <i class="fa fa-chevron-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- 消息提示容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="../../../static/js/jquery.js"></script>
+    <script src="/js/page-scroll-stability.js?v=20260820a"></script>
+    <script>
+        // ==================== 应用状态管理 ====================
+        const AppState = {
+            page: 1,
+            isLoading: false,
+            hasMore: true,
+            totalCount: 0,
+            modalScrollLock: null,
+            modalPagePosition: null,
+            modalReturnFocus: null
+        };
+
+        // ==================== DOM 元素引用 ====================
+        const elements = {
+            navbar: document.getElementById('navbar'),
+            proverbsContainer: document.getElementById('proverbsContainer'),
+            loadMoreTrigger: document.getElementById('loadMoreTrigger'),
+            addModal: document.getElementById('addModal'),
+            addProverbBtn: document.getElementById('addProverbBtn'),
+            menuAddProverb: document.getElementById('menuAddProverb'),
+            closeModal: document.getElementById('closeModal'),
+            cancelBtn: document.getElementById('cancelBtn'),
+            saveBtn: document.getElementById('saveBtn'),
+            proverbInput: document.getElementById('proverbInput'),
+            charCount: document.getElementById('charCount'),
+            backToTop: document.getElementById('backToTop'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        // ==================== 工具函数 ====================
+        const utils = {
+            // 显示消息提示
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                
+                const icons = {
+                    success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+                    error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+                    info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+                };
+                
+                toast.innerHTML = `${icons[type]}<span>${message}</span>`;
+                elements.toastContainer.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            },
+
+
+            // 生成唯一ID
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+        };
+
+        // ==================== API 接口 ====================
+        const api = {
+            // 获取箴言列表
+            async getProverbs(page) {
+                return new Promise((resolve) => {
+                    const url = `https://wch666.com/api/b/haoju/get.php?fo=${page}`;
+                    $.get(url, (response) => {
+                        try {
+                            const data = JSON.parse(response);
+                            resolve(data);
+                        } catch (e) {
+                            resolve([]);
+                        }
+                    }).fail(() => resolve([]));
+                });
+            },
+
+            // 保存箴言
+            async saveProverb(content) {
+                return new Promise((resolve) => {
+                    const url = 'https://wch666.com/api/b/haoju/push.php';
+                    $.post(url, { nr: content }, (response) => {
+                        resolve(response === 'ok');
+                    }).fail(() => resolve(false));
+                });
+            }
+        };
+
+        // ==================== 渲染函数 ====================
+        const render = {
+            // 创建箴言卡片
+            createProverbCard(content, index = 0) {
+                const card = document.createElement('div');
+                card.className = 'proverb-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <div class="proverb-content">${this.escapeHtml(content)}</div>
+                    <div class="proverb-meta">
+                        <div class="proverb-actions">
+                            <button class="proverb-action-btn" title="复制" onclick="app.copyProverb(this)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                            </button>
+                            <button class="proverb-action-btn" title="分享" onclick="app.shareProverb(this)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return card;
+            },
+
+            // 转义HTML特殊字符
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            },
+
+            // 显示空状态
+            showEmptyState() {
+                elements.proverbsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                        </div>
+                        <div class="empty-title">还没有箴言</div>
+                        <p>点击右上角 + 按钮添加第一条箴言吧</p>
+                    </div>
+                `;
+            },
+
+            // 更新统计
+            updateStats(count) {
+                AppState.totalCount += count;
+            }
+        };
+
+        // ==================== 应用逻辑 ====================
+        const app = {
+            // 初始化
+            init() {
+                this.bindEvents();
+                this.loadProverbs();
+                this.setupIntersectionObserver();
+                
+            },
+
+            // 绑定事件
+            bindEvents() {
+                // 导航栏滚动效果
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 10) {
+                        elements.navbar.classList.add('scrolled');
+                    } else {
+                        elements.navbar.classList.remove('scrolled');
+                    }
+                    
+                    // 返回顶部按钮显示/隐藏
+                    if (window.scrollY > 300) {
+                        elements.backToTop.classList.add('visible');
+                    } else {
+                        elements.backToTop.classList.remove('visible');
+                    }
+                });
+
+                // 打开模态框
+                elements.addProverbBtn.addEventListener('click', () => this.openModal());
+                elements.menuAddProverb.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.openModal();
+                });
+
+                // 关闭模态框
+                elements.closeModal.addEventListener('click', () => this.closeModal());
+                elements.cancelBtn.addEventListener('click', () => this.closeModal());
+                elements.addModal.addEventListener('click', (e) => {
+                    if (e.target === elements.addModal) this.closeModal();
+                });
+
+                // 输入框字符计数
+                elements.proverbInput.addEventListener('input', () => {
+                    const length = elements.proverbInput.value.length;
+                    elements.charCount.textContent = length;
+                });
+
+                // 保存箴言
+                elements.saveBtn.addEventListener('click', () => this.saveProverb());
+
+                // 返回顶部
+                elements.backToTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                // 键盘快捷键
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && elements.addModal.classList.contains('active')) {
+                        this.closeModal();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && elements.addModal.classList.contains('active')) {
+                        this.saveProverb();
+                    }
+                });
+            },
+
+            // 设置交叉观察器（无限滚动）
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting && !AppState.isLoading && AppState.hasMore) {
+                            this.loadProverbs();
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                observer.observe(elements.loadMoreTrigger);
+            },
+
+            // 加载箴言
+            async loadProverbs() {
+                if (AppState.isLoading) return;
+                
+                AppState.isLoading = true;
+                if (AppState.page > 1) {
+                    elements.loadMoreTrigger.style.display = 'flex';
+                }
+
+                try {
+                    const data = await api.getProverbs(AppState.page);
+                    
+                    if (AppState.page === 1) {
+                        // 骨架卡原地换成真实内容
+                        elements.proverbsContainer.querySelectorAll('.proverb-skeleton')
+                            .forEach(node => node.remove());
+                    }
+                    if (data && data.length > 0) {
+                        data.forEach((item, index) => {
+                            const content = Array.isArray(item) ? item[0] : item;
+                            const card = render.createProverbCard(content, index);
+                            elements.proverbsContainer.appendChild(card);
+                        });
+                        
+                        render.updateStats(data.length);
+                        AppState.page++;
+                    } else {
+                        AppState.hasMore = false;
+                        elements.loadMoreTrigger.style.display = 'none';
+                        
+                        if (AppState.totalCount === 0) {
+                            render.showEmptyState();
+                        }
+                    }
+                } catch (error) {
+                    console.error('加载失败:', error);
+                    utils.showToast('加载失败，请稍后重试', 'error');
+                } finally {
+                    AppState.isLoading = false;
+                    elements.loadMoreTrigger.style.display = AppState.hasMore ? 'flex' : 'none';
+                }
+            },
+
+            // 打开模态框
+            openModal() {
+                AppState.modalReturnFocus = document.activeElement;
+                AppState.modalPagePosition = window.PageScrollStability
+                    ? window.PageScrollStability.capture()
+                    : {x: window.pageXOffset || 0, y: window.pageYOffset || 0};
+                if (window.PageScrollStability) {
+                    AppState.modalScrollLock = window.PageScrollStability.acquire(
+                        'proverb-editor');
+                }
+                elements.addModal.classList.add('active');
+                // 这页没有通用的返回顶部脚本，自己打标记：back-to-top.css 据此把返回顶部淡出，不再浮在遮罩上面
+                document.body.classList.add('air-modal-open');
+                if (window.PageScrollStability) {
+                    window.PageScrollStability.focusWithoutScrolling(
+                        elements.proverbInput,
+                        AppState.modalPagePosition);
+                } else {
+                    elements.proverbInput.focus();
+                }
+            },
+
+            // 关闭模态框
+            closeModal() {
+                if (document.activeElement === elements.proverbInput
+                    && typeof elements.proverbInput.blur === 'function') {
+                    elements.proverbInput.blur();
+                }
+                elements.addModal.classList.remove('active');
+                document.body.classList.remove('air-modal-open');
+                let stablePosition = AppState.modalPagePosition;
+                if (window.PageScrollStability && AppState.modalScrollLock) {
+                    stablePosition = window.PageScrollStability.release(
+                        AppState.modalScrollLock) || stablePosition;
+                }
+                AppState.modalScrollLock = null;
+                AppState.modalPagePosition = null;
+                if (window.PageScrollStability
+                    && AppState.modalReturnFocus
+                    && AppState.modalReturnFocus.isConnected) {
+                    window.PageScrollStability.focusWithoutScrolling(
+                        AppState.modalReturnFocus,
+                        stablePosition);
+                }
+                AppState.modalReturnFocus = null;
+                setTimeout(() => {
+                    elements.proverbInput.value = '';
+                    elements.charCount.textContent = '0';
+                }, 300);
+            },
+
+            // 保存箴言
+            async saveProverb() {
+                const content = elements.proverbInput.value.trim();
+                
+                if (!content) {
+                    utils.showToast('请输入内容', 'error');
+                    elements.proverbInput.focus();
+                    return;
+                }
+
+                elements.saveBtn.disabled = true;
+                elements.saveBtn.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin">
+                        <circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20"/>
+                    </svg>
+                    保存中...
+                `;
+
+                try {
+                    const success = await api.saveProverb(content);
+                    
+                    if (success) {
+                        const card = render.createProverbCard(content);
+                        if (elements.proverbsContainer.querySelector('.empty-state')) {
+                            elements.proverbsContainer.innerHTML = '';
+                        }
+                        elements.proverbsContainer.insertBefore(card, elements.proverbsContainer.firstChild);
+                        render.updateStats(1);
+                        
+                        utils.showToast('保存成功！', 'success');
+                        this.closeModal();
+                    } else {
+                        utils.showToast('保存失败，请重试', 'error');
+                    }
+                } catch (error) {
+                    console.error('保存失败:', error);
+                    utils.showToast('保存失败，请检查网络', 'error');
+                } finally {
+                    elements.saveBtn.disabled = false;
+                    elements.saveBtn.innerHTML = `
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        保存
+                    `;
+                }
+            },
+
+            // 复制箴言
+            copyProverb(btn) {
+                const card = btn.closest('.proverb-card');
+                const content = card.querySelector('.proverb-content').textContent;
+                
+                navigator.clipboard.writeText(content).then(() => {
+                    utils.showToast('已复制到剪贴板', 'success');
+                }).catch(() => {
+                    utils.showToast('复制失败', 'error');
+                });
+            },
+
+            // 分享箴言
+            shareProverb(btn) {
+                const card = btn.closest('.proverb-card');
+                const content = card.querySelector('.proverb-content').textContent;
+                
+                if (navigator.share) {
+                    navigator.share({
+                        title: '箴言',
+                        text: content
+                    }).catch(() => {});
+                } else {
+                    this.copyProverb(btn);
+                }
+            }
+        };
+
+        // 启动应用
+        $(document).ready(() => {
+            app.init();
+        });
+    </script>
 </body>
 </html>

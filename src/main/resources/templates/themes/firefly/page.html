@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/firefly/header :: head(${article.articleTitle}, null)}"></head>
+<body class="ff-page ff-custom-page">
+<th:block th:replace="~{themes/firefly/header :: nav}"></th:block>
+<th:block th:replace="~{themes/firefly/header :: banner('page', ${article.articleTitle}, null, ${ff != null ? ff.bannerCover : null})}"></th:block>
+<main class="ff-grid ff-grid-single">
+    <section class="ff-center">
+        <article class="ff-card ff-article-card main-content">
+            <div id="post-content" class="ff-prose post-content">
+                <div id="article-content" th:utext="${article.articleContent}"></div>
+            </div>
+            <p class="ff-page-comment-entry" th:if="${article.articleComment == 0}">
+                <a class="ff-btn-regular" th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'"><i class="fa fa-comments" aria-hidden="true"></i> 查看评论与留言</a>
+            </p>
+        </article>
+    </section>
+</main>
+<th:block th:replace="~{themes/firefly/footer :: footer}"></th:block>
+<script th:src="@{/js/article-code-blocks.js}"></script>
+<script type="module" th:src="@{/js/article-mermaid.js}"></script>
+<script th:src="@{/js/article-math.js}" defer></script>
+</body>
+</html>

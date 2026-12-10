@@ -25,14 +25,14 @@ public interface TagService {
      *
      * @param tag
      */
-    void save(Tag tag) throws Exception;
+    Tag save(Tag tag) throws Exception;
 
     /**
      * 修改
      *
      * @param tag
      */
-    void update(Tag tag) throws Exception;
+    Tag update(Tag tag) throws Exception;
 
     /**
      * 删除
@@ -48,4 +48,13 @@ public interface TagService {
      * @return
      */
     Tag findByTagUrl(String tagUrl);
+
+    /**
+     * 将文章编辑器提交的标签令牌解析为已持久化的标签 ID。
+     * 已有标签令牌为数字 ID，新标签令牌以 {@code new:} 开头。
+     *
+     * @param tagTokens 文章表单提交的标签令牌
+     * @return 去重后的已持久化标签 ID
+     */
+    Long[] resolveTagIds(String[] tagTokens);
 }

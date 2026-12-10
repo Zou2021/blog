@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序菜谱')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-recipes-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-cutlery"></i> 小程序菜谱</h1>
+            <p>用户搭配出来的菜谱。精选会排在小程序首页「大家都在做」最前面；下架后小程序里不再展示。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">菜谱</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile">
+        <form class="miniapp-filter-form" th:action="@{/admin/miniapp/recipes}" method="get">
+            <div class="miniapp-filter-field">
+                <label for="recipeKeyword">搜索菜谱</label>
+                <input class="form-control" id="recipeKeyword" name="keyword" type="search"
+                       placeholder="菜名 / 标题 / 菜系" th:value="${keyword}">
+            </div>
+            <div class="miniapp-filter-field miniapp-filter-field--compact">
+                <label for="recipeFeatured">精选状态</label>
+                <select class="form-control" id="recipeFeatured" name="featured">
+                    <option value="" th:selected="${featured == null}">全部菜谱</option>
+                    <option value="true" th:selected="${featured == true}">仅看精选</option>
+                    <option value="false" th:selected="${featured == false}">非精选</option>
+                </select>
+            </div>
+            <div class="miniapp-form-actions">
+                <button class="btn btn-outline-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/miniapp/recipes}"><i class="fa fa-refresh"></i> 重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="tile" th:with="extra=${'&keyword=' + #uris.escapeQueryParam(keyword ?: '') + (featured != null ? '&featured=' + featured : '')}">
+        <h4 class="tile-title">菜谱列表 <small class="miniapp-muted" th:if="${recipes != null}" th:text="'共 ' + ${recipes.total} + ' 道'"></small></h4>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>成品图</th>
+                    <th>菜谱</th>
+                    <th>菜系</th>
+                    <th>图片状态</th>
+                    <th>浏览 / 收藏</th>
+                    <th>创建</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${recipes == null or recipes.empty}">
+                    <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到菜谱。' : '没有符合条件的菜谱。'">没有符合条件的菜谱。</div></td>
+                </tr>
+                <tr th:each="r : ${recipes.list}" th:classappend="${r.deleted} ? 'miniapp-row-deleted'">
+                    <td data-label="成品图">
+                        <span class="miniapp-thumb">
+                            <img th:if="${r.imageUrl != null and r.imageUrl != ''}" th:src="${r.imageUrl}" th:alt="${r.title}" loading="lazy">
+                            <i class="fa fa-picture-o" th:if="${r.imageUrl == null or r.imageUrl == ''}"></i>
+                        </span>
+                    </td>
+                    <td data-label="菜谱" class="miniapp-recipe-cell">
+                        <strong th:text="${r.title}">标题</strong>
+                        <span class="badge badge-warning miniapp-badge-inline" th:if="${r.featured}"><i class="fa fa-star"></i> 精选</span>
+                        <span class="badge badge-dark miniapp-badge-inline" th:if="${r.deleted}">已下架</span>
+                        <div class="miniapp-muted" th:text="'#' + ${r.id} + (${r.dishName != null and r.dishName != r.title} ? ' · ' + ${r.dishName} : '')">#1</div>
+                    </td>
+                    <td data-label="菜系" class="admin-nowrap" th:text="${r.cuisine != null ? r.cuisine : '-'}">家常</td>
+                    <td data-label="图片状态" class="admin-nowrap" th:switch="${r.imageStatus}">
+                        <span th:case="'READY'" class="badge badge-success">已出图</span>
+                        <span th:case="'PENDING'" class="badge badge-info">排队中</span>
+                        <span th:case="'GENERATING'" class="badge badge-info">制作中</span>
+                        <span th:case="'FAILED'" class="badge badge-danger">失败</span>
+                        <span th:case="'SKIPPED'" class="badge badge-secondary">已跳过</span>
+                        <span th:case="*" class="badge badge-secondary" th:text="${r.imageStatus}">?</span>
+                    </td>
+                    <td data-label="浏览 / 收藏" class="admin-nowrap"
+                        th:text="${r.viewCount != null ? r.viewCount : 0} + ' / ' + ${r.favoriteCount != null ? r.favoriteCount : 0}">0 / 0</td>
+                    <td data-label="创建" class="admin-nowrap">
+                        <div th:text="${r.createdAtText}">time</div>
+                        <div class="miniapp-muted" th:text="${r.createdBy != null ? '用户 #' + r.createdBy : '系统'}">用户</div>
+                    </td>
+                    <td data-label="操作">
+                        <div class="miniapp-row-actions" th:unless="${r.deleted}">
+                            <form method="post" class="miniapp-inline-form"
+                                  th:action="@{/admin/miniapp/recipes/{id}/featured(id=${r.id})}">
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="featured" th:value="${!r.featured}">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="featuredFilter" th:value="${featured}">
+                                <input type="hidden" name="page" th:value="${recipes.pageNum}">
+                                <button class="btn btn-sm btn-outline-warning" type="submit" th:if="${!r.featured}"><i class="fa fa-star-o"></i> 设为精选</button>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:if="${r.featured}"><i class="fa fa-star"></i> 取消精选</button>
+                            </form>
+                            <form method="post" class="miniapp-inline-form"
+                                  th:action="@{/admin/miniapp/recipes/{id}/remove(id=${r.id})}"
+                                  th:attr="data-confirm=|确定下架「${r.title}」吗？小程序里将不再展示，收藏它的用户也打不开。|"
+                                 >
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="featuredFilter" th:value="${featured}">
+                                <input type="hidden" name="page" th:value="${recipes.pageNum}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-trash"></i> 下架</button>
+                            </form>
+                        </div>
+                        <span class="miniapp-muted" th:if="${r.deleted}">已下架</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${recipes != null}" th:replace="~{admin/module/macros :: pageMiniapp(${recipes}, '/admin/miniapp/recipes', ${extra})}"></div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

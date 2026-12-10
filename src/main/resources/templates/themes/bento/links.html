@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head('留言', null)}"></head>
+<body class="bt-page bt-guestbook">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<main class="bt-shell">
+    <header class="bt-tile bt-page-head bt-tone-1">
+        <span class="bt-tile-label">CONVERSATIONS / 交流</span>
+        <h1 class="bt-page-title">给工作台留张便笺</h1>
+        <p class="bt-page-lead">想法、问题，或是简单打个招呼。这里已有 <b th:text="${commentCount}">0</b> 次交流</p>
+    </header>
+
+    <div class="bt-grid">
+        <div class="bt-span-12"><th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block></div>
+
+        <div class="bt-span-8 bt-guestbook-main main-content">
+            <section class="bt-tile">
+                <div class="bt-tile-head"><span class="bt-tile-label">写一条</span></div>
+                <th:block th:replace="~{components/comments :: commentForm(1, 'about')}"></th:block>
+            </section>
+            <section class="bt-tile">
+                <div id="comment-container" class="bt-comment-list">
+                    <div th:fragment="commentList">
+                        <th:block th:replace="~{components/comments :: guestbookCommentList}"></th:block>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="bt-span-4 bt-guestbook-side">
+            <section class="bt-tile bt-tile-flush"><th:block th:replace="~{components/guestbook :: videoCard}"></th:block></section>
+            <section class="bt-tile"><span class="bt-tile-label">我的入口</span><th:block th:replace="~{components/guestbook :: personalLinks}"></th:block></section>
+            <section class="bt-tile"><span class="bt-tile-label">本站</span><th:block th:replace="~{components/guestbook :: siteInfo}"></th:block></section>
+        </aside>
+    </div>
+
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+
+<th:block th:replace="~{components/guestbook :: guestbookScripts}"></th:block>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+</body>
+</html>

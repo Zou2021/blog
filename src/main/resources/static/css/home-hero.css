@@ -1,0 +1,91 @@
+/* 云笺 · 清晨手记：首页开篇。所有配色来自本主题的 --air-* 令牌。 */
+.airjournal-home .air-hero {
+    position: relative;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: center;
+    gap: 64px;
+    min-height: 0;
+    margin: 0 0 68px;
+    padding: 18px 0 24px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+}
+.airjournal-home .air-shell { padding-top: 44px !important; }
+.airjournal-home .air-hero-copy { position: relative; z-index: 1; display: block !important; min-width: 0; padding: 0; }
+.airjournal-home .air-hero .air-eyebrow { display: inline-flex !important; align-items: center; flex-wrap: wrap; gap: 10px; width: auto; padding: 0; background: transparent; color: var(--air-primary); font-size: 10px; font-weight: 700; letter-spacing: .22em; }
+.airjournal-home .air-eyebrow::before { width: 6px; height: 6px; background: var(--air-primary); box-shadow: 0 0 0 4px var(--air-primary-soft); }
+.airjournal-home .home-upd-badge { display: inline; margin-left: 0; padding: 0 0 0 12px; border-left: 1px solid var(--air-line); background: transparent; color: var(--air-muted); font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+.airjournal-home .air-hero h1 { display: block !important; margin: 25px 0 24px; color: var(--air-ink); font-size: clamp(42px, 4.4vw, 64px) !important; font-weight: 750; line-height: 1.28; letter-spacing: -.035em; }
+.airjournal-home .air-hero-emphasis { color: var(--air-primary); }
+.airjournal-home .air-hero .lead { display: block !important; max-width: 35em; margin: 0; color: var(--air-muted); font-size: 15px !important; font-weight: 400; line-height: 2 !important; }
+.airjournal-home .air-hero .air-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+.airjournal-home .air-hero .air-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 12px 18px !important; border: 1px solid var(--air-line) !important; border-radius: 12px !important; background: var(--air-surface) !important; color: var(--air-muted) !important; font-size: 13px !important; font-weight: 600 !important; box-shadow: none !important; }
+.airjournal-home .air-hero .air-btn-primary { border-color: var(--air-primary) !important; background: var(--air-primary) !important; color: var(--air-on-primary) !important; box-shadow: 0 8px 22px var(--air-primary-shadow) !important; }
+.airjournal-home .air-meta-row.home-meta { display: flex; flex-wrap: wrap; gap: 0; margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--air-line); }
+.airjournal-home .air-meta-row.home-meta > div { flex: 0 0 auto; width: auto; padding: 0 22px; border: 0; border-left: 1px solid var(--air-line); }
+.airjournal-home .air-meta-row.home-meta > div:first-child { padding-left: 0; border-left: 0; }
+.airjournal-home .air-meta-row.home-meta b { display: block; color: var(--air-ink); font: 500 25px/1.15 Georgia, serif; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.airjournal-home .air-meta-row.home-meta span { display: block; margin-top: 7px; color: var(--air-muted); font-size: 10px; }
+.airjournal-home .air-hero-details { position: relative; min-width: 0; padding: 8px 24px 28px 0; }
+.airjournal-home .air-hero-details::before { content: ""; position: absolute; inset: -30px -40px -10px -30px; width: auto; height: auto; border-radius: 50%; background: radial-gradient(ellipse at 52% 36%, var(--air-glow), transparent 67%); filter: blur(12px); pointer-events: none; }
+.air-feature-note { position: relative; z-index: 1; display: block; width: 100%; overflow: hidden; border: 1px solid var(--air-glass-line); border-radius: 24px; background: var(--air-surface); color: var(--air-ink); box-shadow: 0 22px 56px var(--air-deep-shadow), inset 0 1px 0 var(--air-glass-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transform: rotate(2deg); transition: transform .35s ease, box-shadow .35s ease; }
+.air-feature-cover { position: relative; aspect-ratio: 1.8; overflow: hidden; background: linear-gradient(145deg, var(--air-primary-soft), var(--air-glow)); }
+.air-feature-cover.is-empty::before { content: "好奇心，\A从这里继续。"; position: absolute; inset: 0; display: grid; align-content: center; padding: 30px; color: var(--air-primary); font-size: 30px; font-weight: 600; line-height: 1.7; white-space: pre-line; }
+.air-feature-cover img[hidden] { display: none; }
+.air-feature-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.air-feature-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,31,58,.04) 40%, rgba(15,31,58,.28)); }
+.air-feature-label { position: absolute; top: 16px; left: 16px; right: 16px; z-index: 1; display: flex; align-items: center; justify-content: space-between; color: #fff; font-size: 9px; font-weight: 650; letter-spacing: .18em; text-shadow: 0 1px 5px rgba(0,0,0,.4); }
+.air-feature-cover.is-empty .air-feature-label { color: var(--air-primary); text-shadow: none; }
+.air-feature-cover.is-empty .air-feature-label i { border-color: currentColor; }
+.air-feature-label i { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; font-size: 11px; transform: rotate(45deg); }
+.air-feature-copy { padding: 22px 26px 24px; }
+.air-feature-copy time { color: var(--air-muted); font-size: 10px; letter-spacing: .08em; }
+.air-feature-copy h2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 12px 0 17px; color: var(--air-ink); font-size: 22px; line-height: 1.55; font-weight: 650; }
+.air-feature-copy > span { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--air-line); color: var(--air-primary); font-size: 11px; }
+.air-hero-margin-note { position: absolute; z-index: 2; right: -4px; bottom: 0; margin: 0; padding: 15px 20px; border: 1px solid var(--air-glass-line); border-radius: 12px; background: var(--air-surface); color: var(--air-muted); box-shadow: var(--air-shadow-soft); font-size: 11px; line-height: 1.8; transform: rotate(-5deg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.air-orbit { position: absolute; border: 1px solid var(--air-line); border-radius: 50%; pointer-events: none; }
+.air-orbit-one { inset: -30px -24px 4px -26px; transform: rotate(-20deg); }
+.air-orbit-two { inset: 30px -50px -25px 20px; transform: rotate(24deg); opacity: .6; }
+.air-feature-placeholder { min-height: 350px; padding: 38px; }
+.air-feature-placeholder > span { color: var(--air-primary); font-size: 10px; letter-spacing: .2em; }
+.air-feature-placeholder > p { font-size: 38px; line-height: 1.7; }
+@media (hover: hover) and (pointer: fine) {
+    .air-feature-note:hover { transform: rotate(0) translateY(-3px); box-shadow: 0 28px 64px var(--air-deep-shadow); }
+    .air-feature-note:hover img { transform: scale(1.04); }
+}
+@media (max-width: 1100px) {
+    .airjournal-home .air-hero { gap: 36px; }
+    .airjournal-home .air-hero h1 { font-size: 48px !important; }
+    .airjournal-home .air-meta-row.home-meta > div { padding-inline: 14px; }
+    .airjournal-home .air-hero-details { padding-right: 16px; }
+    .air-feature-copy h2 { font-size: 19px; }
+}
+@media (max-width: 768px) {
+    .airjournal-home .air-shell { padding-top: 28px !important; }
+    .airjournal-home .air-hero { grid-template-columns: minmax(0,1fr) !important; gap: 24px !important; margin-bottom: 42px; padding-top: 0; }
+    .airjournal-home .air-hero h1 { font-size: clamp(38px, 10.4vw, 54px) !important; margin-block: 20px; }
+    .airjournal-home .air-hero .lead { font-size: 13px !important; }
+    .airjournal-home .air-hero .air-actions { margin-top: 24px; }
+    .airjournal-home .air-meta-row.home-meta { margin-top: 26px; padding-top: 20px; }
+    .airjournal-home .air-meta-row.home-meta > div { flex: 1; padding-inline: 12px; }
+    .airjournal-home .air-meta-row.home-meta b { font-size: 23px; }
+    .airjournal-home .air-meta-row.home-meta span { font-size: 9px; line-height: 1.6; }
+    .airjournal-home .air-hero-details { padding: 12px 12px 20px 4px; }
+    .air-feature-note { border-radius: 20px; transform: rotate(1deg); }
+    .air-feature-cover { aspect-ratio: 2.1; }
+    .air-feature-copy { padding: 18px 20px 20px; }
+    .air-feature-copy h2 { font-size: 20px; margin-bottom: 14px; }
+    .air-hero-margin-note { display: none; }
+    .air-orbit-one { inset: 0 0 4px 0; }
+    .air-orbit-two { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .airjournal-home .air-hero-copy { animation: airMorningEnter .65s ease both; }
+    .airjournal-home .air-hero-details { animation: airMorningEnter .75s .08s ease both; }
+}
+@keyframes airMorningEnter { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .air-feature-note, .air-feature-cover img { transition: none; } }

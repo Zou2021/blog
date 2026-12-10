@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序用户')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-users-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-users"></i> 小程序用户</h1>
+            <p>查看注册账号，必要时禁用账号或重置密码。可用的搭配次数（免费 + 会员 + 次数包）和会员情况点账号进详情看。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">用户</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-warning miniapp-temp-password" th:if="${tempPassword}">
+        <i class="fa fa-key"></i> 用户 #<span th:text="${tempPasswordUserId}">0</span> 的临时密码：
+        <code class="miniapp-temp-password-value" th:text="${tempPassword}">********</code>
+        <div class="miniapp-unavailable-help">只显示这一次，刷新后不再出现；请让用户登录后立刻在「我的 → 修改密码」里改掉。</div>
+    </div>
+
+    <div class="tile">
+        <form class="miniapp-filter-form" th:action="@{/admin/miniapp/users}" method="get">
+            <div class="miniapp-filter-field">
+                <label class="sr-only" for="userKeyword">搜索用户</label>
+                <input class="form-control" id="userKeyword" name="keyword" type="search"
+                       placeholder="账号 / 昵称 / 邮箱 / 手机号 / IP" th:value="${keyword}">
+            </div>
+            <div class="miniapp-filter-field miniapp-filter-field-narrow">
+                <label class="sr-only" for="userStatus">状态</label>
+                <select class="form-control" id="userStatus" name="status">
+                    <option value="" th:selected="${status == null or status == ''}">全部状态</option>
+                    <option value="1" th:selected="${status == '1'}">正常</option>
+                    <option value="0" th:selected="${status == '0'}">已禁用</option>
+                </select>
+            </div>
+            <div class="miniapp-form-actions">
+                <button class="btn btn-outline-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/miniapp/users}"><i class="fa fa-refresh"></i> 重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="tile" th:with="extra=${'&keyword=' + #uris.escapeQueryParam(keyword ?: '') + '&status=' + (status ?: '')}">
+        <h4 class="tile-title">用户列表 <small class="miniapp-muted" th:if="${users != null}" th:text="'共 ' + ${users.total} + ' 人'"></small></h4>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table miniapp-table-users">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>账号</th>
+                    <th>邮箱 / 手机号</th>
+                    <th>IP</th>
+                    <th>状态</th>
+                    <th>可用次数 / 收藏</th>
+                    <th>注册 / 最近登录</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${users == null or users.empty}">
+                    <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到用户。' : '没有符合条件的用户。'">没有符合条件的用户。</div></td>
+                </tr>
+                <tr th:each="u : ${users.list}">
+                    <td data-label="账号" class="miniapp-col-account">
+                        <a th:href="@{/admin/miniapp/users/{id}(id=${u.id})}" title="查看详情：权益、订单、调用记录"><strong class="miniapp-nowrap" th:text="${u.username}">username</strong></a>
+                        <span class="badge badge-info" th:if="${u.guest}" title="微信一键登录建的账号，还没绑定邮箱">游客</span>
+                        <span class="badge badge-light" th:if="${u.invitedBy != null}" th:title="|通过 #${u.invitedBy} 的分享进来|" th:text="|受邀 #${u.invitedBy}|">受邀</span>
+                        <div class="miniapp-muted miniapp-ellipsis"
+                             th:text="${u.nickname != null and u.nickname != u.username} ? (${u.nickname} + ' · #' + ${u.id}) : ('#' + ${u.id})"
+                             th:title="${u.nickname}">昵称 · #1</div>
+                    </td>
+                    <td data-label="邮箱 / 手机号">
+                        <div class="miniapp-ellipsis miniapp-email" th:text="${u.email != null ? u.email : '（未绑定邮箱）'}" th:title="${u.email}">email</div>
+                        <div class="miniapp-muted miniapp-mono" th:text="${u.phone != null ? u.phone : '未绑定手机号'}">phone</div>
+                    </td>
+                    <td data-label="IP" class="admin-nowrap">
+                        <div class="miniapp-mono" th:text="${u.registerIp}"
+                             th:title="${u.lastLoginIp != null and u.lastLoginIp != u.registerIp} ? ('注册 IP；最近登录 ' + ${u.lastLoginIp}) : '注册 IP'">ip</div>
+                        <div class="miniapp-muted" th:if="${u.lastLoginIp != null and u.lastLoginIp != u.registerIp}">最近登录换过 IP</div>
+                    </td>
+                    <td data-label="状态" class="admin-nowrap">
+                        <span class="badge badge-success" th:if="${u.enabled}">正常</span>
+                        <span class="badge badge-danger" th:unless="${u.enabled}"
+                              th:text="${u.disabledReason == 'IP_BAN'} ? '已禁用 · IP 封禁' : '已禁用'">已禁用</span>
+                    </td>
+                    <td data-label="可用次数 / 收藏" class="admin-nowrap">
+                        <th:block th:if="${u.quota != null}">
+                            <div>可用 <b th:text="${u.quota.remaining != null ? u.quota.remaining : 0}">0</b> 次
+                                <span class="badge badge-warning" th:if="${u.quota.member != null}"
+                                      th:text="${u.quota.member.name}"
+                                      th:title="'到期 ' + ${u.quota.member.expiresAtText} + '；今日 ' + ${u.quota.member.dailyUsed} + '/' + ${u.quota.member.dailyLimit}">会员</span>
+                            </div>
+                            <div class="miniapp-muted">
+                                <span th:text="'免费 ' + ${u.quota.freeRemaining != null ? u.quota.freeRemaining : 0} + '/' + ${u.quota.limit}">免费 0/1</span>
+                                <span th:if="${u.quota.member != null}"
+                                      th:text="' · 会员今日 ' + ${u.quota.member.dailyUsed} + '/' + ${u.quota.member.dailyLimit}"> · 会员今日 0/5</span>
+                                <span th:if="${u.quota.packCredits != null and u.quota.packCredits > 0}"
+                                      th:text="' · 次数包 ' + ${u.quota.packCredits}"> · 次数包 0</span>
+                            </div>
+                            <div class="miniapp-muted" th:if="${u.quota.remaining != null and u.quota.remaining <= 0 and u.quota.nextAvailableAtText != ''}"
+                                 th:text="${u.quota.nextAvailableAtText} + ' 后可再搭'">time</div>
+                        </th:block>
+                        <div th:if="${u.quota == null}">
+                            <a class="miniapp-muted" th:href="@{/admin/miniapp/users/{id}(id=${u.id})}" title="列表不逐个计算次数，点进详情看">- <small>详情里看</small></a>
+                        </div>
+                        <div class="miniapp-muted">
+                            <span th:if="${u.billed24h != null}" th:text="'24 小时用了 ' + ${u.billed24h} + ' 次 · '">24 小时用了 0 次 · </span><span th:text="'收藏 ' + ${u.favorites != null ? u.favorites : 0}">收藏 0</span>
+                        </div>
+                    </td>
+                    <td data-label="注册 / 最近登录" class="admin-nowrap">
+                        <div th:text="${u.createdAtText}">time</div>
+                        <div class="miniapp-muted" th:text="${u.lastLoginAtText != '' ? u.lastLoginAtText : '从未登录'}">time</div>
+                    </td>
+                    <td data-label="操作" class="miniapp-col-actions">
+                        <div class="miniapp-row-actions">
+                            <form method="post" class="miniapp-inline-form" th:if="${u.enabled}"
+                                  th:action="@{/admin/miniapp/users/{id}/status(id=${u.id})}"
+                                  th:attr="data-confirm=|确定要禁用账号 ${u.username} 吗？该用户会立刻退出登录。|"
+                                 >
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="status" value="0">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="filterStatus" th:value="${status}">
+                                <input type="hidden" name="page" th:value="${users.pageNum}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-ban"></i> 禁用</button>
+                            </form>
+                            <form method="post" class="miniapp-inline-form" th:unless="${u.enabled}"
+                                  th:action="@{/admin/miniapp/users/{id}/status(id=${u.id})}">
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="status" value="1">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="filterStatus" th:value="${status}">
+                                <input type="hidden" name="page" th:value="${users.pageNum}">
+                                <button class="btn btn-sm btn-outline-success" type="submit"><i class="fa fa-check"></i> 启用</button>
+                            </form>
+                            <form method="post" class="miniapp-inline-form"
+                                  th:action="@{/admin/miniapp/users/{id}/reset-password(id=${u.id})}"
+                                  th:attr="data-confirm=|确定要重置账号 ${u.username} 的密码吗？旧密码立即失效，临时密码只显示一次。|"
+                                 >
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="filterStatus" th:value="${status}">
+                                <input type="hidden" name="page" th:value="${users.pageNum}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fa fa-key"></i> 重置密码</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${users != null}" th:replace="~{admin/module/macros :: pageMiniapp(${users}, '/admin/miniapp/users', ${extra})}"></div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

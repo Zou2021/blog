@@ -1,0 +1,209 @@
+
+        /* 浅色背景调整 */
+        section.material-half-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        section.material-half-bg .cover {
+            /* 调整为更浅的蓝绿色渐变 */
+            background: linear-gradient(45deg, #64B5F6 0%, #90CAF9 100%);
+            height: 100%;
+            width: 100%;
+        }
+
+        section.login-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .logo h1 {
+            color: #2c3e50; /* 深灰色文字更适配浅色背景 */
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-box {
+            background: #ffffff;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-head {
+            color: #2c3e50; /* 深灰色标题更适配浅色背景 */
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .login-head i {
+            margin-right: 0.8rem;
+            color: #64B5F6; /* 与背景渐变色呼应 */
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: #f8f9fa; /* 输入框背景浅灰，更柔和 */
+            color: #2c3e50; /* 输入文字深色 */
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #64B5F6; /* 聚焦边框与背景色呼应 */
+            box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1); /* 更浅的投影 */
+        }
+
+        .form-control::placeholder {
+            color: #90a4ae; /* 占位符浅灰色 */
+        }
+
+        .btn-container {
+            margin-top: 1.5rem;
+        }
+
+        .btn-outline-primary {
+            background: transparent;
+            color: #64B5F6; /* 按钮文字与背景色呼应 */
+            border: 1px solid #64B5F6; /* 边框与背景色呼应 */
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn-outline-primary:hover {
+            background: #e3f2fd; /* 悬停背景浅蓝，更柔和 */
+            color: #2196F3; /* 悬停文字加深 */
+        }
+
+
+        }
+
+        /* 算式验证模态框优化样式 */
+        .verify-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3); /* 更浅的遮罩层 */
+            z-index: 10000;
+        }
+
+        .verify-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            min-width: 280px;
+            max-width: 90%;
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: modal-fade-in 0.3s ease-out;
+        }
+
+        @keyframes modal-fade-in {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        #verifyQuestion {
+            font-size: 1.1rem;
+            color: #2c3e50; /* 深灰色文字 */
+            font-weight: 500;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .verify-input {
+            padding: 0.6rem 1rem;
+            margin: 0 0 1.5rem 0;
+            width: 140px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            background: #f8f9fa; /* 输入框背景浅灰 */
+            color: #2c3e50; /* 输入文字深色 */
+        }
+
+        .verify-input:focus {
+            outline: none;
+            border-color: #64B5F6; /* 聚焦边框与背景色呼应 */
+            box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1); /* 更浅的投影 */
+        }
+
+        .verify-btn {
+            padding: 0.6rem 1.8rem;
+            background: #64B5F6; /* 按钮背景与整体色系一致 */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            min-width: 100px;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .verify-btn:hover {
+            background: #42a5f5; /* 悬停加深 */
+        }
+
+
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .verify-btn:active {
+            transform: scale(0.98);
+        }
+
+
+        }

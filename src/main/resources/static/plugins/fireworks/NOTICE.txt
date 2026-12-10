@@ -1,0 +1,6 @@
+Firework Simulator
+Copyright (c) 2022 NianBroken
+Upstream: https://github.com/NianBroken/Firework_Simulator
+Snapshot previously referenced by this blog: https://assets.example.com/static-lib/ethan4116-blog@1.3.7/lib/effect/fireworks/settings.js
+Original snapshot SHA-256: f94c12714beb1058d50b02bb66483a586e265ff7ec481847ce0a7fc0ca0af3da
+Modified 2026-10-24: initialize graphics after at most 1200 ms of optional audio preloading; initialize once; skip sounds whose buffers are not ready. Handle optional audio group and decoding failures. All visual effects retained.

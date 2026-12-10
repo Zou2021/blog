@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head('首页', null)}"></head>
+<body class="gx-page gx-home" th:classappend="${articles != null and articles.pageNum > 1} ? 'gx-continuation'">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+
+<!-- 观测手记：深色星图与清晰的阅读入口 -->
+<section class="gx-hero gx-hero-home" th:if="${articles == null or articles.pageNum <= 1}">
+    <canvas class="gx-stars" data-gx-stars="4400" aria-hidden="true"></canvas>
+    <div class="gx-home-intro"><div class="gx-intro-copy"><p class="gx-hero-kicker"><span></span> 小邹的技术观测手记 / EST. 2021</p><h1 class="gx-hero-title">向更深处，<br>记录每一次探索<span>。</span></h1><p class="gx-hero-description">从 Java 到系统原理，从工程实践到 AI。<br>把遇见的问题看明白，把走过的路写下来。</p><div class="gx-hero-entry"><a class="gx-observe-btn" href="#gx-main">开始阅读 <i class="fa fa-chevron-down" aria-hidden="true"></i></a><span><b th:text="${articles != null ? articles.total : 0}">0</b> 篇探索记录</span></div><p class="gx-hero-typed"><span data-gx-typed='["保持好奇，向未知处再走一步。","每一个弄明白的问题，都是一颗新的坐标。"]'>保持好奇，向未知处再走一步。</span><i class="gx-caret" aria-hidden="true"></i></p></div><th:block th:replace="~{themes/galaxy/header :: chart}"></th:block></div>
+    <th:block th:replace="~{themes/galaxy/header :: wave}"></th:block>
+</section>
+
+<main id="gx-main" class="gx-shell gx-layout">
+    <section class="gx-feed" aria-label="文章列表">
+        <div class="gx-feed-head">
+            <div><p class="gx-section-kicker">THE OBSERVATION LOG</p><h2 th:if="${articles == null or articles.pageNum <= 1}">最近的探索</h2><h1 class="gx-continuation-title" th:if="${articles != null and articles.pageNum > 1}">观测手记<span th:text="'· 第 ' + ${articles.pageNum} + ' 页'">· 第 2 页</span></h1></div>
+            <a th:href="@{/archives}" th:text="'全部 ' + (${articles != null ? articles.total : 0}) + ' 篇 →'">全部 →</a>
+        </div>
+        <th:block th:if="${articles != null and !#lists.isEmpty(articles.list)}">
+            <article class="gx-card" th:each="article, stat : ${articles.list}"
+                     th:classappend="${(stat.first ? 'is-featured' : '') + ((article.articleThumbnail == null or #strings.isEmpty(article.articleThumbnail)) ? ' no-cover' : '')}"
+                     th:style="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)} ? '--gx-img:url(' + ${article.articleThumbnail} + ')' : ''">
+                <a class="gx-card-cover" th:href="@{'/post/'+${article.articleUrl}}" aria-hidden="true" tabindex="-1">
+                    <span class="gx-card-initial" th:text="${#strings.substring(article.articleTitle, 0, 1)}">文</span>
+                    <img th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}" th:src="${article.articleThumbnail}" alt="" th:attr="loading=${stat.first ? 'eager' : 'lazy'},fetchpriority=${stat.first ? 'high' : null}" decoding="async">
+                </a>
+                <div class="gx-card-body"><div class="gx-card-series"><span>观测手记 / <b th:text="${#numbers.formatInteger(stat.count, 2)}">01</b></span><span th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}">随笔</span></div>
+                    <h3 class="gx-card-title"><a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a></h3>
+                    <p class="gx-card-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}">摘要</p>
+                    <div class="gx-card-meta">
+                        <span><i class="fa fa-calendar-o" aria-hidden="true"></i><time th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">2026-01-01</time></span>
+                        <span><i class="fa fa-eye" aria-hidden="true"></i><th:block th:text="${article.articleViews != null ? article.articleViews : 0} + ' 阅读'"></th:block></span>
+                        <span><i class="fa fa-folder-open-o" aria-hidden="true"></i><th:block th:text="${article.categorysName != null and !#strings.isEmpty(article.categorysName) ? #strings.arraySplit(article.categorysName, ',')[0] : '随笔'}"></th:block></span>
+                    </div>
+                </div>
+            </article>
+        </th:block>
+        <section class="gx-card-plain gx-empty" th:if="${articles == null or #lists.isEmpty(articles.list)}">
+            <h2>暂时没有文章</h2><p>新的技术手记发布后会出现在这里。</p>
+        </section>
+        <nav class="gx-pager" th:if="${articles != null and articles.pages > 1}" aria-label="分页">
+            <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" th:href="@{/page/{page}(page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a>
+            <span><b th:text="${articles.pageNum}">1</b> / <th:block th:text="${articles.pages}">1</th:block></span>
+            <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" th:href="@{/page/{page}(page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+        </nav>
+    </section>
+
+    <aside class="gx-side" aria-label="博主" th:if="${articles == null or articles.pageNum <= 1}">
+        <section class="gx-card-plain gx-profile"><span class="gx-profile-caption">THE OBSERVER</span>
+            <div class="gx-profile-banner"><canvas data-gx-stars="900" aria-hidden="true"></canvas></div>
+            <img class="gx-profile-avatar" src="/images/avatar-default.svg" alt="" width="84" height="84">
+            <h2 class="gx-profile-name" th:text="${options['blog_name']}">Mayday</h2>
+            <p class="gx-profile-bio">一个保持好奇的 Java 开发者。记录实践，也寻找问题背后的原理。</p>
+            <div class="gx-profile-stats">
+                <div><b th:text="${articles != null ? articles.total : 0}">0</b><span>文章</span></div>
+                <div><b th:text="${totalCommentCount != null ? totalCommentCount : 0}">0</b><span>留言</span></div>
+                <div><b th:text="${categoryCount != null ? categoryCount : 0}">0</b><span>专题</span></div>
+            </div>
+            <div class="gx-profile-actions">
+                <a class="gx-btn gx-btn-primary" th:href="@{/links}"><i class="fa fa-comments" aria-hidden="true"></i> 留言</a>
+                <a class="gx-btn" th:href="@{/archives}"><i class="fa fa-folder-open-o" aria-hidden="true"></i> 归档</a>
+            </div>
+        </section>
+        <details class="gx-side-life" open><summary><span><span class="gx-section-kicker">LIFE ON EARTH</span><strong>地面上的日常</strong></span><i class="fa fa-plus" aria-hidden="true"></i></summary><div class="gx-side-life-inner">
+        <section class="gx-card-plain">
+            <h3 class="gx-side-title"><i class="fa fa-cloud" aria-hidden="true"></i>此刻天气</h3>
+            <th:block th:replace="~{components/chrome :: weatherHome}"></th:block>
+        </section>
+        <section class="gx-card-plain">
+            <h3 class="gx-side-title"><i class="fa fa-heart" aria-hidden="true"></i>在一起</h3>
+            <th:block th:replace="~{components/home :: sideLove}"></th:block>
+        </section>
+        <section class="gx-card-plain">
+            <h3 class="gx-side-title"><i class="fa fa-quote-left" aria-hidden="true"></i>每日一句</h3>
+            <th:block th:replace="~{components/home :: sideQuote}"></th:block>
+        </section>
+        </div></details>
+        <section class="gx-card-plain home-project-card">
+            <h3 class="gx-side-title"><i class="fa fa-bolt" aria-hidden="true"></i>正在做</h3>
+            <th:block th:replace="~{components/home :: projects}"></th:block>
+        </section>
+    </aside>
+</main>
+
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<th:block th:replace="~{components/home :: miniProgramOverlay}"></th:block>
+<th:block th:replace="~{components/home :: homeScripts}"></th:block>
+</body>
+</html>

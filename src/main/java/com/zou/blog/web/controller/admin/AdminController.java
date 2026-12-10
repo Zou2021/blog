@@ -1,6 +1,7 @@
 package com.zou.blog.web.controller.admin;
 
 import java.util.Date;
+import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Resource;
@@ -8,10 +9,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import com.zou.blog.service.*;
+import com.zou.blog.service.image.ImageDeleteVerifier;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.zou.blog.security.AdminIpProtection;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -25,19 +29,20 @@ import com.zou.blog.model.dto.JsonResult;
 import com.zou.blog.model.dto.LogConstant;
 import com.zou.blog.model.dto.MaydayConst;
 import com.zou.blog.model.enums.PostType;
+import com.zou.blog.util.PasswordHashUtil;
 
 import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
-import cn.hutool.extra.servlet.ServletUtil;
 
 @RequestMapping(value = "/admin")
 @Controller
 public class AdminController extends BaseController {
+    @Resource
+    private com.zou.blog.web.support.AdminReturnTarget adminReturnTarget;
     @Autowired
     private UserService userService;
-    @Autowired
+    @Resource
     private HttpServletRequest request;
     @Autowired
     private ArticleService articleService;
@@ -47,6 +52,8 @@ public class AdminController extends BaseController {
     private AttachmentService attachmentService;
     @Resource
     private CommentService commentService;
+    @Resource
+    private AdminIpProtection adminIpProtection;
 
     /**
      * 后台首页
@@ -65,12 +72,20 @@ public class AdminController extends BaseController {
         int countAttachment = attachmentService.countAttachment().size();
         model.addAttribute("countAttachment", countAttachment);
         // 成立天数
-        Date blogStart = DateUtil.parse(MaydayConst.OPTIONS.get("blog_start").toString());
+        String blogStartOption = MaydayConst.OPTIONS.get("blog_start");
+        Date blogStart = DateUtil.date();
+        if (StrUtil.isNotBlank(blogStartOption)) {
+            try {
+                blogStart = DateUtil.parse(blogStartOption);
+            } catch (Exception e) {
+                log.warn("Invalid blog_start option [{}], using today instead", blogStartOption);
+            }
+        }
         model.addAttribute("establishDate", DateUtil.between(blogStart, DateUtil.date(), DateUnit.DAY));
         // 查询最新的文章
         ArticleCustom articleCustom = new ArticleCustom();
         articleCustom.setArticlePost(PostType.POST_TYPE_POST.getValue());
-        PageInfo<ArticleCustom> pageInfo = articleService.findPageArticle(1, 5, articleCustom);
+        PageInfo<ArticleCustom> pageInfo = articleService.findHomePageArticle(1, 5, articleCustom);
         model.addAttribute("articles", pageInfo.getList());
         // 查询最新的日志
         PageInfo<Log> info = logService.findLogs(1, 5);
@@ -88,12 +103,22 @@ public class AdminController extends BaseController {
      * @return
      */
     @RequestMapping(value = "/login")
-    public String login(HttpSession session, Model model) {
+    public String login(HttpSession session, Model model,
+                        @RequestParam(value = "returnTo", required = false) String returnTo) {
+        String target = adminReturnTarget.resolve(returnTo);
         User user = (User) session.getAttribute(MaydayConst.USER_SESSION_KEY);
         if (user != null) {
-            return "redirect:/admin";
+            return "redirect:" + target;
         }
+        model.addAttribute("adminReturnTo", target);
         return "admin/admin_login";
+    }
+
+    @GetMapping("/session/status")
+    @ResponseBody
+    public JsonResult sessionStatus() {
+        return new JsonResult(true, "已登录", Collections.singletonMap("csrfToken",
+                request.getSession(false).getAttribute(com.zou.blog.web.interceptor.CsrfInterceptor.TOKEN_SESSION_KEY)));
     }
 
     /**
@@ -107,54 +132,63 @@ public class AdminController extends BaseController {
     @PostMapping(value = "getLogin")
     @ResponseBody
     public JsonResult getLogin(@RequestParam(value = "userName") String userName,
-                               @RequestParam(value = "userPwd") String userPwd, HttpSession session) {
+                               @RequestParam(value = "userPwd") String userPwd, HttpSession session,
+                               @RequestParam(value = "returnTo", required = false) String returnTo) {
+        // 输入验证：检查用户名和密码不能为空
+        if (StrUtil.isBlank(userName) || StrUtil.isBlank(userPwd)) {
+            return new JsonResult(false, "用户名和密码不能为空");
+        }
+        // 输入验证：限制用户名长度，防止攻击
+        if (userName.length() > 50 || !PasswordHashUtil.isSupportedPassword(userPwd)) {
+            return new JsonResult(false, "输入参数过长");
+        }
         try {
-            // 禁止时间10分钟
-            int inhibitTime = 10;
-            // 为true禁止登录
-            String flag = "true";
-            // 错误总次数5次
-            int errorCount = 5;
+            String ip = AdminIpProtection.client(request);
+            if (adminIpProtection.loginLocked(ip)) return new JsonResult(false, "此 IP 登录已锁定 24 小时");
             // 已注册用户
-            User users = userService.findUser();
-            // 判断账户是否被禁用十分钟
-            Date date = DateUtil.date();
-            if (users.getLoginLastTime() != null) {
-                date = users.getLoginLastTime();
-            }
-            // 计算两个日期之间的时间差
-            long between = DateUtil.between(date, DateUtil.date(), DateUnit.MINUTE);
-            if (StrUtil.equals(users.getLoginEnable(), flag) && (between < inhibitTime)) {
-                return new JsonResult(false, "账户被禁止登录10分钟，请稍后重试");
+            User users = userService.findByUserName(userName);
+            if (users != null && users.getUserId() == null) {
+                return new JsonResult(false, "系统错误，请联系管理员");
             }
             // 验证用户名密码
-            User user = userService.getByNameAndPwd(userName, SecureUtil.md5(userPwd));
+            User user = users;
             // 修改最后登录时间
-            userService.updateLoginLastTime(DateUtil.date(), users.getUserId());
-            if (user != null) {
-                session.setAttribute(MaydayConst.USER_SESSION_KEY, user);
-                // 登录成功重置用户状态为正常
-                userService.updateUserNormal(user.getUserId());
-                // 添加登录日志
-                logService.save(new Log(LogConstant.LOGIN, LogConstant.LOGIN_SUCCES, ServletUtil.getClientIP(request),
-                        DateUtil.date()));
-                log.info(userName + "登录成功");
-                return new JsonResult(true, "登录成功");
+            if (user != null && PasswordHashUtil.matches(userPwd, user.getUserPwd())) {
+                if (!adminIpProtection.authenticated(ip)) return new JsonResult(false, "此 IP 暂时无法登录");
+                if (PasswordHashUtil.needsUpgrade(user.getUserPwd())) {
+                    User upgradeUser = new User();
+                    upgradeUser.setUserId(user.getUserId());
+                    upgradeUser.setUserPwd(PasswordHashUtil.encode(userPwd));
+                    userService.updateDatum(upgradeUser);
+                    user.setUserPwd(upgradeUser.getUserPwd());
+                }
+                userService.updateLoginLastTime(DateUtil.date(), user.getUserId());
+                request.changeSessionId();
+                // 删除图片的邮箱验证只对一次登录有效，重新登录要重新验证
+                ImageDeleteVerifier.resetOnLogin(request.getSession(true));
+                request.getSession(true).setAttribute(MaydayConst.USER_SESSION_KEY, user);
+                String clientIP = ip;
+                if (!"0:0:0:0:0:0:0:1".equals(clientIP)) {
+                    // 添加登录日志
+                    logService.save(new Log(LogConstant.LOGIN, LogConstant.LOGIN_SUCCES, clientIP, DateUtil.date()));
+                }
+                log.info("用户 [{}] 登录成功，IP: {}", userName, clientIP);
+                return new JsonResult(true, "登录成功", Collections.singletonMap(
+                        "redirectUrl", adminReturnTarget.resolve(returnTo)));
             } else {
-                Integer error = userService.updateError();
-                if (error == errorCount) {
-                    userService.updateLoginEnable("true", 0);
-                } else if (error == 1) {
-                    userService.updateLoginEnable("false", 1);
+                if (adminIpProtection.failed(ip)) {
+                    log.warn("后台登录失败达到 5 次，已锁定来源 IP: {}", ip);
+                    return new JsonResult(false, "账号或密码错误已达 5 次，此 IP 暂停登录 24 小时");
                 }
                 // 添加失败日志
-                logService.save(new Log(LogConstant.LOGIN, LogConstant.LOGIN_ERROR, ServletUtil.getClientIP(request),
+                logService.save(new Log(LogConstant.LOGIN, LogConstant.LOGIN_ERROR, ip,
                         DateUtil.date()));
-                return new JsonResult(false, "用户名或密码错误！你还有" + (5 - error) + "次机会");
+                log.warn("后台登录失败，来源 IP: {}", ip);
+                return new JsonResult(false, "用户名或密码不正确");
             }
         } catch (Exception e) {
             log.error("登录失败，系统错误！", e);
-            return new JsonResult(false, "未知错误！");
+            return new JsonResult(false, "系统错误，请稍后重试");
         }
     }
 
@@ -164,10 +198,10 @@ public class AdminController extends BaseController {
      * @param session
      * @return
      */
-    @RequestMapping("/exitLogon")
+    @PostMapping("/exitLogon")
     public String exitLogon(HttpSession session) {
         session.invalidate();
-        return "admin/admin_login";
+        return "redirect:/admin/login";
     }
 
 }

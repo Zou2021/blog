@@ -13,6 +13,15 @@ public interface LinksService {
 	List<Link> findLinks();
 
 	/**
+	 * 查询友情链接，支持按名称、网址、描述筛选
+	 *
+	 * @param keyword
+	 *            关键字
+	 * @return
+	 */
+	List<Link> findLinks(String keyword);
+
+	/**
 	 * 根据linkId查询
 	 * 
 	 * @param linkId
@@ -20,6 +29,15 @@ public interface LinksService {
 	 * @return
 	 */
 	Link findByLindId(int linkId);
+
+	/**
+	 * 根据linkId查询
+	 *
+	 * @param linkId
+	 *            友链id
+	 * @return
+	 */
+	Link findByLinkId(int linkId);
 
 	/**
 	 * 保存

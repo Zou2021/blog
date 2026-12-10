@@ -1,0 +1,361 @@
+<!--/*
+  天气小组件的内容：首页侧栏卡片（homeWeather）与页脚组件（footerWeather）。
+  页面首次渲染只放占位天气（FrontPageController#addWeatherPlaceholder），不再同步等 IP 定位与天气接口；
+  blog-weather.js 在页面加载后请求 /weather/fragment，这里按访客 IP 再渲染一次，把两处内容换进去。
+  两处外层容器（.home-widget-weather / .weather-widget）留在各自页面里，事件绑定与样式不受替换影响。
+  th:switch 的分支只在这一个文件里维护，页面与片段接口共用。
+*/-->
+<div data-weather-part="home">
+    <th:block th:fragment="homeWeather">
+        <div class="home-widget-weather-now">
+            <span class="home-weather-symbol"
+                  th:attr="aria-label=${weather['weather'] == '*' ? '天气暂不可用' : weather['weather']},data-weather-code=${weather['weatherCode']}"
+                  role="img">
+                <img class="home-weather-symbol-image home-weather-symbol-image-light"
+                     src="/images/weather/seniverse/light/4@2x.png"
+                     th:src="@{/images/weather/seniverse/light/{code}@2x.png(code=${weather['weatherCode']})}"
+                     width="60" height="47" alt="" aria-hidden="true" decoding="async">
+                <img class="home-weather-symbol-image home-weather-symbol-image-dark"
+                     src="/images/weather/seniverse/dark/4@2x.png"
+                     th:src="@{/images/weather/seniverse/dark/{code}@2x.png(code=${weather['weatherCode']})}"
+                     width="58" height="38" alt="" aria-hidden="true" decoding="async">
+            </span>
+            <span>
+                <b><span th:text="${weather['temperature'] == '*' ? '--' : weather['temperature']}">28</span>°</b>
+                <small>
+                    <span th:text="${weather['weather'] == '*' ? '天气暂不可用' : weather['weather']}">多云</span>
+                    <span th:text="${weather['city']}">衡阳</span>
+                </small>
+                <em class="weather-source-note" th:if="${!#strings.isEmpty(weather['sourceNote'])}" th:text="${weather['sourceNote']}"></em>
+                <em>更新于 <span th:text="${weather['reportTime']}">2026-07-08 10:20:13</span></em>
+            </span>
+        </div>
+        <div class="home-weather-detail-reveal" id="home-weather-detail" aria-hidden="true">
+            <div class="home-weather-detail">
+                <div class="home-weather-detail-metrics" aria-label="当前天气详情">
+                    <span class="home-weather-metric">
+                        <small>今日范围</small>
+                        <b>
+                            <span th:text="${weather['todayLowTemperature'] == '*' ? '--' : weather['todayLowTemperature']}">26</span>°<i>–</i><span th:text="${weather['todayHighTemperature'] == '*' ? '--' : weather['todayHighTemperature']}">35</span>°
+                        </b>
+                    </span>
+                    <span class="home-weather-metric">
+                        <small>明日湿度</small>
+                        <b><span th:text="${weather['tomorrowHumidity'] == '*' ? '--' : weather['tomorrowHumidity']}">87</span><i>%</i></b>
+                    </span>
+                    <span class="home-weather-metric">
+                        <small>降水概率</small>
+                        <b><span th:text="${weather['tomorrowPrecipitation'] == '*' ? '--' : weather['tomorrowPrecipitation']}">42</span><i>%</i></b>
+                    </span>
+                </div>
+                <div class="home-weather-tomorrow" aria-label="明日天气预报">
+                    <span class="home-weather-tomorrow-copy">
+                        <small>明日</small>
+                        <b th:text="${weather['tomorrowWeather'] == '*' ? '暂无预报' : weather['tomorrowWeather']}">多云</b>
+                        <em class="home-weather-tomorrow-wind">
+                            <span th:if="${weather['tomorrowWindDirection'] != '*'}"><span th:text="${weather['tomorrowWindDirection']}">北</span>风</span>
+                            <span th:if="${weather['tomorrowWindScale'] != '*'}"><span th:text="${weather['tomorrowWindScale']}">2</span>级</span>
+                        </em>
+                    </span>
+                    <strong>
+                        <span th:text="${weather['tomorrowLowTemperature'] == '*' ? '--' : weather['tomorrowLowTemperature']}">26</span>°
+                        <i aria-hidden="true">/</i>
+                        <span th:text="${weather['tomorrowTemperature'] == '*' ? '--' : weather['tomorrowTemperature']}">35</span>°
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>
+<div data-weather-part="footer">
+    <th:block th:fragment="footerWeather">
+        <!-- 今日天气 -->
+        <div class="weather-today">
+            <th:block th:switch="${weather['weather']}">
+                <!-- 晴天：太阳光芒效果 -->
+                <th:block th:case="'晴'">
+                    <div class="weather-icon sunny">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                </th:block>
+                <!-- 多云：云朵飘动效果 -->
+                <th:block th:case="'多云'">
+                    <div class="weather-icon cloudy">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                </th:block>
+                <!-- 阴天：阴云移动效果 -->
+                <th:block th:case="'阴'">
+                    <div class="weather-icon overcast">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                </th:block>
+                <!-- 小雨/中雨/大雨/暴雨：雨滴下落效果 -->
+                <th:block th:case="'小雨'">
+                    <div class="weather-icon rainy">
+                        <i class="fas fa-cloud-rain"></i>
+                        <div class="rain-container">
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <th:block th:case="'中雨'">
+                    <div class="weather-icon rainy">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <div class="rain-container">
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <th:block th:case="'大雨'">
+                    <div class="weather-icon rainy">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <div class="rain-container">
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <th:block th:case="'暴雨'">
+                    <div class="weather-icon rainy">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <div class="rain-container">
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                            <span class="rain-drop"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <!-- 雷阵雨：闪电闪烁效果 -->
+                <th:block th:case="'雷阵雨'">
+                    <div class="weather-icon thunderstorm">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                </th:block>
+                <!-- 小雪/中雪/大雪：雪花飘落效果 -->
+                <th:block th:case="'小雪'">
+                    <div class="weather-icon snowy">
+                        <i class="fas fa-snowflake"></i>
+                        <div class="snow-container">
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <th:block th:case="'中雪'">
+                    <div class="weather-icon snowy">
+                        <i class="fas fa-snowflake"></i>
+                        <div class="snow-container">
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <th:block th:case="'大雪'">
+                    <div class="weather-icon snowy">
+                        <i class="fas fa-snowflake"></i>
+                        <div class="snow-container">
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                            <span class="snow-flake"></span>
+                        </div>
+                    </div>
+                </th:block>
+                <!-- 雾/霾：雾气流动效果 -->
+                <th:block th:case="'雾'">
+                    <div class="weather-icon foggy">
+                        <i class="fas fa-smog"></i>
+                    </div>
+                </th:block>
+                <th:block th:case="'霾'">
+                    <div class="weather-icon foggy">
+                        <i class="fas fa-smog"></i>
+                    </div>
+                </th:block>
+                <!-- 默认：多云 -->
+                <th:block th:case="*">
+                    <div class="weather-icon cloudy">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                </th:block>
+            </th:block>
+            <div class="weather-main-info">
+                <div class="weather-primary">
+                    <span class="weather-temp"><span th:text="${weather['temperature'] == '*' ? '--' : weather['temperature']}">25</span>°</span>
+                    <span class="weather-text" th:text="${weather['weather'] == '*' ? '天气暂不可用' : weather['weather']}">晴</span>
+                    <span class="weather-city" th:text="${weather['city']}">长沙</span>
+                </div>
+                <p class="weather-source-note" th:if="${!#strings.isEmpty(weather['sourceNote'])}" th:text="${weather['sourceNote']}"></p>
+                <div class="weather-update-time">
+                    更新于 <span th:text="${weather['reportTime'] == '*' ? '--' : weather['reportTime']}">12:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 明日天气 -->
+        <div class="weather-tomorrow">
+            <div class="weather-tomorrow-content">
+                <th:block th:switch="${weather['tomorrowWeather']}">
+                    <!-- 晴天：太阳光芒效果 -->
+                    <th:block th:case="'晴'">
+                        <div class="weather-tomorrow-icon sunny">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                    </th:block>
+                    <!-- 多云：云朵飘动效果 -->
+                    <th:block th:case="'多云'">
+                        <div class="weather-tomorrow-icon cloudy">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                    </th:block>
+                    <!-- 阴天：阴云移动效果 -->
+                    <th:block th:case="'阴'">
+                        <div class="weather-tomorrow-icon overcast">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                    </th:block>
+                    <!-- 小雨/中雨/大雨/暴雨：雨滴下落效果 -->
+                    <th:block th:case="'小雨'">
+                        <div class="weather-tomorrow-icon rainy">
+                            <i class="fas fa-cloud-rain"></i>
+                            <div class="rain-container">
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'中雨'">
+                        <div class="weather-tomorrow-icon rainy">
+                            <i class="fas fa-cloud-showers-heavy"></i>
+                            <div class="rain-container">
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'大雨'">
+                        <div class="weather-tomorrow-icon rainy">
+                            <i class="fas fa-cloud-showers-heavy"></i>
+                            <div class="rain-container">
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'暴雨'">
+                        <div class="weather-tomorrow-icon rainy">
+                            <i class="fas fa-cloud-showers-heavy"></i>
+                            <div class="rain-container">
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                                <span class="rain-drop"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <!-- 雷阵雨：闪电闪烁效果 -->
+                    <th:block th:case="'雷阵雨'">
+                        <div class="weather-tomorrow-icon thunderstorm">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                    </th:block>
+                    <!-- 小雪/中雪/大雪：雪花飘落效果 -->
+                    <th:block th:case="'小雪'">
+                        <div class="weather-tomorrow-icon snowy">
+                            <i class="fas fa-snowflake"></i>
+                            <div class="snow-container">
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'中雪'">
+                        <div class="weather-tomorrow-icon snowy">
+                            <i class="fas fa-snowflake"></i>
+                            <div class="snow-container">
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'大雪'">
+                        <div class="weather-tomorrow-icon snowy">
+                            <i class="fas fa-snowflake"></i>
+                            <div class="snow-container">
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                                <span class="snow-flake"></span>
+                            </div>
+                        </div>
+                    </th:block>
+                    <!-- 雾/霾：雾气流动效果 -->
+                    <th:block th:case="'雾'">
+                        <div class="weather-tomorrow-icon foggy">
+                            <i class="fas fa-smog"></i>
+                        </div>
+                    </th:block>
+                    <th:block th:case="'霾'">
+                        <div class="weather-tomorrow-icon foggy">
+                            <i class="fas fa-smog"></i>
+                        </div>
+                    </th:block>
+                    <!-- 默认：多云 -->
+                    <th:block th:case="*">
+                        <div class="weather-tomorrow-icon cloudy">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                    </th:block>
+                </th:block>
+                <div class="weather-tomorrow-info">
+                    <div class="weather-tomorrow-text">
+                        <span class="label">明日:</span><span
+                            th:text="${weather['tomorrowWeather'] == '*' ? '暂无预报' : weather['tomorrowWeather']}">多云</span>
+                    </div>
+                    <div class="weather-tomorrow-temp">
+                        <span th:text="${weather['tomorrowLowTemperature'] == '*' ? '--' : weather['tomorrowLowTemperature']}">20</span>°-
+                        <span th:text="${weather['tomorrowTemperature'] == '*' ? '--' : weather['tomorrowTemperature']}">28</span>°
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</div>

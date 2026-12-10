@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('主题')}"></div>
+<body class="app sidebar-mini rtl admin-settings-page admin-themes-page">
+	<main class="app-content">
+	<div th:replace="~{admin/module/macros :: header}"></div>
+	<div th:replace="~{admin/module/macros :: sidebar}"></div>
+	<div class="app-title" id="admin-page-title" tabindex="-1">
+		<div>
+			<p class="admin-page-kicker">站点外观</p>
+            <h1><i class="fa fa-paint-brush"></i> 主题</h1>
+			<p>选择适合博客的阅读风格，前台与工作台保持统一。</p>
+		</div>
+		<ul class="app-breadcrumb breadcrumb">
+			<li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+			<li class="breadcrumb-item">外观</li>
+			<li class="breadcrumb-item">主题</li>
+		</ul>
+	</div>
+	<div class="row">
+		<div class="col-lg-12 col-md-12 tile">
+			<!-- 站点主题（见 BlogTheme）：保存走 /admin/option/save，只提交 blog_theme 一项 -->
+			<form class="form-horizontal" id="themeOptions">
+				<div class="tile-body">
+					<p class="skin-choice-lead">保存前可以先「预览前台」，预览只对当前浏览器有效，不改站点设置。</p>
+					<div class="skin-choice-grid">
+									<label class="skin-choice" th:classappend="${(options['blog_theme'] ?: 'pinghsu') == 'pinghsu'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="pinghsu"
+											th:checked="${(options['blog_theme'] ?: 'pinghsu') == 'pinghsu'}">
+										<span class="skin-choice-swatches skin-choice-swatches-pinghsu" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">云笺</span>
+										<span class="skin-choice-desc">明亮的阅读空间：靛蓝点缀、轻盈卡片与清晰的内容层次，让文章成为视觉中心。</span>
+										<a class="skin-choice-preview" href="/?theme=pinghsu" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'paper'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="paper"
+											th:checked="${options['blog_theme'] == 'paper'}">
+										<span class="skin-choice-swatches skin-choice-swatches-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">纸墨</span>
+										<span class="skin-choice-desc">纸上的慢阅读：暖纸底色、朱砂点缀与宋体标题，像翻阅一份独立刊物。</span>
+										<a class="skin-choice-preview" href="/?theme=paper" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'pictorial'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="pictorial"
+											th:checked="${options['blog_theme'] == 'pictorial'}">
+										<span class="skin-choice-swatches skin-choice-swatches-pictorial" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">画报</span>
+										<span class="skin-choice-desc">鲜明的视觉杂志：钴蓝与炭黑、醒目的标题、封面网格，带来有节奏的浏览体验。</span>
+										<a class="skin-choice-preview" href="/?theme=pictorial" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'bento'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="bento"
+											th:checked="${options['blog_theme'] == 'bento'}">
+										<span class="skin-choice-swatches skin-choice-swatches-bento" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">格致</span>
+										<span class="skin-choice-desc">有秩序的灵感墙：橄榄绿与明亮色块、模块化布局，内容和日常信息各得其所。</span>
+										<a class="skin-choice-preview" href="/?theme=bento" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'galaxy'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="galaxy"
+											th:checked="${options['blog_theme'] == 'galaxy'}">
+										<span class="skin-choice-swatches skin-choice-swatches-galaxy" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">星河</span>
+										<span class="skin-choice-desc">沉静的星际档案：深海蓝与暖铜色、宽阔留白，为技术长文营造专注氛围。</span>
+										<a class="skin-choice-preview" href="/?theme=galaxy" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'firefly'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="firefly"
+											th:checked="${options['blog_theme'] == 'firefly'}">
+										<span class="skin-choice-swatches skin-choice-swatches-firefly" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">流萤</span>
+										<span class="skin-choice-desc">森林里的来信：自然绿、柔和曲线与细腻光感，让浏览和阅读都轻松下来。</span>
+										<a class="skin-choice-preview" href="/?theme=firefly" target="_blank" rel="noopener">预览前台</a>
+									</label>
+									<label class="skin-choice" th:classappend="${options['blog_theme'] == 'journal'} ? ' is-active'">
+										<input type="radio" name="blog_theme" value="journal"
+											th:checked="${options['blog_theme'] == 'journal'}">
+										<span class="skin-choice-swatches skin-choice-swatches-journal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+										<span class="skin-choice-name">青简</span>
+										<span class="skin-choice-desc">青绿与留白的编辑式博客：紧凑导语、清晰正文与安静卡片，让手机和电脑都能专注阅读。</span>
+										<a class="skin-choice-preview" href="/?theme=journal" target="_blank" rel="noopener">预览前台</a>
+									</label>
+								</div>
+				</div>
+				<div class="tile-footer">
+					<button class="btn btn-sm btn-primary" type="button" onclick="saveTheme()">
+						<i class="fa fa-fw fa-lg fa-check-circle"></i>应用主题
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+	</main>
+	<div th:replace="~{admin/module/macros :: comm}"></div>
+	<script type="text/javascript">
+		function saveTheme() {
+			$.ajax({
+				type: "post",
+				url: "/admin/option/save",
+				data: $("#themeOptions").serialize(),
+				dataType: "json",
+				success: function (data) {
+					showMsg(data.msg, data.flag === false ? "error" : "success", 3000);
+					// 保存成功后整页重载，后台立刻换上新主题
+					if (data.flag !== false) {
+						setTimeout(function () { window.location.reload(); }, 600);
+					}
+				}
+			});
+		}
+		$(function () {
+			$('input[name="blog_theme"]').on('change', function () {
+				$('.skin-choice').removeClass('is-active');
+				$(this).closest('.skin-choice').addClass('is-active');
+			});
+		});
+	</script>
+</body>
+</html>

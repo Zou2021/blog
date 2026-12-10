@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><body>
+<main class="friends-sheet main-content" th:fragment="directory">
+    <header class="friends-heading">
+        <img class="friends-landscape" th:src="@{/img/bg3.jpg}" alt="" fetchpriority="high">
+        <h1>友情链接</h1>
+    </header>
+    <div class="friends-layout">
+        <div class="friends-main">
+            <section aria-labelledby="directory-title">
+                <h2 id="directory-title">朋友们 <small th:text="${#lists.size(links)} + ' 个站点'">0 个站点</small></h2>
+                <p th:if="${#lists.isEmpty(links)}">还没有收录站点，欢迎申请第一条友链。</p>
+                <ul class="friends-list">
+                    <li th:each="site : ${links}">
+                        <a class="friends-site" th:href="${site.linkUrl}" target="_blank" rel="noopener noreferrer">
+                            <span class="friends-avatar" aria-hidden="true"><span th:text="${#strings.isEmpty(site.linkName) ? '友' : #strings.substring(site.linkName,0,1)}">友</span>
+                                <img th:if="${!#strings.isEmpty(site.linkLogo)}" th:src="${site.linkLogo}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+                            <span class="friends-site-text">
+                                <strong th:text="${site.linkName}">站点名称</strong>
+                                <span class="friends-desc" th:text="${site.linkDescribe}"></span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <div class="friends-exchange" id="exchange">
+        <aside class="friends-owner" aria-labelledby="owner-title">
+            <h2 id="owner-title">本站友链信息</h2>
+            <pre id="friends-copy-text" tabindex="0" aria-label="本站友链信息">名称：Mayday
+链接：https://example.com
+描述：你羡慕的生活都是你没熬过的苦。
+头像：https://example.com/avatar.png</pre>
+            <button type="button" class="friends-action friends-copy" id="friends-copy" hidden>复制本站信息</button>
+            <span class="friends-copy-status" role="status"></span>
+        </aside>
+        <section id="apply" class="friends-apply" aria-labelledby="apply-title">
+            <h2 id="apply-title">申请友链</h2>
+            <p class="friends-policy"><strong>先友后链。</strong>审核时会核对回链。未添加本站、含色情或宣扬恐怖主义内容，以及广告过多影响阅读的站点，不予收录。以下四项均为必填。</p>
+            <p role="status" class="friends-notice" th:if="${received}">申请已收到。站长审核通过后，你的站点会出现在上方列表。</p>
+            <p role="alert" class="friends-notice" th:if="${applicationError}" th:text="${applicationError}"></p>
+            <form class="friends-form" method="post" th:action="@{/friends/apply}">
+                <label>站点名称<input type="text" name="linkName" th:value="${application.linkName}" required maxlength="255"></label>
+                <label>站点链接<input type="url" name="linkUrl" th:value="${application.linkUrl}" required maxlength="255" placeholder="https://"></label>
+                <label class="friends-wide">头像链接<input type="url" name="linkLogo" th:value="${application.linkLogo}" required maxlength="255" placeholder="https://"></label>
+                <label class="friends-wide">站点描述<textarea name="linkDescribe" th:text="${application.linkDescribe}" required rows="2" maxlength="255" placeholder="用一两句话介绍你的站点"></textarea></label>
+                <button class="friends-action" type="submit">提交申请</button>
+            </form>
+        </section>
+        </div>
+    </div>
+    <script defer th:src="@{/js/friends-copy.js}"></script>
+</main>
+</body></html>

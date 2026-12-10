@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head('友情链接', null)}"></head>
+<body class="gx-page friends-page">
+<link rel="stylesheet" th:href="@{/css/friends.css}">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<div>
+    <th:block th:replace="~{components/friends :: directory}"></th:block>
+    <th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+</div>
+</body></html>

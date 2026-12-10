@@ -1,58 +1,1242 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div th:replace="admin/module/macros :: head('评论列表')"></div>
-<body class="app sidebar-mini rtl">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('评论管理')}"></div>
+<body class="app sidebar-mini rtl admin-comments-page">
+    <link rel="stylesheet" th:href="@{/css/extracted/admin-admin_comments.css}">
 <main class="app-content">
-    <div th:replace="admin/module/macros :: header"></div>
-    <div th:replace="admin/module/macros :: sidebar"></div>
-    <!-- 评论列表 -->
-    <h3>
-        <i class="fa fa-comments"></i> 评论列表
-    </h3>
-    <div id="comment-container" class="ui teal segment">
-        <div class="content" style="padding-top: 10px">
-            <table class="table table-hover">
-                <thead>
-                <tr>
-                    <th scope="col">URL</th>
-                    <th scope="col">昵称</th>
-                    <th scope="col">内容</th>
-                    <th scope="col">发布时间</th>
-                    <th scope="col">IP属地</th>
-                    <th scope="col">状态</th>
-                    <th scope="col">父节点ID</th>
-                    <th scope="col">操作</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="comment:${isNotVisibleComments}">
-                    <td th:text="${comment.getBlogUrl()}"></td>
-                    <td th:text="${comment.getNickname()}"></td>
-                    <td th:text="${comment.getContent()}" style="width: 15px;height: 15px;"></td>
-                    <td th:text="${#dates.format(comment.getCreateTime(), 'yyyy-MM-dd HH:mm')}"></td>
-                    <td th:text="${comment.getProvince()}"></td>
-                    <td th:text="未通过" th:if="${comment.getIsVisible()}==0" style="color: red;font-weight:bold"></td>
-                    <td th:text="已通过" th:if="${comment.getIsVisible()}==1"></td>
-                    <td th:text="${comment.getParentId()}"></td>
-                    <td>
-                        <a class="btn btn-sm btn-outline-success" th:href="@{/post/}+${comment.getBlogUrl()}"
-                           th:if="${comment.getBlogUrl()}!='about'" target="_blank">查看</a>
-                        <a class="btn btn-sm btn-outline-success" th:href="@{/}+${comment.getBlogUrl()}"
-                           th:if="${comment.getBlogUrl()}=='about'" target="_blank">查看</a>
-                        <a class="btn btn-sm btn-primary"
-                           th:href="@{/admin/comments/visible/}+${comment.getId()}"
-                           th:if="${comment.getIsVisible()}==0">通过</a>
-                        <a class="btn btn-sm btn-outline-primary"
-                           th:href="@{/admin/comments/invisible/}+${comment.getId()}"
-                           th:if="${comment.getIsVisible()}==1">屏蔽</a>
-                        <a class="btn btn-sm btn-danger"
-                           th:href="@{/admin/comments/remove/}+${comment.getId()}">删除</a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">读者互动</p>
+            <h1><i class="fa fa-comment-o"></i>评论</h1>
+            <p>审核、回应和整理留言，让每一次交流都得到妥善处理。</p>
         </div>
     </div>
+    <div class="comments-admin">
+        <div class="comments-shell">
+            <section class="comments-control-panel">
+                <div class="filter-section">
+                    <form th:action="@{/admin/comments}" method="get">
+                        <div class="filter-form-grid">
+                            <div class="filter-field">
+                                <label for="statusFilter">状态</label>
+                                <select id="statusFilter" name="status">
+                                    <option value="">全部</option>
+                                    <option value="0" th:selected="${status == 0}">待审核</option>
+                                    <option value="1" th:selected="${status == 1}">已发布</option>
+                                </select>
+                            </div>
+                            <div class="filter-field filter-keyword-field">
+                                <label for="keywordFilter">关键词</label>
+                                <input type="text" id="keywordFilter" name="keyword"
+                                       class="filter-keyword"
+                                       placeholder="昵称 / 内容 / IP"
+                                       th:value="${keyword}">
+                            </div>
+                            <div class="filter-field">
+                                <label for="sortOrderFilter">排序</label>
+                                <select id="sortOrderFilter" name="sortOrder">
+                                    <option value="">默认排序</option>
+                                    <option value="sort_asc" th:selected="${sortOrder == 'sort_asc'}">排序值升序</option>
+                                    <option value="sort_desc" th:selected="${sortOrder == 'sort_desc'}">排序值降序</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="filter-btn">
+                                <i class="fa fa-search"></i> 搜索
+                            </button>
+                            <button type="button" class="filter-btn filter-btn-secondary" id="resetFilter">
+                                <i class="fa fa-repeat"></i> 重置
+                            </button>
+                            <div class="batch-actions">
+                                <button type="button" class="btn btn-batch-approve" id="batchApprove" disabled>
+                                    <i class="fa fa-check"></i> 批量通过
+                                </button>
+                                <button type="button" class="btn btn-batch-reject" id="batchReject" disabled>
+                                    <i class="fa fa-ban"></i> 批量屏蔽
+                                </button>
+                                <button type="button" class="btn btn-batch-delete" id="batchDelete" disabled>
+                                    <i class="fa fa-trash"></i> 批量删除
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="comments-list-panel">
+                <div class="list-panel-title">
+                    <strong>评论队列</strong>
+                    <span th:text="'共 ' + ${commentPage.total} + ' 条 · 第 ' + ${commentPage.current} + ' / ' + ${commentPage.pages} + ' 页'">共 0 条 · 第 1 / 1 页</span>
+                </div>
+
+                <div class="table-container comment-queue">
+                    <div class="comment-queue-head">
+                        <label class="queue-select-all" for="headerSelectAll">
+                            <input type="checkbox" id="headerSelectAll" class="select-all-header" aria-label="全选当前页评论">
+                        </label>
+                        <span>用户</span>
+                        <span>评论内容</span>
+                        <span>时间</span>
+                        <span>属地</span>
+                        <span>状态</span>
+                        <span>排序</span>
+                        <span>处理操作</span>
+                    </div>
+
+                    <div class="no-comments" th:if="${#lists.isEmpty(commentPage.records)}">
+                        <i class="fa fa-comment-o"></i>
+                        <h4>暂无评论数据</h4>
+                        <p>当前没有需要处理的评论</p>
+                    </div>
+
+                    <article class="comment-row" th:each="comment : ${commentPage.records}">
+                        <div class="comment-row-check">
+                            <input type="checkbox" class="row-checkbox desktop-row-checkbox" th:value="${comment.id}"
+                                   th:attr="data-comment-id=${comment.id}" aria-label="选择此评论">
+                        </div>
+
+                        <div class="user-cell">
+                            <span class="user-name" th:text="${comment.nickname}"></span>
+                        </div>
+
+                        <div class="comment-preview-shell">
+                            <div th:attr="id='desktop-content-'+${comment.id}" class="comment-content desktop-comment">
+                                <div th:utext="${comment.content}"></div>
+                            </div>
+                            <div class="toggle-expand" th:attr="data-id=${comment.id},data-type='desktop'"
+                                 onclick="toggleExpand(this)">
+                                <i class="fa fa-angle-down"></i> 展开内容
+                            </div>
+                        </div>
+
+                        <div class="time-cell">
+                            <span class="time-badge" th:text="${#dates.format(comment.createTime, 'yyyy-MM-dd HH:mm')}"></span>
+                        </div>
+
+                        <div class="ip-cell">
+                            <span class="ip-badge" th:text="${comment.province}"></span>
+                        </div>
+
+                        <div class="status-cell">
+                            <span class="status-badge status-pending" th:if="${comment.auditStatus} == 0">
+                                <i class="fa fa-clock-o"></i> 待审核
+                            </span>
+                            <span class="status-badge status-approved"
+                                  th:if="${comment.auditStatus == 1 or comment.auditStatus == 3}">
+                                <i class="fa fa-check"></i> 已发布
+                            </span>
+                            <span class="status-badge status-processing" th:if="${comment.auditStatus} == 7">待补AI回复</span>
+                            <span class="status-badge status-processing" th:if="${comment.auditStatus} == 2">
+                                <i class="fa fa-spinner"></i> AI回复中
+                            </span>
+                            <span class="status-badge status-rejected" th:if="${comment.auditStatus} == 4"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-ban"></i> 已拒绝
+                            </span>
+                            <span class="status-badge status-failed" th:if="${comment.auditStatus} == 5"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-exclamation-circle"></i> 回复失败
+                            </span>
+                            <span class="status-badge status-failed" th:if="${comment.auditStatus} == 6"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-user-o"></i> 待人工审核
+                            </span>
+                        </div>
+
+                        <div class="sort-cell">
+                            <span class="sort-badge" th:text="${comment.sort}"></span>
+                        </div>
+
+                        <div class="actions">
+                            <a th:if="${comment.blogUrl} != 'about'"
+                               th:href="@{/post/{slug}(slug=${comment.blogUrl},commentId=${comment.id},threadId=${comment.threadId})}"
+                               class="btn btn-view" target="_blank" rel="noopener">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            <a th:if="${comment.blogUrl} == 'about'"
+                               th:href="@{/{slug}(slug=${comment.blogUrl},commentId=${comment.id},threadId=${comment.threadId})}"
+                               class="btn btn-view" target="_blank" rel="noopener">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            <button class="btn-edit-sort" th:attr="data-id=${comment.id}, data-sort=${comment.sort}"
+                                    onclick="editSort(this)">
+                                <i class="fa fa-edit"></i> 修改
+                            </button>
+                            <a href="javascript:void(0)"
+                               th:attr="data-url=@{'/admin/comments/visible/'+${comment.id}}"
+                               onclick="submitCsrfPost(this.getAttribute('data-url')); return false;"
+                               th:if="${comment.isVisible} == 0"
+                               class="btn btn-approve">
+                                <i class="fa fa-check"></i> 通过
+                            </a>
+                            <a href="javascript:void(0)"
+                               th:attr="data-url=@{'/admin/comments/invisible/'+${comment.id}}"
+                               onclick="submitCsrfPost(this.getAttribute('data-url')); return false;"
+                               th:if="${comment.isVisible} == 1"
+                               class="btn btn-reject">
+                                <i class="fa fa-ban"></i> 屏蔽
+                            </a>
+                            <button type="button" class="btn btn-delete"
+                                    th:attr="data-id=${comment.id}"
+                                    onclick="confirmDelete(this);">
+                                <i class="fa fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="comments-cards">
+                    <div class="no-comments" th:if="${#lists.isEmpty(commentPage.records)}">
+                        <i class="fa fa-comment-o"></i>
+                        <h4>暂无评论数据</h4>
+                        <p>当前没有需要处理的评论</p>
+                    </div>
+
+                    <div class="comment-card mobile-card" th:each="comment : ${commentPage.records}">
+                        <div class="mobile-card-head">
+                            <div class="mobile-card-select">
+                                <input type="checkbox" class="row-checkbox mobile-row-checkbox"
+                                       th:id="|mobile-select-${comment.id}|" th:value="${comment.id}"
+                                       th:attr="data-comment-id=${comment.id}">
+                                <label th:for="|mobile-select-${comment.id}|">选择此评论</label>
+                            </div>
+                            <div class="mobile-author">
+                                <strong th:text="${comment.nickname}"></strong>
+                                <span th:text="${#dates.format(comment.createTime, 'yyyy-MM-dd HH:mm')}"></span>
+                            </div>
+                            <span class="status-badge status-pending" th:if="${comment.auditStatus} == 0">
+                                <i class="fa fa-clock-o"></i> 待审核
+                            </span>
+                            <span class="status-badge status-approved"
+                                  th:if="${comment.auditStatus == 1 or comment.auditStatus == 3}">
+                                <i class="fa fa-check"></i> 已发布
+                            </span>
+                            <span class="status-badge status-processing" th:if="${comment.auditStatus} == 7">待补AI回复</span>
+                            <span class="status-badge status-processing" th:if="${comment.auditStatus} == 2">
+                                <i class="fa fa-spinner"></i> AI回复中
+                            </span>
+                            <span class="status-badge status-rejected" th:if="${comment.auditStatus} == 4"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-ban"></i> 已拒绝
+                            </span>
+                            <span class="status-badge status-failed" th:if="${comment.auditStatus} == 5"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-exclamation-circle"></i> 回复失败
+                            </span>
+                            <span class="status-badge status-failed" th:if="${comment.auditStatus} == 6"
+                                  th:title="${comment.auditReason}">
+                                <i class="fa fa-user-o"></i> 待人工审核
+                            </span>
+                            <details class="audit-reason-details mobile-audit-reason"
+                                  th:if="${comment.auditStatus >= 4 and comment.auditReason != null and !#strings.isEmpty(comment.auditReason)}"
+                                  th:title="${comment.auditReason}">
+                                <summary>查看失败原因</summary>
+                                <div class="audit-reason-content" th:text="${comment.auditReason}"></div>
+                            </details>
+                        </div>
+
+                        <div class="card-cell">
+                            <div class="card-label">评论内容</div>
+                            <div class="comment-content-box">
+                                <div th:attr="id='mobile-content-'+${comment.id}" class="comment-content mobile-comment">
+                                    <div th:utext="${comment.content}"></div>
+                                </div>
+                                <div class="toggle-expand" th:attr="data-id=${comment.id},data-type='mobile'"
+                                     onclick="toggleExpand(this)">
+                                    <i class="fa fa-angle-down"></i> 展开内容
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-row">
+                            <div class="card-cell">
+                                <div class="card-label">IP属地</div>
+                                <div class="card-value"><span class="ip-badge" th:text="${comment.province}"></span></div>
+                            </div>
+                            <div class="card-cell">
+                                <div class="card-label">排序</div>
+                                <div class="card-value"><span class="sort-badge" th:text="${comment.sort}"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <a th:if="${comment.blogUrl} != 'about'"
+                               th:href="@{/post/{slug}(slug=${comment.blogUrl},commentId=${comment.id},threadId=${comment.threadId})}"
+                               class="mobile-btn mobile-btn-view" target="_blank" rel="noopener">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            <a th:if="${comment.blogUrl} == 'about'"
+                               th:href="@{/{slug}(slug=${comment.blogUrl},commentId=${comment.id},threadId=${comment.threadId})}"
+                               class="mobile-btn mobile-btn-view" target="_blank" rel="noopener">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            <button class="mobile-btn mobile-btn-edit-sort"
+                                    th:attr="data-id=${comment.id}, data-sort=${comment.sort}"
+                                    onclick="editSort(this)">
+                                <i class="fa fa-edit"></i> 修改
+                            </button>
+                            <a href="javascript:void(0)"
+                               th:attr="data-url=@{'/admin/comments/visible/'+${comment.id}}"
+                               onclick="submitCsrfPost(this.getAttribute('data-url')); return false;"
+                               th:if="${comment.isVisible} == 0"
+                               class="mobile-btn mobile-btn-approve">
+                                <i class="fa fa-check"></i> 通过
+                            </a>
+                            <a href="javascript:void(0)"
+                               th:attr="data-url=@{'/admin/comments/invisible/'+${comment.id}}"
+                               onclick="submitCsrfPost(this.getAttribute('data-url')); return false;"
+                               th:if="${comment.isVisible} == 1"
+                               class="mobile-btn mobile-btn-reject">
+                                <i class="fa fa-ban"></i> 屏蔽
+                            </a>
+                            <button type="button" class="mobile-btn mobile-btn-delete"
+                                    th:attr="data-id=${comment.id}"
+                                    onclick="confirmDelete(this);">
+                                <i class="fa fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="pagination-container" th:if="${commentPage.pages > 0}">
+                <div class="page-size-selector">
+                    <label for="pageSizeSelect">每页显示</label>
+                    <select id="pageSizeSelect" onchange="changePageSize(this.value)">
+                        <option value="10" th:selected="${commentPage.size} == 10">10条</option>
+                        <option value="20" th:selected="${commentPage.size} == 20">20条</option>
+                        <option value="50" th:selected="${commentPage.size} == 50">50条</option>
+                    </select>
+                </div>
+
+                <div class="pagination-controls">
+                    <div class="pagination-info">
+                        共 <span th:text="${commentPage.total}">0</span> 条记录，
+                        第 <span th:text="${commentPage.current}">1</span>/<span th:text="${commentPage.pages}">1</span> 页
+                    </div>
+
+                    <div class="pagination">
+                        <div th:if="${commentPage.current > 1}">
+                            <a class="page-link"
+                               th:href="@{/admin/comments(pageNum=${commentPage.current - 1}, pageSize=${commentPage.size}, status=${status}, keyword=${keyword}, sortOrder=${sortOrder})}"
+                               aria-label="上一页">
+                                &laquo;
+                            </a>
+                        </div>
+
+                        <a class="page-link" th:classappend="${1 == commentPage.current} ? 'active' : ''"
+                           th:href="@{/admin/comments(pageNum=1, pageSize=${commentPage.size}, status=${status}, keyword=${keyword}, sortOrder=${sortOrder})}">
+                            1
+                        </a>
+
+                        <span class="page-ellipsis" th:if="${commentPage.current > 4}">...</span>
+
+                        <th:block th:each="i : ${#numbers.sequence(
+                            (commentPage.current > 3 ? commentPage.current - 2 : 2),
+                            (commentPage.current < commentPage.pages - 2 ? commentPage.current + 2 : commentPage.pages - 1)
+                        )}">
+                            <a th:if="${i > 1 and i < commentPage.pages}"
+                               class="page-link" th:classappend="${i == commentPage.current} ? 'active' : ''"
+                               th:href="@{/admin/comments(pageNum=${i}, pageSize=${commentPage.size}, status=${status}, keyword=${keyword}, sortOrder=${sortOrder})}"
+                               th:text="${i}">
+                            </a>
+                        </th:block>
+
+                        <span class="page-ellipsis" th:if="${commentPage.current < commentPage.pages - 3}">...</span>
+
+                        <a th:if="${commentPage.pages > 1}"
+                           class="page-link" th:classappend="${commentPage.pages == commentPage.current} ? 'active' : ''"
+                           th:href="@{/admin/comments(pageNum=${commentPage.pages}, pageSize=${commentPage.size}, status=${status}, keyword=${keyword}, sortOrder=${sortOrder})}">
+                            <span th:text="${commentPage.pages}"></span>
+                        </a>
+
+                        <div th:if="${commentPage.current < commentPage.pages}">
+                            <a class="page-link"
+                               th:href="@{/admin/comments(pageNum=${commentPage.current + 1}, pageSize=${commentPage.size}, status=${status}, keyword=${keyword}, sortOrder=${sortOrder})}"
+                               aria-label="下一页">
+                                &raquo;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scrollTopBtn" class="scroll-top" aria-label="返回顶部" role="button" tabindex="0">
+                <i class="fa fa-arrow-up"></i>
+            </div>
+        </div>
+
+    <style>
+        /* 删除确认框里的回复清单：数量可能很多，限高滚动，别把对话框撑出屏幕 */
+        #deleteReplyPreview { margin: 10px 0 4px; text-align: left; }
+        .delete-reply-hint { margin: 0 0 6px; font-size: 13px; color: #b45309; }
+        .delete-reply-list {
+            margin: 0; padding: 8px 10px 8px 24px; max-height: 180px; overflow-y: auto;
+            background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+            font-size: 13px; line-height: 1.7; color: #4b5563;
+        }
+        .delete-reply-list li { word-break: break-word; }
+        .delete-reply-list em { color: #9ca3af; font-style: normal; }
+    </style>
+
+    <!-- 确认删除对话框 -->
+    <div id="deleteConfirmDialog" role="dialog" aria-modal="true" aria-hidden="true"
+         aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmMessage" tabindex="-1">
+        <div class="dialog-content">
+            <h4 id="deleteConfirmTitle">确认删除</h4>
+            <p id="deleteConfirmMessage">确定要删除选中的评论吗？此操作不可撤销。</p>
+            <!-- 选中的评论下若还有回复，删除前在这里列出来，避免删父留子造成孤儿回复 -->
+            <div id="deleteReplyPreview" hidden>
+                <p class="delete-reply-hint">以下回复会被一并删除：</p>
+                <ul id="deleteReplyList" class="delete-reply-list"></ul>
+            </div>
+            <div class="dialog-buttons">
+                <button type="button" id="cancelDelete" class="btn btn-view">取消</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-delete">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 修改排序对话框 -->
+    <div id="sortEditDialog" role="dialog" aria-modal="true" aria-hidden="true"
+         aria-labelledby="sortEditTitle" tabindex="-1">
+        <div class="sort-edit-dialog">
+            <h4 id="sortEditTitle"><i class="fa fa-sort-numeric-asc"></i> 修改排序值</h4>
+            <div class="sort-edit-input-container">
+                <label for="newSortValue">新的排序值：</label>
+                <input type="number" id="newSortValue" min="-2147483648" max="2147483647" step="1" value="0">
+                <small style="color: var(--text-light); margin-top: 5px;">数值越小，排序越靠前</small>
+            </div>
+            <div class="sort-dialog-buttons">
+                <button type="button" id="cancelSortEdit" class="btn btn-view">取消</button>
+                <button type="button" id="saveSortBtn" class="btn btn-approve">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片查看器 -->
+    <div id="imageViewer" role="dialog" aria-modal="true" aria-hidden="true"
+         aria-labelledby="imageViewerTitle" tabindex="-1">
+        <h4 id="imageViewerTitle" class="sr-only">评论图片预览</h4>
+        <div class="image-controls">
+            <button type="button" class="image-control-btn" id="zoomInBtn" aria-label="放大图片">
+                <i class="fa fa-plus"></i>
+            </button>
+            <button type="button" class="image-control-btn" id="zoomOutBtn" aria-label="缩小图片">
+                <i class="fa fa-minus"></i>
+            </button>
+            <button type="button" class="image-control-btn" id="resetZoomBtn" aria-label="重置图片缩放">
+                <i class="fa fa-refresh"></i>
+            </button>
+            <button type="button" class="image-control-btn" id="closeImageViewer" aria-label="关闭图片预览">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <img id="viewedImage" src="" alt="查看图片">
+        <div class="image-info" id="imageInfo"></div>
+    </div>
+    </div>
 </main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+    <script>
+        const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
+        const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
+        const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+        const csrfHeader = csrfHeaderMeta ? csrfHeaderMeta.getAttribute('content') : 'X-CSRF-TOKEN';
+
+        function csrfHeaders(headers) {
+            const result = Object.assign({}, headers || {});
+            if (csrfToken) {
+                result[csrfHeader] = csrfToken;
+            }
+            return result;
+        }
+
+        // 存储当前要删除的ID列表
+        let currentDeleteIds = [];
+
+        // 出错、校验不通过时用后台统一的右上角提示条，不弹浏览器原生对话框
+        function commentNotice(message) {
+            if (typeof showMsg === 'function') {
+                showMsg(message, 'error', 3000);
+            } else {
+                window.alert(message);
+            }
+        }
+
+        // 存储当前要修改排序的评论ID
+        let currentEditCommentId = null;
+        let lastDeleteTrigger = null;
+        let lastSortTrigger = null;
+        let lastImageTrigger = null;
+        let previousBodyOverflow = '';
+
+        function restoreDialogFocus(element) {
+            if (element && element.isConnected && typeof element.focus === 'function') {
+                window.setTimeout(() => element.focus(), 0);
+            }
+        }
+
+        function closeDeleteDialog() {
+            const dialog = document.getElementById('deleteConfirmDialog');
+            dialog.style.display = 'none';
+            dialog.setAttribute('aria-hidden', 'true');
+            currentDeleteIds = [];
+            resetDeleteReplyPreview();
+            restoreDialogFocus(lastDeleteTrigger);
+            lastDeleteTrigger = null;
+        }
+
+        function closeSortDialog() {
+            const dialog = document.getElementById('sortEditDialog');
+            dialog.style.display = 'none';
+            dialog.setAttribute('aria-hidden', 'true');
+            currentEditCommentId = null;
+            restoreDialogFocus(lastSortTrigger);
+            lastSortTrigger = null;
+        }
+
+        // 图片查看器状态
+        let imageViewer = {
+            scale: 1,
+            maxScale: 5,
+            minScale: 0.5,
+            currentX: 0,
+            currentY: 0,
+            isDragging: false,
+            startX: 0,
+            startY: 0,
+            dragX: 0,
+            dragY: 0,
+            lastTouchDistance: 0
+        };
+
+        // 展开/收起功能
+        function toggleExpand(element) {
+            const id = element.getAttribute('data-id');
+            const type = element.getAttribute('data-type');
+            const contentElement = document.getElementById(`${type}-content-${id}`);
+            const iconElement = element.querySelector('i');
+
+            contentElement.classList.toggle('expanded');
+            contentElement.dataset.userExpanded = contentElement.classList.contains('expanded') ? 'true' : 'false';
+
+            if (contentElement.classList.contains('expanded')) {
+                element.innerHTML = '<i class="fa fa-angle-up"></i> 收起内容';
+            } else {
+                element.innerHTML = '<i class="fa fa-angle-down"></i> 展开内容';
+            }
+
+            // 初始化新展开区域的图片
+            initImageHandlers();
+        }
+
+        // 改变每页显示条数
+        function changePageSize(pageSize) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('pageSize', pageSize);
+            url.searchParams.set('pageNum', 1); // 重置到第一页
+            window.location.href = url.toString();
+        }
+
+        // 编辑排序功能
+        function editSort(element) {
+            const commentId = element.getAttribute('data-id');
+            const currentSort = element.getAttribute('data-sort');
+
+            currentEditCommentId = commentId;
+
+            const dialog = document.getElementById('sortEditDialog');
+            const sortInput = document.getElementById('newSortValue');
+
+            sortInput.value = currentSort;
+            lastSortTrigger = element;
+            dialog.style.display = 'flex';
+            dialog.setAttribute('aria-hidden', 'false');
+
+            // 聚焦输入框
+            setTimeout(() => {
+                sortInput.focus();
+                sortInput.select();
+            }, 100);
+        }
+
+        // 保存排序值
+        function saveSort() {
+            const newSortValue = document.getElementById('newSortValue').value;
+
+            if (!currentEditCommentId || !newSortValue) {
+                commentNotice('排序值不能为空');
+                return;
+            }
+
+            // 验证排序值是否为整数
+            if (!/^-?\d+$/.test(newSortValue)) {
+                commentNotice('排序值必须是整数');
+                return;
+            }
+
+            const numericSortValue = Number(newSortValue);
+            if (numericSortValue < -2147483648 || numericSortValue > 2147483647) {
+                commentNotice('排序值必须在 -2147483648 到 2147483647 之间');
+                return;
+            }
+
+            // 使用POST方法发送更新请求
+            fetch('/admin/comments/updateSort', {
+                method: 'POST',
+                headers: csrfHeaders({
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }),
+                body: new URLSearchParams({id: currentEditCommentId, sort: newSortValue})
+            })
+                .then(response => {
+                    if (response.ok) {
+                        // 更新成功，刷新页面
+                        window.location.reload();
+                    } else {
+                        commentNotice('更新排序值失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    commentNotice('更新排序值失败，请重试');
+                });
+        }
+
+        // 全选/取消全选功能
+        document.addEventListener('DOMContentLoaded', function () {
+            const headerSelectAll = document.getElementById('headerSelectAll');
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const rowCheckboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+            const commentIds = Array.from(new Set(rowCheckboxes.map(checkbox => checkbox.value)));
+            const batchButtons = document.querySelectorAll('#batchDelete, #batchApprove, #batchReject');
+
+            function setCommentChecked(commentId, checked) {
+                rowCheckboxes.forEach(checkbox => {
+                    if (checkbox.value === commentId) {
+                        checkbox.checked = checked;
+                    }
+                });
+            }
+
+            function setAllRowsChecked(checked) {
+                rowCheckboxes.forEach(checkbox => {
+                    checkbox.checked = checked;
+                });
+                updateSelectionState();
+            }
+
+            function isCommentChecked(commentId) {
+                return rowCheckboxes.some(checkbox => checkbox.value === commentId && checkbox.checked);
+            }
+
+            function updateSelectionState() {
+                const selectedCount = commentIds.filter(isCommentChecked).length;
+                const allChecked = commentIds.length > 0 && selectedCount === commentIds.length;
+                const partlyChecked = selectedCount > 0 && !allChecked;
+
+                headerSelectAll.checked = allChecked;
+                headerSelectAll.indeterminate = partlyChecked;
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = partlyChecked;
+                }
+                updateBatchButtonStatus();
+            }
+
+            // 全选/取消全选
+            headerSelectAll.addEventListener('change', function () {
+                setAllRowsChecked(this.checked);
+            });
+
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function () {
+                    setAllRowsChecked(this.checked);
+                });
+            }
+
+            // 单选框变化时更新全选状态
+            rowCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function () {
+                    setCommentChecked(this.value, this.checked);
+                    updateSelectionState();
+                });
+            });
+
+            // 批量操作按钮点击事件
+            document.getElementById('batchDelete').addEventListener('click', function () {
+                const selectedIds = getSelectedIds();
+                if (selectedIds.length > 0) {
+                    showDeleteConfirmDialog(selectedIds, this);
+                }
+            });
+
+            document.getElementById('batchApprove').addEventListener('click', function () {
+                const selectedIds = getSelectedIds();
+                if (selectedIds.length > 0) {
+                    batchOperation(selectedIds, 'visible');
+                }
+            });
+
+            document.getElementById('batchReject').addEventListener('click', function () {
+                const selectedIds = getSelectedIds();
+                if (selectedIds.length > 0) {
+                    batchOperation(selectedIds, 'invisible');
+                }
+            });
+
+            // 重置筛选条件
+            document.getElementById('resetFilter').addEventListener('click', function (event) {
+                event.preventDefault();
+                const form = this.closest('form');
+                const inputs = form.querySelectorAll('input, select');
+
+                inputs.forEach(input => {
+                    if (input.type === 'checkbox' || input.type === 'radio') {
+                        input.checked = false;
+                    } else {
+                        input.value = '';
+                    }
+                });
+
+                form.submit();
+            });
+
+            // 排序编辑对话框事件
+            document.getElementById('saveSortBtn').addEventListener('click', saveSort);
+
+            document.getElementById('cancelSortEdit').addEventListener('click', function () {
+                closeSortDialog();
+            });
+
+            // 按下ESC键关闭当前对话框，并把焦点还给触发控件
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') {
+                    return;
+                }
+
+                if (document.getElementById('imageViewer').style.display === 'flex') {
+                    e.preventDefault();
+                    closeImageViewer();
+                } else if (document.getElementById('sortEditDialog').style.display === 'flex') {
+                    e.preventDefault();
+                    closeSortDialog();
+                } else if (document.getElementById('deleteConfirmDialog').style.display === 'flex') {
+                    e.preventDefault();
+                    closeDeleteDialog();
+                }
+            });
+
+            // 排序输入框按回车键保存
+            document.getElementById('newSortValue').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    saveSort();
+                }
+            });
+
+            // 更新批量操作按钮状态
+            function updateBatchButtonStatus() {
+                const hasChecked = commentIds.some(isCommentChecked);
+                batchButtons.forEach(button => {
+                    button.disabled = !hasChecked;
+                });
+            }
+
+            // 获取选中的评论ID
+            function getSelectedIds() {
+                return commentIds.filter(isCommentChecked);
+            }
+
+            updateSelectionState();
+
+            // 初始化图片点击事件
+            initImageHandlers();
+        });
+
+        // 初始化图片点击事件
+        function initImageHandlers() {
+            const images = document.querySelectorAll('.comment-content img');
+            images.forEach(img => {
+                const isEmoji = img.src && img.src.indexOf('/emoji/') !== -1;
+                if (isEmoji) {
+                    img.classList.remove('comment-image');
+                    img.classList.add('comment-emoji');
+                    img.removeAttribute('role');
+                    img.removeAttribute('tabindex');
+                    img.removeAttribute('aria-label');
+                    return;
+                }
+
+                // 添加类名用于样式
+                img.classList.add('comment-image');
+                img.setAttribute('role', 'button');
+                img.setAttribute('tabindex', '0');
+                img.setAttribute('aria-label', img.alt ? `预览图片：${img.alt}` : '预览评论图片');
+
+                if (img.dataset.viewerReady === 'true') {
+                    return;
+                }
+                img.dataset.viewerReady = 'true';
+
+                // 绑定点击事件
+                img.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openImageViewer(this.src, this.alt, this);
+                });
+                img.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openImageViewer(this.src, this.alt, this);
+                    }
+                });
+            });
+        }
+
+        // 打开图片查看器
+        function openImageViewer(src, alt, trigger) {
+            const viewer = document.getElementById('imageViewer');
+            const image = document.getElementById('viewedImage');
+            const imageInfo = document.getElementById('imageInfo');
+
+            lastImageTrigger = trigger || document.activeElement;
+            image.src = src;
+            imageInfo.textContent = alt || '图片预览';
+
+            // 重置缩放和位置
+            imageViewer.scale = 1;
+            imageViewer.currentX = 0;
+            imageViewer.currentY = 0;
+            imageViewer.dragX = 0;
+            imageViewer.dragY = 0;
+            updateImageTransform();
+
+            viewer.style.display = 'flex';
+            viewer.setAttribute('aria-hidden', 'false');
+
+            // 阻止背景滚动
+            previousBodyOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            window.setTimeout(() => document.getElementById('closeImageViewer').focus(), 0);
+        }
+
+        // 关闭图片查看器
+        function closeImageViewer() {
+            const viewer = document.getElementById('imageViewer');
+            viewer.style.display = 'none';
+            viewer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = previousBodyOverflow;
+            restoreDialogFocus(lastImageTrigger);
+            lastImageTrigger = null;
+        }
+
+        // 更新图片变换
+        function updateImageTransform() {
+            const image = document.getElementById('viewedImage');
+            image.style.transform = `translate(${imageViewer.dragX}px, ${imageViewer.dragY}px) scale(${imageViewer.scale})`;
+        }
+
+        // 缩放图片
+        function zoomImage(delta) {
+            const newScale = imageViewer.scale + delta;
+
+            if (newScale >= imageViewer.minScale && newScale <= imageViewer.maxScale) {
+                imageViewer.scale = newScale;
+                updateImageTransform();
+            }
+        }
+
+        function refreshVisibleCommentExpansion() {
+            const isCardLayout = window.matchMedia('(max-width: 980px)').matches;
+            const selector = isCardLayout ? '.mobile-comment' : '.desktop-comment';
+            document.querySelectorAll(selector).forEach(comment => {
+                if (comment.offsetParent === null) {
+                    return;
+                }
+
+                const toggle = comment.nextElementSibling;
+                if (!toggle || !toggle.classList.contains('toggle-expand')) {
+                    return;
+                }
+
+                const userExpanded = comment.dataset.userExpanded === 'true';
+                comment.classList.remove('expanded');
+                const hasOverflow = comment.scrollHeight > comment.clientHeight + 1;
+
+                if (!hasOverflow) {
+                    comment.dataset.userExpanded = 'false';
+                    toggle.classList.remove('is-visible');
+                    toggle.setAttribute('aria-hidden', 'true');
+                    return;
+                } else {
+                    toggle.classList.add('is-visible');
+                    toggle.removeAttribute('aria-hidden');
+                    comment.classList.toggle('expanded', userExpanded);
+                    toggle.innerHTML = userExpanded
+                        ? '<i class="fa fa-angle-up"></i> 收起内容'
+                        : '<i class="fa fa-angle-down"></i> 展开内容';
+                }
+            });
+        }
+
+        // 重置缩放
+        function resetZoom() {
+            imageViewer.scale = 1;
+            imageViewer.dragX = 0;
+            imageViewer.dragY = 0;
+            updateImageTransform();
+        }
+
+        // 删除功能
+        function confirmDelete(element) {
+            const commentId = element.dataset.id;
+            showDeleteConfirmDialog([commentId], element);
+        }
+
+        // 显示删除确认对话框
+        function showDeleteConfirmDialog(ids, trigger) {
+            currentDeleteIds = ids;
+            const deleteConfirmDialog = document.getElementById('deleteConfirmDialog');
+            lastDeleteTrigger = trigger || document.activeElement;
+            deleteConfirmDialog.style.display = 'flex';
+            deleteConfirmDialog.setAttribute('aria-hidden', 'false');
+
+            // 更新对话框文本
+            const message = document.getElementById('deleteConfirmMessage');
+            if (ids.length > 1) {
+                message.textContent = `确定要删除选中的 ${ids.length} 条评论吗？此操作不可撤销。`;
+            } else {
+                message.textContent = `确定要删除这条评论吗？此操作不可撤销。`;
+            }
+            loadDeleteReplyPreview(ids);
+            window.setTimeout(() => document.getElementById('cancelDelete').focus(), 0);
+        }
+
+        // 执行删除操作
+        function deleteComments(ids) {
+            if (!ids || ids.length === 0) return;
+
+            // 回复排在前面：叶子先删、父后删，服务端在同一个事务里执行，
+            // 中途不会出现"父没了子还在"的状态。
+            const payload = pendingReplyIds.concat(ids.map(Number));
+
+            const params = new URLSearchParams();
+            payload.forEach(id => params.append('ids[]', id));
+            params.append('operation', 'delete');
+
+            // 使用POST方法发送删除请求
+            fetch('/admin/comments/batchOperation', {
+                method: 'POST',
+                headers: csrfHeaders({
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }),
+                body: params
+            })
+                .then(response => {
+                    if (response.ok) {
+                        // 删除成功，刷新页面
+                        window.location.reload();
+                        return;
+                    }
+                    if (response.status === 409) {
+                        // 服务端兜底校验拦下了：预览没覆盖到（比如期间又来了新回复）
+                        return response.json()
+                            .then(body => commentNotice(body && body.message
+                                ? body.message + '，请重新打开删除确认框'
+                                : '该评论下还有回复，需要连同回复一起删除'))
+                            .catch(() => commentNotice('该评论下还有回复，需要连同回复一起删除'));
+                    }
+                    commentNotice('删除失败，请重试');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    commentNotice('删除失败，请重试');
+                });
+        }
+
+        // 批量操作功能
+        // 删除对话框里要一并删掉的回复 id（叶子在前，父在后）
+        let pendingReplyIds = [];
+
+        function resetDeleteReplyPreview() {
+            pendingReplyIds = [];
+            const box = document.getElementById('deleteReplyPreview');
+            const list = document.getElementById('deleteReplyList');
+            if (box) box.hidden = true;
+            if (list) list.textContent = '';
+        }
+
+        // 拉取选中评论下的回复树。删父不删子会留下前台既展不开也定位不到的孤儿回复，
+        // 所以这里先让人看清要连带删掉什么，再让他按确认。
+        function loadDeleteReplyPreview(ids) {
+            resetDeleteReplyPreview();
+            if (!ids || ids.length === 0) return;
+
+            const selected = ids.map(Number);
+            Promise.all(selected.map(id =>
+                fetch(`/admin/comments/${id}/replies`, {
+                    headers: csrfHeaders({'X-Requested-With': 'XMLHttpRequest'})
+                })
+                    .then(r => (r.ok ? r.json() : {replies: []}))
+                    .catch(() => ({replies: []}))
+            )).then(results => {
+                const seen = new Set(selected);
+                const extra = [];
+                results.forEach(res => (res.replies || []).forEach(rep => {
+                    if (!seen.has(rep.id)) {
+                        seen.add(rep.id);
+                        extra.push(rep);
+                    }
+                }));
+                if (extra.length === 0) return;
+
+                // 深的先删，父的后删，任何一步都不会中途留下孤儿
+                pendingReplyIds = extra.map(r => r.id).reverse();
+
+                const box = document.getElementById('deleteReplyPreview');
+                const list = document.getElementById('deleteReplyList');
+                const message = document.getElementById('deleteConfirmMessage');
+                message.textContent = ids.length > 1
+                    ? `选中的 ${ids.length} 条评论下还有 ${extra.length} 条回复，将一并删除。此操作不可撤销。`
+                    : `这条评论下还有 ${extra.length} 条回复，将一并删除。此操作不可撤销。`;
+                extra.forEach(rep => {
+                    const li = document.createElement('li');
+                    const who = document.createElement('strong');
+                    who.textContent = rep.nickname || '匿名';
+                    li.appendChild(who);
+                    li.appendChild(document.createTextNode('：' + (rep.content || '')));
+                    if (rep.visible !== 1) {
+                        const tag = document.createElement('em');
+                        tag.textContent = '（已屏蔽）';
+                        li.appendChild(tag);
+                    }
+                    list.appendChild(li);
+                });
+                box.hidden = false;
+            });
+        }
+
+        function batchOperation(ids, operation) {
+            if (!ids || ids.length === 0) return;
+
+            const formData = new FormData();
+            ids.forEach(id => formData.append('ids[]', id));
+            formData.append('operation', operation);
+
+            fetch('/admin/comments/batchOperation', {
+                method: 'POST',
+                body: formData,
+                headers: csrfHeaders({
+                    'X-Requested-With': 'XMLHttpRequest'
+                })
+            })
+                .then(response => {
+                    if (response.ok) {
+                        // 操作成功，刷新页面
+                        window.location.reload();
+                    } else {
+                        commentNotice('操作失败，请重试');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    commentNotice('操作失败，请重试');
+                });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function () {
+            // 设置更新时间
+            const now = new Date();
+            const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const updateTimeElement = document.getElementById('update-time');
+            if (updateTimeElement) {
+                updateTimeElement.textContent = formattedDate;
+            }
+
+            // 只测量当前可见布局，避免隐藏的桌面/移动副本 scrollHeight 为 0。
+            refreshVisibleCommentExpansion();
+            let commentResizeTimer;
+            window.addEventListener('resize', function () {
+                window.clearTimeout(commentResizeTimer);
+                commentResizeTimer = window.setTimeout(refreshVisibleCommentExpansion, 120);
+            });
+            window.addEventListener('load', refreshVisibleCommentExpansion, {once: true});
+
+            // 添加按钮动画效果
+            const buttons = document.querySelectorAll('.btn, .mobile-btn, .btn-edit-sort');
+            buttons.forEach(button => {
+                button.addEventListener('mousedown', function () {
+                    this.style.transform = 'scale(0.95)';
+                });
+
+                button.addEventListener('mouseup', function () {
+                    this.style.transform = '';
+                });
+
+                button.addEventListener('mouseleave', function () {
+                    this.style.transform = '';
+                });
+            });
+
+            // 添加返回顶部按钮功能
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+            // 监听滚动事件，控制按钮显示/隐藏
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+            });
+
+            // 点击返回顶部
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // 确认删除按钮事件
+            document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+                deleteComments(currentDeleteIds.slice());
+                closeDeleteDialog();
+            });
+
+            // 取消删除按钮事件
+            document.getElementById('cancelDelete').addEventListener('click', closeDeleteDialog);
+            document.getElementById('deleteConfirmDialog').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeDeleteDialog();
+                }
+            });
+            document.getElementById('sortEditDialog').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeSortDialog();
+                }
+            });
+
+            // 图片查看器事件绑定
+            document.getElementById('closeImageViewer').addEventListener('click', closeImageViewer);
+            document.getElementById('imageViewer').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeImageViewer();
+                }
+            });
+
+            document.getElementById('zoomInBtn').addEventListener('click', function (e) {
+                e.stopPropagation();
+                zoomImage(0.2);
+            });
+
+            document.getElementById('zoomOutBtn').addEventListener('click', function (e) {
+                e.stopPropagation();
+                zoomImage(-0.2);
+            });
+
+            document.getElementById('resetZoomBtn').addEventListener('click', function (e) {
+                e.stopPropagation();
+                resetZoom();
+            });
+
+            const viewedImage = document.getElementById('viewedImage');
+
+            // 鼠标滚轮缩放
+            viewedImage.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                zoomImage(delta);
+            });
+
+            // 双击恢复缩放
+            viewedImage.addEventListener('dblclick', function (e) {
+                e.stopPropagation();
+                resetZoom();
+            });
+
+            // 移动端触摸事件
+            viewedImage.addEventListener('touchstart', function (e) {
+                e.stopPropagation();
+
+                if (e.touches.length === 1) {
+                    // 单点触摸 - 记录起始位置用于拖拽
+                    imageViewer.isDragging = true;
+                    imageViewer.startX = e.touches[0].clientX - imageViewer.dragX;
+                    imageViewer.startY = e.touches[0].clientY - imageViewer.dragY;
+                } else if (e.touches.length === 2) {
+                    // 双点触摸 - 记录初始距离用于缩放
+                    const dx = e.touches[0].pageX - e.touches[1].pageX;
+                    const dy = e.touches[0].pageY - e.touches[1].pageY;
+                    imageViewer.lastTouchDistance = Math.sqrt(dx * dx + dy * dy);
+                }
+            });
+
+            viewedImage.addEventListener('touchmove', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+
+                if (e.touches.length === 1 && imageViewer.isDragging) {
+                    // 单点触摸移动 - 拖拽图片
+                    imageViewer.dragX = e.touches[0].clientX - imageViewer.startX;
+                    imageViewer.dragY = e.touches[0].clientY - imageViewer.startY;
+                    updateImageTransform();
+                } else if (e.touches.length === 2) {
+                    // 双点触摸移动 - 缩放图片
+                    const dx = e.touches[0].pageX - e.touches[1].pageX;
+                    const dy = e.touches[0].pageY - e.touches[1].pageY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (imageViewer.lastTouchDistance > 0) {
+                        const scaleChange = (distance - imageViewer.lastTouchDistance) / 200;
+                        zoomImage(scaleChange);
+                    }
+
+                    imageViewer.lastTouchDistance = distance;
+                }
+            });
+
+            viewedImage.addEventListener('touchend', function (e) {
+                e.stopPropagation();
+                imageViewer.isDragging = false;
+                imageViewer.lastTouchDistance = 0;
+            });
+
+            // 桌面端拖拽
+            viewedImage.addEventListener('mousedown', function (e) {
+                if (imageViewer.scale > 1) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    imageViewer.isDragging = true;
+                    imageViewer.startX = e.clientX - imageViewer.dragX;
+                    imageViewer.startY = e.clientY - imageViewer.dragY;
+                }
+            });
+
+            window.addEventListener('mousemove', function (e) {
+                if (imageViewer.isDragging) {
+                    e.preventDefault();
+
+                    imageViewer.dragX = e.clientX - imageViewer.startX;
+                    imageViewer.dragY = e.clientY - imageViewer.startY;
+                    updateImageTransform();
+                }
+            });
+
+            window.addEventListener('mouseup', function () {
+                imageViewer.isDragging = false;
+            });
+
+            // 初始化图片处理
+            initImageHandlers();
+        });
+    </script>
 </body>
 </html>

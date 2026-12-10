@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><body>
+<th:block th:fragment="footer">
+    <footer class="bt-footer">
+        <div class="bt-footer-sign"><b>小邹的工作台 <span aria-hidden="true">↗</span></b><span>持续记录，保持好奇。</span></div>
+        <details class="bt-life-panel bt-footer-tools"><summary><span><span class="bt-eyebrow">OFF THE CLOCK</span><strong>此刻的生活切片</strong></span><i class="fa fa-plus" aria-hidden="true"></i></summary><div class="bt-grid bt-life-grid"><section class="bt-tile bt-span-4 bt-tint-sky"><span class="bt-tile-label">此刻天气</span><th:block th:replace="~{components/chrome :: weatherFooter}"></th:block></section><section class="bt-tile bt-span-4 bt-tint-lemon"><span class="bt-tile-label">每日一句</span><th:block th:replace="~{components/chrome :: dailyQuote}"></th:block></section><section class="bt-tile bt-span-4 bt-tint-peach"><span class="bt-tile-label">在一起</span><th:block th:replace="~{components/chrome :: loveTimer}"></th:block></section></div></details>
+        <section class="bt-footer-bottom"><th:block th:replace="~{components/chrome :: copyright}"></th:block><nav class="bt-footer-links" aria-label="页脚导航"><a href="/feed">RSS</a><a th:href="@{/archives}">归档</a><a href="/sitemap.xml">站点地图</a></nav></section>
+    </footer>
+    <th:block th:replace="~{components/chrome :: backToTop}"></th:block><th:block th:replace="~{components/chrome :: footerScripts}"></th:block>
+</th:block></body></html>

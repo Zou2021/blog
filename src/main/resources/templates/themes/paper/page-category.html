@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head(${keywords}, null)}"></head>
+<body class="pp-page pp-category">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+
+<main class="pp-shell pp-narrow">
+    <header class="pp-page-head">
+        <div>
+            <span class="pp-eyebrow" th:text="${type == '搜索'} ? 'SEARCH / 全刊检索' : (${type == '标签'} ? 'TAG / 主题线索' : 'COLLECTION / 专题阅读')">CATEGORY</span>
+            <h1 class="pp-display pp-display-sm" th:text="${#strings.isEmpty(keywords)} ? '找一篇手记' : ${keywords}">关键词</h1>
+            <p class="pp-lead" th:if="${articles != null and articles.total > 0}" th:text="${articles.total} + ' 篇手记，关于同一个问题的不同切面。'">专题手记</p>
+        </div>
+        <span class="pp-page-folio" aria-hidden="true">阅读<br>NOTES</span>
+    </header>
+
+    <section class="pp-empty" th:if="${commons.is_empty(articles)}">
+        <h2 th:text="${type == '搜索'} ? '没有找到相关文章' : '这里还没有文章'">没有找到相关文章</h2>
+        <p th:text="${type == '搜索'} ? '换个关键词试试，标题、摘要和正文都会搜。' : (${type == '标签'} ? '作者还没有写过带这个标签的文章。' : '作者还没有在这个分类下写东西。')"></p>
+        <div class="pp-actions"><a href="/" class="pp-btn pp-btn-primary">返回首页</a><a href="/archives" class="pp-btn">浏览文章归档</a></div>
+    </section>
+
+    <div class="pp-index" th:unless="${commons.is_empty(articles)}">
+        <article class="pp-entry" th:each="article, stat : ${articles.list}">
+            <div class="pp-entry-side">
+                <span class="pp-entry-number" aria-hidden="true" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <time class="pp-entry-date" th:text="${#dates.format(article.articleNewstime,'yyyy · MM · dd')}">2026 · 01 · 01</time>
+            </div>
+            <div class="pp-entry-body">
+                <h3 class="pp-entry-title cat-card-title" th:data-snippet="${article.searchSnippet}" th:data-summary="${article.articleSummary}" th:data-title="${article.articleTitle}">
+                    <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a>
+                </h3>
+                <p class="pp-entry-summary cat-card-desc" th:text="${article.searchSnippet != null and !#strings.isEmpty(article.searchSnippet) ? article.searchSnippet : article.articleSummary}">摘要</p>
+            </div>
+        </article>
+    </div>
+
+    <nav class="pp-pagination" th:if="${!commons.is_empty(articles) and articles.pages > 1}" aria-label="分页">
+        <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="pp-page"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}">上一页</a>
+        <a th:each="i : ${#numbers.sequence(1, articles.pages)}" th:if="${articles.pages <= 9 or (i >= articles.pageNum - 2 and i <= articles.pageNum + 2) or i == 1 or i == articles.pages}"
+           th:classappend="${articles.pageNum == i} ? 'is-active'" class="pp-page"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${i})} : @{/{url}/{page}(url=${url},page=${i})}" th:text="${i}"></a>
+        <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="pp-page"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}">下一页</a>
+    </nav>
+</main>
+
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+</body>
+</html>

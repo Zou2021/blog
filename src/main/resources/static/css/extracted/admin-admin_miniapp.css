@@ -1,0 +1,505 @@
+    /* 后台《小程序管理》五个页面共用；复用 vali 的 tile/table/btn/badge，这里只放页面专属样式 */
+    .admin-miniapp-page .miniapp-unavailable {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 10px;
+    }
+
+    .admin-miniapp-page .miniapp-unavailable-reason {
+        color: var(--admin-warning);
+        font-size: 13px;
+    }
+
+    .admin-miniapp-page .miniapp-unavailable-help {
+        flex-basis: 100%;
+        font-size: 13px;
+        opacity: .85;
+    }
+
+    .admin-miniapp-page .miniapp-temp-password-value {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 2px 8px;
+        color: var(--admin-warning);
+        background: var(--admin-warning-soft);
+        border-radius: 6px;
+        user-select: all;
+    }
+
+    /* 概览数字卡：白底 + 浅色圆形图标，四张等高；大屏 4 列、平板 2 列、手机 2 列紧凑 */
+    .admin-miniapp-page .miniapp-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .admin-miniapp-page .miniapp-stat-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        padding: 18px 18px;
+        border: 1px solid var(--admin-border, #e5e7eb);
+        border-radius: var(--admin-radius-md);
+        background: var(--admin-surface, #fff);
+        color: inherit;
+        text-decoration: none;
+        box-shadow: var(--admin-shadow-card);
+        transition: box-shadow .15s ease, transform .15s ease, border-color .15s ease;
+    }
+
+    .admin-miniapp-page a.miniapp-stat-card:hover,
+    .admin-miniapp-page a.miniapp-stat-card:focus-visible {
+        color: inherit;
+        text-decoration: none;
+        border-color: var(--admin-primary, #c7d2fe);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+        transform: translateY(-1px);
+    }
+
+    .admin-miniapp-page .miniapp-stat-icon {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 20px;
+    }
+
+    .admin-miniapp-page .miniapp-stat-icon.is-blue { color: var(--admin-primary-ink, #4f46e5); background: var(--admin-primary-soft, #eef2ff); }
+    .admin-miniapp-page .miniapp-stat-icon.is-orange { color: var(--admin-warning); background: var(--admin-warning-soft); }
+    .admin-miniapp-page .miniapp-stat-icon.is-green { color: var(--admin-success); background: var(--admin-success-soft); }
+    .admin-miniapp-page .miniapp-stat-icon.is-red { color: var(--admin-danger); background: var(--admin-danger-soft); }
+
+    .admin-miniapp-page .miniapp-stat-body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .admin-miniapp-page .miniapp-stat-label {
+        font-size: 13px;
+        color: var(--admin-text-muted, #6b7280);
+        white-space: nowrap;
+    }
+
+    .admin-miniapp-page .miniapp-stat-value {
+        margin: 2px 0;
+        font-size: 28px;
+        line-height: 1.15;
+        font-weight: 700;
+        color: var(--admin-text, #111827);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .admin-miniapp-page .miniapp-stat-sub {
+        font-size: 12px;
+        color: var(--admin-text-muted, #6b7280);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-miniapp-page .miniapp-runtime-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+    }
+
+    .admin-miniapp-page .miniapp-runtime-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .admin-miniapp-page .miniapp-runtime-label {
+        color: var(--admin-text-muted, #6b7280);
+    }
+
+    /* 筛选表单 */
+    .admin-miniapp-page .miniapp-filter-form,
+    .admin-miniapp-page .miniapp-form-actions,
+    .admin-miniapp-page .miniapp-row-actions {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-miniapp-page .miniapp-filter-field {
+        flex: 1 1 260px;
+        max-width: 420px;
+    }
+
+    .admin-miniapp-page .miniapp-filter-field--compact { flex: 0 1 180px; }
+    .admin-miniapp-page .miniapp-filter-field > label:not(.sr-only) { display: block; margin-bottom: 8px; font-size: 12px; color: var(--admin-text-muted); }
+
+    .admin-miniapp-page .miniapp-filter-field-narrow {
+        flex: 0 1 160px;
+    }
+
+    .admin-miniapp-page .miniapp-inline-form {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .admin-miniapp-page .miniapp-unban-form {
+        flex-wrap: wrap;
+    }
+
+    .admin-miniapp-page .miniapp-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        font-size: 13px;
+        color: var(--admin-text-muted, #6b7280);
+        white-space: nowrap;
+    }
+
+    /* 两栏：左表单、右列表（IP 封禁页） */
+    .admin-miniapp-page .miniapp-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    /* 表格单元 */
+    .admin-miniapp-page .miniapp-table td {
+        vertical-align: top;
+    }
+
+    .admin-miniapp-page .miniapp-muted {
+        color: var(--admin-text-muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .admin-miniapp-page .miniapp-mono {
+        font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+        font-size: 13px;
+    }
+
+    .admin-miniapp-page .miniapp-break {
+        overflow-wrap: anywhere;
+    }
+
+    .admin-miniapp-page .miniapp-ellipsis {
+        display: block;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: bottom;
+    }
+
+    .admin-miniapp-page .miniapp-feedback-content {
+        max-width: 420px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+    }
+
+    /* 反馈的回复（内容下方）与回复表单（操作列，details 展开） */
+    .admin-miniapp-page .miniapp-feedback-reply {
+        max-width: 420px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--admin-primary-soft, #eef2ff);
+    }
+
+    .admin-miniapp-page .miniapp-feedback-reply-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--admin-text-muted, #6b7280);
+    }
+
+    .admin-miniapp-page .miniapp-feedback-reply-text {
+        margin-top: 4px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.5;
+        color: var(--admin-text, #111827);
+    }
+
+    .admin-miniapp-page .miniapp-feedback-actions {
+        min-width: 140px;
+    }
+
+    .admin-miniapp-page .miniapp-reply-box {
+        display: inline-block;
+        margin: 0 6px 6px 0;
+        vertical-align: top;
+    }
+
+    .admin-miniapp-page .miniapp-reply-box > summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .admin-miniapp-page .miniapp-reply-box > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .admin-miniapp-page .miniapp-reply-form {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+        width: 280px;
+        max-width: 100%;
+        margin-top: 8px;
+    }
+
+    .admin-miniapp-page .miniapp-reply-form textarea {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .admin-miniapp-page .miniapp-recipe-cell {
+        min-width: 180px;
+    }
+
+    .admin-miniapp-page .miniapp-badge-inline {
+        margin-left: 4px;
+        vertical-align: middle;
+    }
+
+    .admin-miniapp-page .miniapp-row-deleted td {
+        opacity: .6;
+    }
+
+    .admin-miniapp-page .miniapp-thumb {
+        width: 64px;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px solid var(--admin-border, #e5e7eb);
+        border-radius: 8px;
+        color: var(--admin-text-muted, #9ca3af);
+        background: var(--admin-surface-soft, #f8fafc);
+    }
+
+    .admin-miniapp-page .miniapp-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .admin-miniapp-page .miniapp-empty {
+        padding: 34px 16px;
+        color: var(--admin-text-muted, #6b7280);
+        text-align: center;
+    }
+
+    @media (min-width: 1200px) {
+        .admin-miniapp-page .miniapp-layout {
+            grid-template-columns: minmax(280px, 1fr) minmax(0, 3fr);
+        }
+
+        .admin-miniapp-page .miniapp-row-actions {
+            flex-wrap: nowrap;
+        }
+    }
+
+    @media (max-width: 991px) {
+        .admin-miniapp-page .miniapp-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-miniapp-page .miniapp-filter-field {
+            max-width: none;
+        }
+
+        .admin-miniapp-page .miniapp-ellipsis {
+            max-width: 100%;
+            white-space: normal;
+        }
+    }
+
+    /* 概览：待处理反馈改为列表（窄栏里用表格会把内容挤成一字一行） */
+    .admin-miniapp-page .miniapp-feed { list-style: none; margin: 0; padding: 0; }
+    .admin-miniapp-page .miniapp-feed-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+        border-top: 1px solid var(--admin-border, #e5e7eb);
+    }
+    .admin-miniapp-page .miniapp-feed-item:first-child { border-top: 0; padding-top: 4px; }
+    .admin-miniapp-page .miniapp-feed-main { flex: 1 1 auto; min-width: 0; }
+    .admin-miniapp-page .miniapp-feed-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
+    .admin-miniapp-page .miniapp-feed-content {
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .admin-miniapp-page .miniapp-feed-action { flex: 0 0 auto; }
+
+    /* 表格：短字段不折行，长字段省略号 + title 看全文；放不下时 .table-responsive 横向滚动，而不是硬折行 */
+    .admin-miniapp-page .miniapp-nowrap { white-space: nowrap; }
+    .admin-miniapp-page .miniapp-table td.admin-nowrap,
+    .admin-miniapp-page .miniapp-table td.admin-nowrap .miniapp-mono { white-space: nowrap; }
+    .admin-miniapp-page .miniapp-email { max-width: 220px; }
+    .admin-miniapp-page .miniapp-col-actions { min-width: 120px; }
+    .admin-miniapp-page .miniapp-col-actions .miniapp-row-actions { gap: 6px; }
+    .admin-miniapp-page .miniapp-input { max-width: 260px; }
+    .admin-miniapp-page .miniapp-table th { white-space: nowrap; }
+    .admin-miniapp-page .miniapp-runtime-text { line-height: 1.6; }
+
+    @media (max-width: 1199px) {
+        .admin-miniapp-page .miniapp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* 手机：表格由 admin-responsive.css 变成卡片，这里取消桌面端的最小宽度与不折行限制 */
+    @media (max-width: 767px) {
+        .admin-miniapp-page .miniapp-reply-box,
+        .admin-miniapp-page .miniapp-reply-form,
+        .admin-miniapp-page .miniapp-feedback-actions .admin-cell-value { width: 100%; max-width: 100%; }
+        .admin-miniapp-page .miniapp-feedback-actions .admin-cell-value { display: block; }
+        .admin-miniapp-page .miniapp-stats { gap: 10px; margin-bottom: 14px; }
+        .admin-miniapp-page .miniapp-stat-card { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+        .admin-miniapp-page .miniapp-stat-icon { flex-basis: 36px; width: 36px; height: 36px; font-size: 16px; }
+        .admin-miniapp-page .miniapp-stat-value { font-size: 24px; }
+        .admin-miniapp-page .miniapp-stat-sub,
+        .admin-miniapp-page .miniapp-stat-label { white-space: normal; overflow-wrap: anywhere; }
+        .admin-miniapp-page .miniapp-email,
+        .admin-miniapp-page .miniapp-ellipsis { max-width: 100%; }
+        .admin-miniapp-page .miniapp-col-actions { min-width: 0; }
+        .admin-miniapp-page .miniapp-feed-item { flex-direction: column; align-items: stretch; }
+        .admin-miniapp-page .miniapp-feed-action { align-self: flex-start; }
+        .admin-miniapp-page .miniapp-runtime-list { flex-direction: column; gap: 10px; }
+        .admin-miniapp-page .miniapp-runtime-list li { align-items: flex-start; }
+        .admin-miniapp-page .miniapp-runtime-label { flex: 0 0 auto; }
+    }
+
+    .admin-miniapp-page .miniapp-id { margin-left: 6px; font-size: 12px; }
+    /* 平板宽度：操作按钮竖排、略收窄，保证 7 列在 1024 下不出横向滚动 */
+    @media (min-width: 768px) and (max-width: 1279px) {
+        .admin-miniapp-page .miniapp-col-actions .miniapp-row-actions { flex-direction: column; align-items: stretch; }
+        .admin-miniapp-page .miniapp-col-actions .btn { white-space: nowrap; }
+        .admin-miniapp-page .miniapp-email { max-width: 180px; }
+    }
+
+    /* 手机卡片里的操作按钮横排（按钮包在 form 里，后台通用的 :has(.btn) 规则管不到） */
+    @media (max-width: 767px) {
+        .admin-miniapp-page .miniapp-row-actions,
+        .admin-miniapp-page .miniapp-col-actions .miniapp-row-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-miniapp-page .miniapp-row-actions > form,
+        .admin-miniapp-page .miniapp-row-actions > .btn { margin: 0; }
+    }
+
+/* 拉新漏斗 */
+.admin-miniapp-page .miniapp-funnel-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.admin-miniapp-page .miniapp-funnel-channels .badge {
+    font-weight: 500;
+    font-size: 12px;
+}
+.admin-miniapp-page .miniapp-funnel-total td {
+    font-weight: 600;
+    border-top: 2px solid rgba(0, 0, 0, .08);
+}
+.admin-miniapp-page .miniapp-funnel-scenes {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* 首页公告：文字列别被时间、统计这些不换行的列挤成一两个字宽；操作按钮竖着排，不撑出表格 */
+.admin-miniapp-notices-page .miniapp-notice-text {
+  min-width: 10em;
+}
+.admin-miniapp-notices-page .miniapp-notice-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  white-space: nowrap;
+}
+.admin-miniapp-notices-page .miniapp-notice-actions .miniapp-inline-form {
+  margin: 0;
+}
+.miniapp-experience-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:18px 0; }
+.miniapp-experience-grid>div { background:var(--admin-surface-soft); border:1px solid var(--admin-border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+.miniapp-experience-grid span { font-size:13px; color:var(--admin-text-muted); }
+.miniapp-experience-grid strong { font-size:24px; line-height:1.35; color:var(--admin-text); overflow-wrap:anywhere; }
+.miniapp-experience-grid small { color:var(--admin-text-muted); line-height:1.6; }
+.miniapp-feature-quotas { display:flex; flex-wrap:wrap; gap:16px; margin:18px 0; }
+.miniapp-feature-quotas>div { display:flex; flex-direction:column; gap:8px; padding:16px 20px; background:var(--admin-surface-soft); border-radius:10px; flex:1; min-width:150px; }
+@media(max-width:900px) { .miniapp-experience-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .miniapp-experience-grid { grid-template-columns:1fr; } }
+@media(max-width:480px) { .admin-miniapp-user-page .miniapp-stats> :last-child { grid-column:1 / -1; } }
+
+/* Keep every miniapp screen in the same workspace family. */
+.admin-miniapp-page .miniapp-stats { gap: 20px; margin-bottom: 24px; }
+.admin-miniapp-page .miniapp-stat-card { min-height: 144px; padding: 24px; align-items: flex-start; gap: 16px; }
+.admin-miniapp-page .miniapp-stat-icon { width: 40px; height: 40px; flex-basis: 40px; border-radius: var(--admin-radius-sm); font-size: 17px; }
+.admin-miniapp-page .miniapp-stat-label { font-size: 12px; line-height: 1.6; white-space: normal; }
+.admin-miniapp-page .miniapp-stat-value { margin: 6px 0; font-size: 30px; font-weight: 600; }
+.admin-miniapp-page .miniapp-stat-sub { white-space: normal; overflow-wrap: anywhere; line-height: 1.7; }
+.admin-miniapp-page .miniapp-filter-form { gap: 16px 12px; }
+.admin-miniapp-page .miniapp-filter-field { flex: 1 1 240px; max-width: none; }
+.admin-miniapp-page .miniapp-filter-field--compact, .admin-miniapp-page .miniapp-filter-field-narrow { flex: 0 1 180px; }
+.admin-miniapp-page .miniapp-filter-form .form-control { min-height: 44px; }
+.admin-miniapp-page .miniapp-filter-field > label:not(.sr-only) { color: var(--admin-text-body); }
+.admin-miniapp-page .miniapp-runtime-list { gap: 16px 28px; }
+.admin-miniapp-page .miniapp-runtime-list li { min-width: 0; flex-wrap: wrap; }
+.admin-miniapp-page .miniapp-runtime-text { min-width: 0; overflow-wrap: anywhere; }
+.admin-miniapp-page .miniapp-feedback-reply { padding: 12px 16px; border-radius: var(--admin-radius-sm); }
+.admin-miniapp-page .miniapp-thumb { border-radius: var(--admin-radius-sm); }
+.admin-miniapp-page .miniapp-feed-item { padding-block: 18px; }
+.admin-miniapp-page .miniapp-empty { padding: 32px 16px; line-height: 1.8; }
+.admin-miniapp-page .miniapp-experience-grid > div { padding: 20px; border-radius: var(--admin-radius-sm); }
+.admin-miniapp-page .miniapp-funnel-total td { border-top-color: var(--admin-border); }
+@media (max-width:1199px) {
+    .admin-miniapp-page .miniapp-stat-card { padding: 20px; }
+}
+@media (max-width:767px) {
+    .admin-miniapp-page .miniapp-stats { gap: 12px; margin-bottom: 20px; }
+    .admin-miniapp-page .miniapp-stat-card { flex-direction: column; padding: 16px; gap: 12px; }
+    .admin-miniapp-page .miniapp-stat-value { font-size: 28px; }
+    .admin-miniapp-page .miniapp-filter-field, .admin-miniapp-page .miniapp-filter-field--compact,
+    .admin-miniapp-page .miniapp-filter-field-narrow { flex: 1 1 100%; }
+    .admin-miniapp-page .miniapp-form-actions { gap: 12px; }
+    .admin-miniapp-page .miniapp-row-actions .btn, .admin-miniapp-page .miniapp-notice-actions .btn { min-height: 44px; }
+}
+.miniapp-feedback-images { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.miniapp-feedback-photo { display:grid; position:relative; width:72px; height:72px; place-items:center; overflow:hidden; border:1px solid #dce1de; border-radius:8px; background:#f3f5f3; color:#57716a; cursor:zoom-in; }
+.miniapp-feedback-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.miniapp-feedback-viewer { background:transparent; border:0; padding:0; overflow:visible; color:#fff; max-width:calc(100vw - 32px); max-height:calc(100vh - 64px); }
+.miniapp-feedback-viewer::backdrop { background:rgba(0,0,0,.86); }
+.miniapp-feedback-viewer > img { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100vh - 80px); margin:auto; }
+.miniapp-feedback-viewer-close { position:fixed; top:12px; right:12px; width:44px; height:44px; border:0; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.miniapp-feedback-viewer-spinner, .miniapp-feedback-viewer-error { font-size:24px; }
+.miniapp-feedback-images[hidden], .miniapp-feedback-photo [hidden], .miniapp-feedback-viewer > [hidden] { display:none; }

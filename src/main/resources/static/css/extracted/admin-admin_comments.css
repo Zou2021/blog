@@ -1,0 +1,1317 @@
+
+        :root {
+            /* 2026-10-07：评论页原来自带一套蓝色，跟站点主题脱节；现在全部指向后台令牌（admin-ui.css / 主题 admin.css） */
+            --admin-comments-bg: var(--admin-canvas);
+            --admin-comments-panel: var(--admin-surface);
+            --admin-comments-panel-soft: var(--admin-surface-soft);
+            --admin-comments-line: var(--admin-border);
+            --admin-comments-line-strong: var(--admin-border);
+            --admin-comments-text: var(--admin-text);
+            --admin-comments-muted: var(--admin-text-muted);
+            --admin-comments-faint: var(--admin-text-soft);
+            --admin-comments-primary: var(--admin-primary-ink);
+            --admin-comments-primary-hover: var(--admin-primary-hover);
+            --admin-comments-primary-soft: var(--admin-primary-soft);
+            --admin-comments-success: var(--admin-success);
+            --admin-comments-success-soft: var(--admin-success-soft);
+            --admin-comments-danger: var(--admin-danger);
+            --admin-comments-danger-hover: var(--admin-danger);
+            --admin-comments-danger-soft: var(--admin-danger-soft);
+            --admin-comments-warning: var(--admin-warning);
+            --admin-comments-warning-soft: var(--admin-warning-soft);
+            --admin-comments-radius: var(--admin-radius-md);
+            --admin-comments-radius-sm: var(--admin-radius-sm);
+            --admin-comments-shadow: none;
+        }
+
+        body.admin-comments-page {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--admin-comments-bg);
+            color: var(--admin-comments-text);
+            line-height: 1.5;
+        }
+
+        body.admin-comments-page .app-content {
+            min-height: 100vh;
+            padding: 10px 18px 28px;
+            background: var(--admin-comments-bg);
+        }
+
+        .comments-admin {
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            color: var(--admin-comments-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .comments-admin,
+        .comments-admin * {
+            box-sizing: border-box;
+            letter-spacing: 0;
+        }
+
+        .comments-admin a {
+            text-decoration: none !important;
+        }
+
+        .comments-admin .fa {
+            font-family: FontAwesome !important;
+            font-style: normal;
+            font-weight: normal;
+            line-height: 1;
+        }
+
+        .comments-shell {
+            display: grid;
+            gap: 10px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 0 2px 10px;
+        }
+
+        .page-title-block {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            min-width: 0;
+        }
+
+        .page-header-icon {
+            display: none;
+        }
+
+        .page-header h3 {
+            margin: 0;
+            color: var(--admin-comments-text);
+            font-size: 25px;
+            line-height: 1.18;
+            font-weight: 600;
+        }
+
+        .page-header p {
+            margin: 4px 0 0;
+            color: var(--admin-comments-muted);
+            font-size: 13px;
+        }
+
+        .page-info {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .info-badge {
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 11px;
+            border: 1px solid var(--admin-border);
+            border-radius: 999px;
+            background: var(--admin-surface-soft);
+            color: var(--admin-comments-primary);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .comments-control-panel,
+        .comments-list-panel,
+        .pagination-container {
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius);
+            background: var(--admin-comments-panel);
+            box-shadow: var(--admin-comments-shadow);
+        }
+
+        .comments-control-panel,
+        .comments-list-panel {
+            overflow: hidden;
+        }
+
+        .batch-operation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--admin-comments-line);
+            background: var(--admin-comments-panel);
+        }
+
+        .selection-cluster,
+        .checkbox-select-all,
+        .queue-select-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selection-cluster {
+            min-height: 36px;
+            padding: 7px 10px;
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius-sm);
+            background: var(--admin-comments-panel-soft);
+            color: var(--admin-comments-text);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .checkbox-select-all label,
+        .queue-select-all {
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .comments-admin input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--admin-comments-primary);
+            cursor: pointer;
+        }
+
+        .batch-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn,
+        .filter-btn,
+        .mobile-btn,
+        .btn-edit-sort,
+        .mobile-btn-edit-sort {
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid transparent;
+            border-radius: var(--admin-comments-radius-sm);
+            padding: 8px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn:active,
+.filter-btn:active,
+.mobile-btn:active,
+.btn-edit-sort:active,
+.mobile-btn-edit-sort:active {
+            transform: translateY(1px);
+        }
+
+
+        }
+
+        .btn:disabled,
+        .filter-btn:disabled,
+        .mobile-btn:disabled {
+            opacity: .48;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:focus-visible,
+        .filter-btn:focus-visible,
+        .mobile-btn:focus-visible,
+        .btn-edit-sort:focus-visible,
+        .mobile-btn-edit-sort:focus-visible,
+        .comments-admin input:focus-visible,
+        .comments-admin select:focus-visible {
+            outline: 2px solid var(--admin-primary);
+            outline-offset: 2px;
+        }
+
+        .filter-btn,
+        .btn-batch-approve {
+            color: var(--admin-on-primary);
+            background: var(--admin-primary);
+            border-color: var(--admin-primary);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .filter-btn:hover,
+.btn-batch-approve:hover {
+            color: #ffffff;
+            background: var(--admin-comments-primary-hover);
+            border-color: var(--admin-comments-primary-hover);
+        }
+
+
+        }
+
+        .filter-btn-secondary {
+            color: var(--admin-comments-text);
+            background: var(--admin-comments-panel);
+            border-color: var(--admin-comments-line-strong);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .filter-btn-secondary:hover {
+            background: var(--admin-surface-muted);
+        }
+
+
+        }
+
+        .btn-view,
+        .btn-edit-sort,
+        .mobile-btn-view,
+        .mobile-btn-edit-sort {
+            color: var(--admin-comments-primary);
+            background: var(--admin-comments-primary-soft);
+            border-color: transparent;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn-view:hover,
+.btn-edit-sort:hover,
+.mobile-btn-view:hover,
+.mobile-btn-edit-sort:hover {
+            background: var(--admin-comments-panel);
+            border-color: var(--admin-primary);
+        }
+
+
+        }
+
+        .btn-approve,
+        .mobile-btn-approve {
+            color: var(--admin-comments-success);
+            background: var(--admin-comments-success-soft);
+            border-color: transparent;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn-approve:hover,
+.mobile-btn-approve:hover {
+            color: #ffffff;
+            background: var(--admin-comments-success);
+            border-color: var(--admin-comments-success);
+        }
+
+
+        }
+
+        .btn-batch-reject,
+        .btn-reject,
+        .mobile-btn-reject {
+            color: var(--admin-comments-warning);
+            background: var(--admin-comments-warning-soft);
+            border-color: transparent;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn-batch-reject:hover,
+.btn-reject:hover,
+.mobile-btn-reject:hover {
+            color: #ffffff;
+            background: var(--admin-comments-warning);
+            border-color: var(--admin-comments-warning);
+        }
+
+
+        }
+
+        .btn-batch-delete,
+        .btn-delete,
+        .mobile-btn-delete {
+            color: var(--admin-comments-danger);
+            background: var(--admin-comments-danger-soft);
+            border-color: transparent;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .btn-batch-delete:hover,
+.btn-delete:hover,
+.mobile-btn-delete:hover {
+            color: #ffffff;
+            background: var(--admin-comments-danger-hover);
+            border-color: var(--admin-comments-danger-hover);
+        }
+
+
+        }
+
+        .filter-section {
+            padding: 12px 16px 14px;
+            background: var(--admin-comments-panel);
+        }
+
+        .filter-section form {
+            width: 100%;
+        }
+
+        .filter-form-grid {
+            display: grid;
+            /* 旧版各列最小宽度加起来超过 1440 屏的内容区，批量操作按钮被挤出页面右侧 */
+            grid-template-columns: 150px minmax(200px, 1fr) 170px auto auto auto;
+            gap: 12px;
+            align-items: end;
+            justify-content: start;
+        }
+
+        .filter-form-grid .batch-actions {
+            align-self: end;
+            justify-self: end;
+        }
+
+        .filter-field {
+            display: grid;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .filter-keyword-field {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .filter-field label {
+            margin: 0;
+            color: var(--admin-comments-text);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .filter-section select,
+        .filter-section input,
+        .page-size-selector select,
+        .sort-edit-input-container input {
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius-sm);
+            background: var(--admin-comments-panel);
+            color: var(--admin-comments-text);
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .16s ease, box-shadow .16s ease;
+        }
+
+        .filter-section select:focus,
+        .filter-section input:focus,
+        .page-size-selector select:focus,
+        .sort-edit-input-container input:focus {
+            border-color: var(--admin-comments-primary);
+            box-shadow: var(--admin-focus);
+        }
+
+        .list-panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--admin-comments-line);
+            background: var(--admin-comments-panel);
+        }
+
+        .list-panel-title strong {
+            color: var(--admin-comments-text);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .list-panel-title span {
+            color: var(--admin-comments-muted);
+            font-size: 13px;
+        }
+
+        .comment-queue {
+            display: block;
+            background: var(--admin-comments-panel);
+            overflow-x: auto;
+        }
+
+        .comment-queue-head {
+            display: grid;
+            /* 评论内容列吃掉剩余宽度：1440 屏整行放得下，操作列不用再横向拖出来；更窄时仍可横向滚动 */
+            grid-template-columns: 34px 110px minmax(260px, 1fr) 110px 132px 86px 64px 226px;
+            gap: 12px;
+            align-items: center;
+            min-width: 1110px;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--admin-comments-line);
+            background: var(--admin-surface-muted);
+            color: var(--admin-comments-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .comment-queue-head > span {
+            width: 100%;
+            justify-self: center;
+            text-align: center;
+        }
+
+        .comment-row {
+            display: grid;
+            /* 评论内容列吃掉剩余宽度：1440 屏整行放得下，操作列不用再横向拖出来；更窄时仍可横向滚动 */
+            grid-template-columns: 34px 110px minmax(260px, 1fr) 110px 132px 86px 64px 226px;
+            gap: 12px;
+            align-items: start;
+            min-width: 1110px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--admin-comments-line);
+            background: var(--admin-comments-panel);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .comment-row:hover {
+            background: var(--admin-surface-soft);
+        }
+
+
+        }
+
+        .comment-row-check {
+            padding-top: 5px;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            min-width: 0;
+            padding-top: 5px;
+        }
+
+        .user-name,
+        .mobile-author strong {
+            min-width: 0;
+            overflow: hidden;
+            color: var(--admin-comments-text);
+            font-size: 14px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .time-cell,
+        .ip-cell,
+        .status-cell,
+        .sort-cell {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            min-width: 0;
+            padding-top: 3px;
+        }
+
+        .status-cell {
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .time-badge,
+        .status-badge,
+        .ip-badge,
+        .sort-badge {
+            min-height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .time-badge {
+            color: var(--admin-comments-muted);
+            background: transparent;
+            justify-content: center;
+            padding: 0;
+            min-height: 0;
+            text-align: center;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ip-badge {
+            max-width: 100%;
+            color: var(--admin-text-body);
+            background: var(--admin-surface-soft);
+            border-color: var(--admin-comments-line);
+        }
+
+        .status-approved {
+            color: var(--admin-comments-success);
+            background: var(--admin-comments-success-soft);
+            border-color: transparent;
+        }
+
+        .status-pending {
+            color: var(--admin-comments-warning);
+            background: var(--admin-comments-warning-soft);
+            border-color: transparent;
+        }
+
+        .status-rejected,
+        .status-failed {
+            color: var(--admin-danger);
+            background: var(--admin-danger-soft);
+            border-color: transparent;
+        }
+
+        .status-processing {
+            color: var(--admin-comments-primary);
+            background: var(--admin-comments-primary-soft);
+            border-color: transparent;
+        }
+
+        .audit-reason-details {
+            margin-top: 6px;
+            color: var(--admin-comments-muted);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .audit-reason-details summary {
+            cursor: pointer;
+            color: var(--admin-comments-primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .mobile-audit-reason {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .mobile-audit-reason .audit-reason-content {
+            margin-top: 6px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: var(--admin-surface-soft);
+            color: var(--admin-comments-text);
+            overflow-wrap: anywhere;
+        }
+
+        .sort-badge {
+            min-width: 36px;
+            color: var(--admin-comments-primary);
+            background: var(--admin-comments-primary-soft);
+            border-color: transparent;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        }
+
+        .comment-preview-shell {
+            display: grid;
+            gap: 6px;
+            width: 100%;
+            max-width: 480px;
+            min-width: 0;
+        }
+
+        .comment-content {
+            color: var(--admin-comments-text);
+            font-size: 14px;
+            line-height: 1.62;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .comment-content p {
+            margin: 0 0 6px;
+        }
+
+        .comment-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .desktop-comment,
+        .mobile-comment {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .desktop-comment {
+            max-height: 62px;
+        }
+
+        .mobile-comment {
+            max-height: 96px;
+        }
+
+        .desktop-comment.expanded,
+        .mobile-comment.expanded {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .toggle-expand {
+            width: fit-content;
+            min-height: 28px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            border-radius: 999px;
+            color: var(--admin-comments-primary);
+            background: transparent;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .toggle-expand.is-visible {
+            display: inline-flex;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .toggle-expand:hover {
+            background: var(--admin-comments-primary-soft);
+        }
+
+
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            align-self: start;
+        }
+
+        .actions .btn,
+        .actions .btn-edit-sort {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .comments-cards {
+            display: none;
+            gap: 12px;
+            padding: 12px;
+            background: var(--admin-comments-bg);
+        }
+
+        .comment-card {
+            display: grid;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius);
+            background: var(--admin-comments-panel);
+        }
+
+        .mobile-card-head {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .mobile-card-select {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .mobile-card-select label {
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .mobile-author {
+            min-width: 0;
+        }
+
+        .mobile-author span {
+            display: block;
+            margin-top: 2px;
+            color: var(--admin-comments-muted);
+            font-size: 12px;
+        }
+
+        .comment-content-box {
+            display: grid;
+            gap: 7px;
+            padding: 11px 12px;
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius-sm);
+            background: var(--admin-comments-panel-soft);
+            min-width: 0;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .card-cell {
+            display: grid;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .card-label {
+            color: var(--admin-comments-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            min-width: 0;
+            color: var(--admin-comments-text);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .card-actions .mobile-btn,
+        .card-actions .mobile-btn-edit-sort {
+            width: 100%;
+            min-height: 38px;
+        }
+
+        .no-comments {
+            display: grid;
+            place-items: center;
+            gap: 8px;
+            padding: 54px 20px;
+            color: var(--admin-comments-muted);
+            text-align: center;
+        }
+
+        .no-comments i {
+            color: var(--admin-comments-faint);
+            font-size: 36px;
+        }
+
+        .no-comments h4 {
+            margin: 0;
+            color: var(--admin-comments-text);
+            font-size: 18px;
+        }
+
+        .no-comments p {
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .pagination-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 12px 16px;
+            box-shadow: none;
+        }
+
+        .page-size-selector,
+        .pagination-controls,
+        .pagination {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .page-size-selector,
+        .pagination-info {
+            color: var(--admin-comments-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .page-size-selector select {
+            width: auto;
+            min-width: 92px;
+        }
+
+        .pagination-controls {
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .pagination {
+            margin: 0;
+            gap: 6px;
+        }
+
+        .pagination .page-link,
+        .pagination .page-ellipsis {
+            min-width: 34px;
+            min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--admin-comments-radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pagination .page-link {
+            border: 1px solid var(--admin-comments-line);
+            color: var(--admin-text-body);
+            background: var(--admin-comments-panel);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .pagination .page-link:hover {
+            color: var(--admin-comments-primary);
+            border-color: var(--admin-primary);
+            background: var(--admin-comments-primary-soft);
+        }
+
+
+        }
+
+        .pagination .page-link.active {
+            color: #ffffff;
+            border-color: var(--admin-comments-primary);
+            background: var(--admin-comments-primary);
+        }
+
+        .pagination .page-ellipsis {
+            color: var(--admin-comments-faint);
+        }
+
+        .scroll-top {
+            position: fixed;
+            right: 28px;
+            bottom: 28px;
+            width: 42px;
+            height: 42px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--admin-comments-primary);
+            color: #ffffff;
+            box-shadow: var(--admin-shadow-float);
+            cursor: pointer;
+            z-index: 30;
+        }
+
+        /* 窄屏有底部导航条：回到顶部按钮挪到导航条上面 */
+        @media (max-width: 1199px) {
+            .scroll-top {
+                right: 16px;
+                bottom: calc(var(--admin-tabbar-height) + env(safe-area-inset-bottom, 0px) + 16px);
+            }
+        }
+
+        .scroll-top.visible {
+            display: flex;
+        }
+
+        #deleteConfirmDialog,
+        #sortEditDialog,
+        #imageViewer {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, .55);
+            z-index: 1000;
+        }
+
+        .dialog-content,
+        .sort-edit-dialog {
+            width: min(420px, 100%);
+            display: grid;
+            gap: 16px;
+            padding: 22px;
+            border: 1px solid var(--admin-comments-line);
+            border-radius: var(--admin-comments-radius);
+            background: var(--admin-comments-panel);
+            box-shadow: 0 28px 70px rgba(15, 23, 42, .25);
+        }
+
+        .dialog-content h4,
+        .sort-edit-dialog h4 {
+            margin: 0;
+            color: var(--admin-comments-text);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .dialog-content p {
+            margin: 0;
+            color: var(--admin-comments-muted);
+            font-size: 14px;
+        }
+
+        .dialog-buttons,
+        .sort-dialog-buttons,
+        .sort-edit-input-container {
+            display: grid;
+            gap: 10px;
+        }
+
+        .dialog-buttons,
+        .sort-dialog-buttons {
+            grid-template-columns: repeat(2, minmax(0, max-content));
+            justify-content: end;
+        }
+
+        .sort-edit-input-container label {
+            margin: 0;
+            color: var(--admin-comments-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sort-edit-input-container small {
+            color: var(--admin-comments-muted) !important;
+        }
+
+        #imageViewer {
+            background: rgba(11, 18, 32, .86);
+        }
+
+        #viewedImage {
+            max-width: min(92vw, 1200px);
+            max-height: 82vh;
+            object-fit: contain;
+            border-radius: var(--admin-comments-radius-sm);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, .4);
+            cursor: grab;
+            touch-action: none;
+            transition: transform .12s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        #viewedImage:active {
+            cursor: grabbing;
+        }
+
+
+        }
+
+        .image-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 1001;
+        }
+
+        .image-control-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: var(--admin-comments-radius-sm);
+            color: #ffffff;
+            background: rgba(255, 255, 255, .12);
+            cursor: pointer;
+        }
+
+        .image-info {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            max-width: min(90vw, 760px);
+            padding: 8px 12px;
+            border-radius: 999px;
+            color: #ffffff;
+            background: rgba(15, 23, 42, .72);
+            font-size: 13px;
+        }
+
+        .comment-image {
+            max-width: 180px;
+            max-height: 120px;
+            display: inline-block;
+            margin: 6px 6px 0 0;
+            border-radius: var(--admin-comments-radius-sm);
+            border: 1px solid var(--admin-comments-line);
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        .comment-emoji,
+        .comment-content img[src*="/emoji/"] {
+            width: auto;
+            max-width: 28px;
+            max-height: 28px;
+            display: inline-block;
+            margin: 0 2px;
+            padding: 0;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            object-fit: contain;
+            vertical-align: -6px;
+            cursor: default;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* 1280 这类笔记本宽度：列再收紧一档，操作列不用横向拖就能看到 */
+        @media (min-width: 1181px) and (max-width: 1439px) {
+            .comment-queue-head,
+            .comment-row {
+                grid-template-columns: 32px 96px minmax(180px, 1fr) 96px 116px 78px 58px 200px;
+                gap: 10px;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .filter-form-grid {
+                grid-template-columns: 150px minmax(260px, 1fr) 170px;
+            }
+
+            .filter-form-grid .batch-actions {
+                grid-column: 1 / -1;
+                justify-self: start;
+            }
+
+            .filter-btn,
+            .filter-btn-secondary {
+                width: 100%;
+            }
+
+            .comment-queue-head,
+            .comment-row {
+                /* 981~1180px（平板横屏）：整行放进可视区；<=980px 换卡片布局 */
+                grid-template-columns: 30px 90px minmax(160px, 1fr) 90px 108px 74px 54px 190px;
+                gap: 10px;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 980px) {
+            body.admin-comments-page .app-content {
+                padding: 12px;
+            }
+
+            .comments-admin {
+                padding: 0;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-info {
+                justify-content: flex-start;
+            }
+
+            .batch-actions {
+                justify-content: flex-start;
+            }
+
+            .filter-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filter-keyword-field {
+                grid-column: 1 / -1;
+                max-width: none;
+            }
+
+            .comment-queue {
+                display: none;
+            }
+
+            .comments-cards {
+                display: grid;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body.admin-comments-page .app-content {
+                padding: 10px;
+            }
+
+            .comments-admin {
+                padding: 0;
+            }
+
+            .page-header h3 {
+                font-size: 23px;
+            }
+
+            .info-badge {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .batch-actions,
+            .card-row,
+            .card-actions {
+                grid-template-columns: 1fr;
+            }
+
+            /* 筛选区两列：状态 | 排序、关键词通栏、搜索 | 重置、批量三个一行——不再一项一行占满首屏 */
+            .filter-form-grid {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                grid-auto-flow: row dense;
+            }
+
+            .filter-form-grid .batch-actions {
+                grid-column: 1 / -1;
+            }
+
+            .batch-actions {
+                display: grid;
+            }
+
+            /* 三个批量按钮与上方通栏的搜索/重置对齐：铺满整行、三等分 */
+            .filter-form-grid .batch-actions {
+                justify-self: stretch;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .filter-keyword-field {
+                grid-column: 1 / -1;
+            }
+
+            .list-panel-title,
+            .pagination-container,
+            .pagination-controls {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .mobile-card-head {
+                grid-template-columns: auto minmax(0, 1fr);
+            }
+
+            .mobile-card-head .status-badge {
+                grid-column: 1 / -1;
+                justify-self: start;
+            }
+
+            .comment-card {
+                padding: 13px;
+            }
+
+            .dialog-buttons,
+            .sort-dialog-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .info-badge,
+            .pagination .page-link,
+            .pagination .page-ellipsis {
+                font-size: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .comments-admin * {
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+/* Shared workspace density; the dedicated queue/card breakpoint remains 980px. */
+.admin-comments-page .comments-shell { gap: 20px; }
+.admin-comments-page .filter-section { padding: 24px; }
+.admin-comments-page .filter-form-grid { grid-template-columns: 140px minmax(180px,1fr) 160px auto auto; gap: 16px 12px; }
+.admin-comments-page .filter-keyword-field { max-width: none; }
+.admin-comments-page .filter-form-grid .batch-actions { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; padding-top: 16px; border-top: 1px solid var(--admin-comments-line); gap: 8px; }
+.admin-comments-page .filter-section input, .admin-comments-page .filter-section select, .admin-comments-page .page-size-selector select { min-height: 44px; background: var(--admin-surface); }
+.admin-comments-page .filter-btn, .admin-comments-page .btn { min-height: 44px; }
+.admin-comments-page .list-panel-title { padding: 18px 24px; gap: 12px; background: var(--admin-comments-panel-soft); }
+.admin-comments-page .list-panel-title strong { font-size: 14px; }
+.admin-comments-page .list-panel-title span { font-size: 12px; }
+.admin-comments-page .comment-queue-head { padding-block: 14px; font-size: 11px; background: var(--admin-comments-panel-soft); }
+.admin-comments-page .comment-row { padding-block: 18px; }
+.admin-comments-page .comment-card { border-radius: var(--admin-radius-md); background: var(--admin-surface); }
+.admin-comments-page .no-comments { padding: 48px 24px; }
+.admin-comments-page .pagination-container { padding: 16px 20px; }
+@media (min-width:1200px) and (pointer:fine) {
+    .admin-comments-page .comment-row .btn { min-height: 36px; padding: 6px 10px; }
+}
+@media (hover:hover) and (pointer:fine) {
+    .admin-comments-page .filter-btn:not(.filter-btn-secondary):hover, .admin-comments-page .btn-batch-approve:hover,
+    .admin-comments-page .btn-approve:hover, .admin-comments-page .mobile-btn-approve:hover,
+    .admin-comments-page .btn-batch-reject:hover, .admin-comments-page .btn-reject:hover, .admin-comments-page .mobile-btn-reject:hover,
+    .admin-comments-page .btn-batch-delete:hover, .admin-comments-page .btn-delete:hover, .admin-comments-page .mobile-btn-delete:hover { color: var(--admin-on-primary); }
+}
+@media (max-width:980px) {
+    .admin-comments-page .filter-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-comments-page .filter-section { padding: 20px; }
+    .admin-comments-page .filter-section input, .admin-comments-page .filter-section select { font-size: 16px; }
+    .admin-comments-page .mobile-btn, .admin-comments-page .mobile-btn-edit-sort { min-height: 44px; }
+}
+@media (max-width:640px) {
+    .admin-comments-page .filter-section { padding: 16px; }
+    .admin-comments-page .filter-form-grid { grid-template-columns: minmax(0,1fr); }
+    .admin-comments-page .filter-form-grid .batch-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .admin-comments-page .filter-form-grid .batch-actions .btn { width: 100%; padding-inline: 8px; }
+    .admin-comments-page .list-panel-title { padding: 16px; align-items: flex-start; flex-direction: column; gap: 4px; }
+}

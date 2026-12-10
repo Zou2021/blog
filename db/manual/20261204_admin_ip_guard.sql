@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS blog_admin_ip_guard (
+    ip VARCHAR(45) NOT NULL PRIMARY KEY,
+    failures INT NOT NULL DEFAULT 0,
+    failure_at BIGINT NOT NULL DEFAULT 0,
+    login_until BIGINT NOT NULL DEFAULT 0,
+    traffic_until BIGINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=ascii;

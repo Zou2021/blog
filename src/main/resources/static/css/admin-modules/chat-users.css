@@ -1,0 +1,49 @@
+
+
+        /* 布局与外壳样式统一由 /css/admin.css 提供 */
+        .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .page-header h2 { font-size: 24px; color: var(--admin-text); }
+        .search-box { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        .table-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .status-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+        .status-tag.enabled { background: #f0f9eb; color: #67c23a; }
+        .status-tag.disabled { background: #fef0f0; color: #f56c6c; }
+
+        /* 移动端底部导航 */
+
+
+
+
+
+        /* 侧边栏遮罩 */
+
+
+        @media (max-width: 768px) {
+
+            .admin-sidebar { transform: translateX(-100%); width: 260px; }
+            .admin-sidebar.show { transform: translateX(0); }
+
+            .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .page-header h2 { font-size: 20px; }
+            .search-box { padding: 15px; }
+            .table-container { padding: 15px; overflow-x: auto; }
+            .el-table { min-width: 900px; }
+            .admin-header { padding: 0 15px; height: 56px; }
+            .header-brand { font-size: 16px; }
+            .header-brand span { display: none; }
+            .header-brand .menu-toggle { display: block; }
+            .header-actions span { display: none; }
+            .mobile-logout-btn { display: flex !important; align-items: center; justify-content: center; width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; color: #fff; font-size: 18px; cursor: pointer; }
+
+            .action-buttons { flex-wrap: wrap; gap: 5px; }
+            .action-buttons .el-button { flex: 1; min-width: 70px; padding: 5px 8px; font-size: 11px; }
+        }
+
+        @media (max-width: 480px) {
+            .user-avatar { width: 32px; height: 32px; }
+            .el-button--mini { padding: 6px 10px; font-size: 12px; }
+        }
+
+        .action-buttons { display: flex; flex-wrap: nowrap; gap: 8px; justify-content: flex-start; }
+        .action-buttons .el-button { flex-shrink: 0; }

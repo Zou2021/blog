@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/* 青简：内容优先的编辑式博客，以统一青绿与暖灰白建立清晰层级。
+     保留站点导航、搜索、明暗切换与真实内容组件，片段供本主题所有标准页面复用。 */-->
+<head th:fragment="head(title, keywords)">
+    <th:block th:replace="~{components/head :: meta(${title}, ${keywords})}"></th:block>
+    <th:block th:replace="~{components/head :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/journal/theme.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
+    <script th:src="@{/js/themes/journal.js}" defer></script>
+</head>
+<body>
+<th:block th:fragment="nav">
+    <div class="ff-progress" aria-hidden="true"><i></i></div>
+    <header id="header" class="ff-nav">
+        <div class="ff-nav-inner">
+            <a class="ff-brand" th:href="${options['blog_url']}">
+                <img src="https://p1.music.126.net/NuOeuoJBN-dNVtKEpMU3kw==/109951165566568772.jpg" alt="" width="28" height="28" loading="eager" referrerpolicy="no-referrer">
+                <span th:text="${options['blog_name']}">Mayday</span><small class="ff-brand-note">技术与生活</small>
+            </a>
+            <nav class="ff-nav-links" aria-label="站点导航">
+                <a th:each="menu, stat : ${menus}" th:href="${menu.menuUrl}" th:target="${menu.menuTarget}"
+                   th:classappend="${currentPath == menu.menuUrl} ? 'is-active'">
+                    <i class="fa" th:classappend="${stat.index == 0} ? 'fa-home' : (${stat.index == 1} ? 'fa-folder-open-o' : (${stat.index == 2} ? 'fa-comments' : 'fa-tags'))" aria-hidden="true"></i>
+                    <span th:text="${menu.menuName}">首页</span>
+                </a>
+            </nav>
+            <div class="ff-nav-tools">
+                <button type="button" class="ff-search search-trigger" id="search-trigger" title="搜索 (Ctrl+K)" aria-label="搜索">
+                    <i class="fa fa-search" aria-hidden="true"></i><span>搜索</span>
+                </button>
+                <button type="button" class="ff-nav-btn ff-search-mini" data-ff-search aria-label="搜索"><i class="fa fa-search" aria-hidden="true"></i></button>
+                <!--/* 显示的是点了会切到哪边：白天显示月亮、黑夜显示太阳（2026-10-03 用户要求，原来反着、且 FA4 的 fa-sun-o 像齿轮）。
+                      图标和参考站 seasir.top 一样用 Material Symbols 圆角线条（light-mode / dark-mode outline rounded）。
+                      .ff-icon-light / .ff-icon-dark 的意思是「白天 / 黑夜时显示」 */-->
+                <button type="button" class="ff-nav-btn" data-ff-theme title="切换明暗" aria-label="切换明暗">
+                    <svg class="ff-svg ff-icon-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21q-3.775 0-6.387-2.613T3 12q0-3.45 2.25-5.988T11 3.05q.325-.05.575.088t.4.362t.163.525t-.188.575q-.425.65-.638 1.375T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q.775 0 1.538-.225t1.362-.625q.275-.175.563-.162t.512.137q.25.125.388.375t.087.6q-.35 3.45-2.937 5.725T12 21m0-2q2.2 0 3.95-1.213t2.55-3.162q-.5.125-1 .2t-1 .075q-3.075 0-5.238-2.163T9.1 7.5q0-.5.075-1t.2-1q-1.95.8-3.163 2.55T5 12q0 2.9 2.05 4.95T12 19m-.25-6.75"/></svg><svg class="ff-svg ff-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3V2q0-.425.288-.712T12 1t.713.288T13 2v1q0 .425-.288.713T12 4t-.712-.288T11 3m0 19v-1q0-.425.288-.712T12 20t.713.288T13 21v1q0 .425-.288.713T12 23t-.712-.288T11 22m11-9h-1q-.425 0-.712-.288T20 12t.288-.712T21 11h1q.425 0 .713.288T23 12t-.288.713T22 13M3 13H2q-.425 0-.712-.288T1 12t.288-.712T2 11h1q.425 0 .713.288T4 12t-.288.713T3 13m16.75-7.325l-.35.35q-.275.275-.687.275T18 6q-.275-.275-.288-.687t.263-.713l.375-.375q.275-.3.7-.3t.725.3t.288.725t-.313.725M6.025 19.4l-.375.375q-.275.3-.7.3t-.725-.3t-.288-.725t.313-.725l.35-.35q.275-.275.688-.275T6 18q.275.275.288.688t-.263.712m12.3.35l-.35-.35q-.275-.275-.275-.687T18 18q.275-.275.688-.287t.712.262l.375.375q.3.275.3.7t-.3.725t-.725.288t-.725-.313M4.6 6.025l-.375-.375q-.3-.275-.3-.7t.3-.725t.725-.288t.725.313l.35.35q.275.275.275.688T6 6q-.275.275-.687.288T4.6 6.025M7.75 16.25Q6 14.5 6 12t1.75-4.25T12 6t4.25 1.75T18 12t-1.75 4.25T12 18t-4.25-1.75m7.088-1.412Q16 13.675 16 12t-1.162-2.838T12 8T9.162 9.163T8 12t1.163 2.838T12 16t2.838-1.162M12 12"/></svg>
+                </button>
+                <th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+                <button type="button" class="ff-nav-btn ff-menu-btn" id="ff-menu-btn" aria-label="菜单" aria-expanded="false" aria-controls="ff-menu-panel">
+                    <span class="nav-burger" aria-hidden="true"><span></span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!--/* 手机菜单：参考站的右侧抽屉。放在 header 外面（顶栏有 backdrop-filter，里面的 fixed 元素会以顶栏为参照，铺不满整屏）；
+          不用 <nav> 标签：~{header :: nav} 会把文件里所有 <nav> 也选中 */-->
+    <aside class="ff-menu-panel ff-drawer" id="ff-menu-panel" aria-label="菜单">
+        <div class="ff-drawer-head">
+            <span class="ff-drawer-title" th:text="${options['blog_name']}">Mayday</span>
+            <button type="button" class="ff-drawer-close" data-ff-menu-close aria-label="关闭菜单"><span class="ff-drawer-x" aria-hidden="true"></span></button>
+        </div>
+        <div class="ff-drawer-list" role="navigation" aria-label="站点导航">
+            <a th:each="menu, stat : ${menus}" th:href="${menu.menuUrl}" th:target="${menu.menuTarget}"
+               th:classappend="${currentPath == menu.menuUrl} ? 'is-active'">
+                <i class="fa" th:classappend="${stat.index == 0} ? 'fa-home' : (${stat.index == 1} ? 'fa-folder-open-o' : (${stat.index == 2} ? 'fa-comments' : 'fa-tags'))" aria-hidden="true"></i>
+                <span th:text="${menu.menuName}">首页</span>
+                <i class="fa fa-angle-right ff-menu-go" aria-hidden="true"></i>
+            </a>
+        </div>
+    </aside>
+    <th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
+</th:block>
+
+<!--/* Compact editorial masthead. The provided cover is used only where it adds context. */-->
+<th:block th:fragment="banner(kind, title, sub, image)">
+    <link th:if="${kind == 'home' and image != null and !#strings.isEmpty(image)}" rel="preload" as="image" th:href="${commons.bannerSmall(image)}" media="(min-width: 768px)" fetchpriority="high">
+    <section class="ff-banner" th:classappend="'is-' + ${kind}">
+        <div class="ff-banner-inner" th:classappend="${kind == 'home' and image != null and !#strings.isEmpty(image) ? 'has-cover' : ''}">
+            <div class="ff-banner-copy">
+                <a class="ff-banner-back" th:if="${kind != 'home'}" th:href="@{/}"><i class="fa fa-angle-left" aria-hidden="true"></i> 返回首页</a>
+                <p class="ff-banner-kicker" th:if="${kind == 'home'}">个人博客 · 持续记录</p>
+                <h1 class="ff-banner-title" th:classappend="${kind == 'post'} ? 'post-title'" th:text="${title}">标题</h1>
+                <p class="ff-banner-sub" th:if="${sub != null and !#strings.isEmpty(sub)}" th:text="${sub}">关于技术实践，也关于认真生活。</p>
+                <div class="ff-banner-links" th:if="${kind == 'home'}" th:with="gh=${commons.social()['github']}, mail=${commons.social()['email']}">
+                    <a class="ff-banner-btn is-primary" href="#ff-main">开始阅读 <i class="fa fa-angle-down" aria-hidden="true"></i></a>
+                    <a class="ff-banner-btn is-icon" th:if="${mail != null and !#strings.isEmpty(mail)}" th:href="${mail}" title="邮箱" aria-label="邮箱"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+                    <a class="ff-banner-btn" th:unless="${mail != null and !#strings.isEmpty(mail)}" th:href="@{/archives}">文章归档</a>
+                    <a class="ff-banner-btn is-icon" th:if="${gh != null and !#strings.isEmpty(gh)}" th:href="${gh}" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg class="ff-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.21c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg></a>
+                    <a class="ff-banner-btn is-icon" href="/feed" title="RSS 订阅" aria-label="RSS 订阅"><svg class="ff-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18.5" r="2.5"/><path d="M3 3v3a15 15 0 0 1 15 15h3A18 18 0 0 0 3 3zm0 6v3a9 9 0 0 1 9 9h3A12 12 0 0 0 3 9z"/></svg></a>
+                </div>
+            </div>
+            <figure class="ff-banner-image" th:if="${kind == 'home' and image != null and !#strings.isEmpty(image)}">
+                <picture><source media="(min-width: 768px)" th:srcset="${commons.bannerSmall(image)}"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="博客封面" width="560" height="320" decoding="async" fetchpriority="high"></picture>
+                <figcaption>在文字里，保留思考的痕迹。</figcaption>
+            </figure>
+        </div>
+    </section>
+</th:block>
+
+<!--/* 分类条：首页 + 归档（文章数）+ 各分类（文章数），横向滚动，当前页高亮 */-->
+<th:block th:fragment="catBar">
+    <!--/* 不能用 <nav>：~{header :: nav} 会把文件里所有 <nav> 元素也一并选中，分类条就被塞进每页顶栏 */-->
+    <div class="ff-card ff-catbar" role="navigation" aria-label="分类">
+        <a class="ff-pill ff-pill-home" th:href="${options['blog_url']}" th:classappend="${currentPath == '/' or #strings.startsWith(currentPath, '/page/')} ? 'is-active'" aria-label="首页"><i class="fa fa-home" aria-hidden="true"></i></a>
+        <a class="ff-pill" th:href="@{/archives}" th:classappend="${currentPath == '/archives'} ? 'is-active'">归档<em th:text="${ff != null ? ff.articleCount : ''}">0</em></a>
+        <span class="ff-catbar-sep" aria-hidden="true"></span>
+        <div class="ff-catbar-scroll" data-ff-scroll>
+            <a class="ff-pill" th:each="c : ${ff != null ? ff.categories : null}" th:href="@{/category/{u}(u=${c.url})}"
+               th:classappend="${#strings.startsWith(currentPath, '/category/' + c.url)} ? 'is-active'">
+                <th:block th:text="${c.name}">分类</th:block><em th:text="${c.count}">0</em>
+            </a>
+        </div>
+    </div>
+</th:block>
+
+<!--/* 左栏：资料卡（单列布局时隐藏，和顶栏重复）、正在做（projects=true，只在首页）、分类、标签、在一起（时钟卡）、天气预报、每日一句 */-->
+<th:block th:fragment="leftSide(projects)">
+    <aside class="ff-side ff-side-left" aria-label="博主">
+        <section class="ff-card ff-profile">
+            <a class="ff-profile-avatar" th:href="@{/links}" aria-label="去留言板">
+                <img src="https://p1.music.126.net/NuOeuoJBN-dNVtKEpMU3kw==/109951165566568772.jpg" alt="" width="256" height="256" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            </a>
+            <h2 class="ff-profile-name" th:text="${options['blog_name']}">Mayday</h2>
+            <span class="ff-profile-bar" aria-hidden="true"></span>
+            <p class="ff-profile-bio">分享工程实践与生活见闻，把经验写下来，也把问题想明白。</p>
+            <div class="ff-profile-links" th:with="gh=${commons.social()['github']}, mail=${commons.social()['email']}">
+                <a class="ff-icon-btn" th:if="${gh != null and !#strings.isEmpty(gh)}" th:href="${gh}" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg class="ff-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+                <a class="ff-icon-btn" th:if="${mail != null}" th:href="${mail}" title="邮箱" aria-label="邮箱"><i class="fa fa-envelope" aria-hidden="true"></i></a>
+                <a class="ff-icon-btn" href="/feed" title="RSS 订阅" aria-label="RSS 订阅"><svg class="ff-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.18" cy="17.82" r="2.18"/><path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/></svg></a>
+                <a class="ff-icon-btn" th:href="@{/links}" title="留言" aria-label="留言"><i class="fa fa-comments" aria-hidden="true"></i></a>
+            </div>
+        </section>
+        <section class="ff-card ff-widget home-project-card" th:if="${projects}">
+            <h2 class="ff-widget-title">正在做</h2>
+            <div class="ff-widget-body"><th:block th:replace="~{components/home :: projects}"></th:block></div>
+        </section>
+        <section class="ff-card ff-widget" th:if="${ff != null and !#lists.isEmpty(ff.categories)}">
+            <h2 class="ff-widget-title">分类</h2>
+            <ul class="ff-widget-body ff-cat-list">
+                <li th:each="c : ${ff.categories}"><a th:href="@{/category/{u}(u=${c.url})}"><span th:text="${c.name}">分类</span><em th:text="${c.count}">0</em></a></li>
+            </ul>
+        </section>
+        <section class="ff-card ff-widget" th:if="${ff != null and !#lists.isEmpty(ff.tags)}">
+            <h2 class="ff-widget-title">标签</h2>
+            <div class="ff-widget-body ff-tag-cloud" data-ff-collapse>
+                <a th:each="t : ${ff.tags}" th:href="@{/tags/{u}(u=${t.url})}" th:text="${t.name}" th:title="${t.count} + ' 篇'">标签</a>
+            </div>
+        </section>
+        
+        <!--/* 天气预报：参考站的 Weather 组件，内容在 themes/journal/weather.html（页面与 /weather/fragment 共用） */-->
+        <section class="ff-card ff-widget">
+            <h2 class="ff-widget-title">天气预报</h2>
+            <div class="ff-widget-body"><div class="ffw-box" id="footer-weather"><th:block th:if="${weather != null}"><th:block th:replace="~{themes/journal/weather :: ffWeather}"></th:block></th:block></div></div>
+        </section>
+        <!--/* 每日一句：英文 + 中文译文 + 右上角播放英文音频（components/chrome :: dailyQuote，内容由 daily-quote.js 填） */-->
+        <section class="ff-card ff-widget ff-quote">
+            <h2 class="ff-widget-title">每日一句</h2>
+            <div class="ff-widget-body"><th:block th:replace="~{components/chrome :: dailyQuote}"></th:block></div>
+        </section>
+    </aside>
+</th:block>
+
+</body>
+</html>

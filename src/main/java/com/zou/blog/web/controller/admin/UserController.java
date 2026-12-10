@@ -20,12 +20,13 @@ import com.zou.blog.model.domain.Log;
 import com.zou.blog.model.domain.User;
 import com.zou.blog.model.dto.JsonResult;
 import com.zou.blog.model.dto.LogConstant;
+import com.zou.blog.model.dto.MaydayConst;
 import com.zou.blog.model.enums.MaydayEnums;
 import com.zou.blog.service.AttachmentService;
 import com.zou.blog.service.UserService;
+import com.zou.blog.util.PasswordHashUtil;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.servlet.ServletUtil;
 
 @RequestMapping(value = "/admin/profile")
@@ -78,8 +79,25 @@ public class UserController extends BaseController {
 	@ResponseBody
 	public JsonResult updateProfile(User user, HttpSession session) {
 		try {
-			userService.updateDatum(user);
-			session.invalidate();
+			User sessionUser = (User) session.getAttribute(MaydayConst.USER_SESSION_KEY);
+			if (user == null || sessionUser == null || sessionUser.getUserId() == null) {
+				return new JsonResult(false, "用户身份无效");
+			}
+			// Only the existing profile form's fields may be changed here. Password
+			// and login-control fields belong to their authenticated workflows.
+			User update = new User();
+			update.setUserId(sessionUser.getUserId());
+			update.setUserName(user.getUserName());
+			update.setUserDisplayName(user.getUserDisplayName());
+			update.setUserEmail(user.getUserEmail());
+			update.setUserPortrait(user.getUserPortrait());
+			update.setUserExplain(user.getUserExplain());
+			userService.updateDatum(update);
+			User refreshedUser = userService.findByUserName(update.getUserName() == null
+					? sessionUser.getUserName() : update.getUserName());
+			if (refreshedUser != null && sessionUser.getUserId().equals(refreshedUser.getUserId())) {
+				session.setAttribute(MaydayConst.USER_SESSION_KEY, refreshedUser);
+			}
 		} catch (Exception e) {
 			log.error("修改资料", e);
 			return new JsonResult(MaydayEnums.ERROR.isFlag(), MaydayEnums.ERROR.getMessage());
@@ -105,17 +123,27 @@ public class UserController extends BaseController {
 	public JsonResult updatePwd(@RequestParam(value = "formerlyPwd") String formerlyPwd,
 			@RequestParam(value = "nowPwd") String nowPwd, @RequestParam(value = "confirmPwd") String confirmPwd,
 			@RequestParam(value = "userId") Integer userId,HttpServletRequest request) {
-		if (StringUtils.isBlank(formerlyPwd) || StringUtils.isBlank(formerlyPwd) || StringUtils.isBlank(confirmPwd)) {
+		if (StringUtils.isBlank(formerlyPwd) || StringUtils.isBlank(nowPwd) || StringUtils.isBlank(confirmPwd)) {
 			return new JsonResult(MaydayEnums.OPERATION_ERROR.isFlag(), "请填写完整信息");
 		}
 		if (!nowPwd.equals(confirmPwd)) {
 			return new JsonResult(MaydayEnums.OPERATION_ERROR.isFlag(), "两次密码不一样");
 		}
+		if (!PasswordHashUtil.isSupportedPassword(confirmPwd)) {
+			return new JsonResult(false, "密码不能超过72个UTF-8字节");
+		}
 		try {
-			User user = userService.findByUserIdAndUserPwd(userId, SecureUtil.md5(formerlyPwd));
-			if (user != null) {
-				user.setUserPwd(SecureUtil.md5(confirmPwd));
-				userService.updateDatum(user);
+			User sessionUser = (User) request.getSession().getAttribute(MaydayConst.USER_SESSION_KEY);
+			if (sessionUser == null || sessionUser.getUserId() == null || !sessionUser.getUserId().equals(userId)) {
+				return new JsonResult(MaydayEnums.OPERATION_ERROR.isFlag(), "用户身份无效");
+			}
+			User user = userService.findByUserName(sessionUser.getUserName());
+			if (user != null && userId.equals(user.getUserId())
+					&& PasswordHashUtil.matches(formerlyPwd, user.getUserPwd())) {
+				User updateUser = new User();
+				updateUser.setUserId(userId);
+				updateUser.setUserPwd(PasswordHashUtil.encode(confirmPwd));
+				userService.updateDatum(updateUser);
 				logService.save(new Log(LogConstant.UPDATE_PWD, LogConstant.LOGIN_SUCCES, ServletUtil.getClientIP(request),
 						DateUtil.date()));
 			} else {

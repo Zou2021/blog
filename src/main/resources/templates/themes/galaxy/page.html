@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head(${article.articleTitle}, null)}"></head>
+<body class="gx-page gx-custom-page">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<th:block th:replace="~{themes/galaxy/header :: hero('FIELD NOTES / 独立手记', ${article.articleTitle}, null)}"></th:block>
+<main class="gx-shell gx-main">
+    <article class="gx-reading gx-custom main-content">
+        <div id="post-content" class="gx-prose post-content">
+            <div id="article-content" th:utext="${article.articleContent}"></div>
+        </div>
+        <p class="gx-page-comment-entry" th:if="${article.articleComment == 0}">
+            <a class="gx-btn" th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'"><i class="fa fa-comments" aria-hidden="true"></i> 查看评论与留言</a>
+        </p>
+    </article>
+</main>
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<script th:src="@{/js/article-code-blocks.js}"></script>
+<script type="module" th:src="@{/js/article-mermaid.js}"></script>
+<script th:src="@{/js/article-math.js}" defer></script>
+</body>
+</html>

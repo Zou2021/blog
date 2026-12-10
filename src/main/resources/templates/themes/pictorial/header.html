@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  画报主题（pictorial）：杂志式布局。参考 Ghost Casper / Hugo Stack：
+  左侧固定深色边栏（头像、竖排导航、搜索、明暗、小组件），右侧内容区用封面网格与通栏文章头图；
+  手机端边栏收成顶栏 + 抽屉。head(title, keywords)：<head>；sidebar：边栏与手机顶栏。
+*/-->
+<head th:fragment="head(title, keywords)">
+    <th:block th:replace="~{components/head :: meta(${title}, ${keywords})}"></th:block>
+    <th:block th:replace="~{components/head :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/pictorial/theme.css}">
+    <th:block th:replace="~{components/head :: refresh}"></th:block>
+    <th:block th:replace="~{components/chrome :: headerScripts}"></th:block>
+    <script th:src="@{/js/themes/pictorial.js}" defer></script>
+</head>
+<body>
+<th:block th:fragment="sidebar">
+    <header id="header" class="pc-topbar">
+        <button type="button" class="pc-topbar-btn" id="pc-drawer-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="pc-sidebar">
+            <span class="nav-burger" aria-hidden="true"><span></span></span>
+        </button>
+        <a class="pc-topbar-brand" th:href="${options['blog_url']}"><span class="pc-topbar-mark" aria-hidden="true">↗</span><span th:text="${options['blog_name']}">Mayday</span></a>
+        <button type="button" class="pc-topbar-btn search-trigger" id="search-trigger" aria-label="搜索">
+            <i class="fa fa-search" aria-hidden="true"></i>
+        </button>
+    </header>
+    <div class="pc-drawer-backdrop" id="pc-drawer-backdrop" hidden></div>
+    <aside class="pc-sidebar" id="pc-sidebar" aria-label="站点边栏">
+        <div class="pc-sidebar-top">
+            <a class="pc-brand" th:href="${options['blog_url']}">
+                <span class="pc-brand-edition">PERSONAL ARCHIVE <span>↗</span></span>
+                <img class="pc-brand-avatar" src="/images/avatar-default.svg" alt="" width="64" height="64">
+                <span class="pc-brand-name" th:text="${options['blog_name']}">Mayday</span>
+                <span class="pc-brand-tagline">记录实践。保留观点。<br>Java / 系统 / AI</span>
+            </a>
+            <button type="button" class="pc-drawer-close" data-pc-drawer-close aria-label="关闭菜单"><i class="fa fa-times" aria-hidden="true"></i></button>
+        </div>
+        <nav class="pc-nav" aria-label="站点导航">
+            <a th:each="menu, stat : ${menus}" th:href="${menu.menuUrl}" th:target="${menu.menuTarget}"
+               th:classappend="${currentPath == menu.menuUrl} ? 'is-active'">
+                <span class="pc-nav-index" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <span th:text="${menu.menuName}">首页</span>
+            </a>
+        </nav>
+        <div class="pc-sidebar-tools">
+            <button type="button" class="pc-tool pc-search-tool" data-pc-search aria-label="搜索 (Ctrl+K)">
+                <i class="fa fa-search" aria-hidden="true"></i><span>搜索</span><kbd>Ctrl K</kbd>
+            </button>
+            <button type="button" class="pc-tool pc-theme-tool" data-pc-theme aria-label="切换明暗">
+                <i class="fa fa-moon-o" aria-hidden="true"></i><i class="fa fa-sun-o" aria-hidden="true"></i><span class="pc-theme-label">黑夜模式</span>
+            </button>
+            <th:block th:replace="~{components/chrome :: themeToggle}"></th:block>
+        </div>
+        <div class="pc-sidebar-widgets">
+            <span class="pc-sidebar-label">OFF THE RECORD / 生活片刻</span>
+            <th:block th:replace="~{components/chrome :: loveTimer}"></th:block>
+            <th:block th:replace="~{components/chrome :: dailyQuote}"></th:block>
+        </div>
+        <div class="pc-sidebar-foot">
+            <span class="pc-sidebar-est">INDEPENDENT NOTES · EST. 2021</span>
+            <th:block th:replace="~{components/chrome :: copyright}"></th:block>
+        </div>
+    </aside>
+    <th:block th:replace="~{components/chrome :: searchOverlay}"></th:block>
+</th:block>
+</body>
+</html>

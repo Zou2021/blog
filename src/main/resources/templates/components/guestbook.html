@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  留言板组件：弹幕墙（guestbook-danmaku.js：#message-danmaku-wall / #message-danmaku-screen 与 data-* 属性）、
+  抖音视频卡（guestbook-video.js：#guestbook-video* 与 data-api-url）、友情链接、站长个人链接、基本信息。
+*/-->
+<body>
+
+<th:block th:fragment="danmakuWall">
+    <section class="message-danmaku-wall" id="message-danmaku-wall" aria-label="留言弹幕墙"
+             th:data-source-url="@{/api/comments/danmaku(blogUrl='about')}"
+             data-empty-label="留言会在这里漂过" data-image-label="分享了一张图片" data-item-label="查看这条留言">
+        <div class="message-danmaku-head">
+            <div>
+                <span th:unless="${blogTheme == 'firefly'}" class="message-danmaku-kicker">此刻的交流</span>
+                <h2>留言弹幕墙</h2>
+            </div>
+            <span class="message-danmaku-hint">点击弹幕，定位留言</span>
+        </div>
+        <div class="message-danmaku-screen" id="message-danmaku-screen" aria-live="off">
+            <div class="message-danmaku-empty">留言会在这里漂过</div>
+        </div>
+    </section>
+</th:block>
+
+<th:block th:fragment="videoCard"></th:block>
+
+<!-- 站长自己的入口（原留言板「个人链接」） -->
+<th:block th:fragment="personalLinks"></th:block>
+
+<th:block th:fragment="siteInfo">
+    <dl class="site-info">
+        <div><dt>网站名称</dt><dd th:text="${options['blog_name']}"></dd></div>
+        <div><dt>网站地址</dt><dd><a th:href="${options['blog_url']}" target="_blank" rel="noopener" th:text="${options['blog_url']}"></a></dd></div>
+        <div><dt>站长邮箱</dt><dd th:text="${options['email_username']}"></dd></div>
+        <div><dt>站长箴言</dt><dd><strong>你羡慕的生活都是你没熬过的苦。</strong></dd></div>
+    </dl>
+</th:block>
+
+<!-- 留言板页面级脚本（视频卡、弹幕墙、头像失效标记；评论脚本见 comments :: guestbookCommentScripts） -->
+<th:block th:fragment="guestbookScripts">
+    <script th:src="@{/js/guestbook-video.js}"></script>
+    <script th:src="@{/js/guestbook-danmaku.js}"></script>
+</th:block>
+</body>
+</html>

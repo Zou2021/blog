@@ -1,0 +1,782 @@
+/* pinghsu-post-body.css —— 由 pinghsu-post-2.css + pinghsu-post-3.css + pinghsu-post-5.css 按 DOM 中的引入顺序合并，顺序不能调：
+   airjournal.css 夹在两组之间，跨组合并会改变层叠。 */
+
+/* ===== pinghsu-post-2.css ===== */
+
+    .post-toc-progress,
+    .post-reading-nav,
+    .post-reading-actions {
+        display: none;
+    }
+
+    .post-toc-left {
+        display: none;
+    }
+
+    .post-toc-left.is-empty .post-toc-list {
+        display: none;
+    }
+
+    .post-toc-left.is-empty .post-toc-title {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    body.airjournal-article .post-tags a {
+        display: inline-flex !important;
+        min-height: 28px;
+        padding: 5px 10px 5px 8px !important;
+        align-items: center;
+        border: 1px solid #e2e7f0 !important;
+        border-radius: 8px !important;
+        background: rgba(248, 250, 252, .88) !important;
+        color: #59687e !important;
+        box-shadow: none;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        line-height: 1;
+        text-decoration: none !important;
+        transition: border-color .16s ease, background .16s ease, color .16s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+
+
+    body.airjournal-article .post-tags a:hover {
+        border-color: rgba(73, 104, 242, .26) !important;
+        background: #f4f6ff !important;
+        color: var(--air-primary) !important;
+    }
+
+
+    }
+
+    html[data-blog-theme="dark"] body.airjournal-article .post-tags a {
+        border-color: var(--air-line) !important;
+        background: rgba(255, 255, 255, .035) !important;
+        color: var(--air-muted) !important;
+        box-shadow: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+
+
+    html[data-blog-theme="dark"] body.airjournal-article .post-tags a:hover {
+        border-color: rgba(112, 191, 255, .28) !important;
+        background: var(--air-primary-soft) !important;
+        color: var(--air-primary) !important;
+    }
+
+
+    }
+
+    @media (min-width: 1320px) {
+        body.airjournal-article {
+            --post-reading-width: 840px;
+            --post-card-padding-x: 64px;
+            --post-card-width: 968px;
+        }
+
+        body.airjournal-article .post-page-wrapper {
+            width: min(1276px, calc(100% - 40px)) !important;
+            max-width: none !important;
+            padding-top: 46px !important;
+            grid-template-columns: 272px minmax(0, var(--post-card-width)) !important;
+            gap: 36px !important;
+            justify-content: center !important;
+        }
+
+        body.airjournal-article .post-toc-left {
+            display: block !important;
+            grid-column: 1 !important;
+            grid-row: 1 !important;
+            position: sticky !important;
+            top: 104px !important;
+            align-self: start !important;
+            max-height: calc(100vh - 128px) !important;
+            overflow: hidden !important;
+        }
+
+        body.airjournal-article .main-content.page-page {
+            grid-column: 2 !important;
+            width: 100% !important;
+            max-width: var(--post-card-width) !important;
+            padding: 58px var(--post-card-padding-x) 64px !important;
+            border-radius: 26px !important;
+            box-shadow: 0 24px 70px rgba(23, 32, 51, .07) !important;
+        }
+
+        body.airjournal-article .post-main {
+            width: 100% !important;
+            max-width: none !important;
+        }
+
+        body.airjournal-article .post-header,
+        body.airjournal-article #post-content {
+            width: min(100%, var(--post-reading-width)) !important;
+            max-width: var(--post-reading-width) !important;
+            margin-right: auto !important;
+            margin-left: auto !important;
+        }
+
+        body.airjournal-article .post-header {
+            margin-bottom: 28px !important;
+            text-align: left !important;
+        }
+
+        body.airjournal-article .post-title {
+            max-width: 780px;
+            margin-bottom: 18px !important;
+            font-size: clamp(34px, 2.7vw, 40px) !important;
+            line-height: 1.24 !important;
+            letter-spacing: -.025em !important;
+        }
+
+        body.airjournal-article .post-data {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            color: #7a879b !important;
+            font-size: 13px !important;
+            line-height: 1.4 !important;
+        }
+
+        body.airjournal-article .post-data-item {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            min-height: 18px;
+            line-height: 1.4 !important;
+            white-space: nowrap;
+        }
+
+        body.airjournal-article .post-data-item i {
+            display: inline-flex !important;
+            flex: 0 0 14px;
+            width: 14px;
+            height: 14px;
+            margin: 0 !important;
+            align-items: center;
+            justify-content: center;
+            color: #8ca0bd !important;
+            font-size: 13px !important;
+            line-height: 1 !important;
+            vertical-align: middle;
+        }
+
+        body.airjournal-article .post-data-item a,
+        body.airjournal-article .post-data-item time {
+            display: inline-flex;
+            align-items: center;
+            line-height: inherit;
+        }
+
+        body.airjournal-article .post-data > .post-comment-jump {
+            border-radius: 6px;
+            color: inherit !important;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: color .2s ease, background-color .2s ease;
+        }
+
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        body.airjournal-article .post-data > .post-comment-jump:hover {
+            color: var(--air-primary) !important;
+        }
+
+
+        }
+
+        body.airjournal-article .post-data > .post-comment-jump:focus-visible {
+            outline: 2px solid var(--air-primary);
+            outline-offset: 3px;
+        }
+
+        body.airjournal-article #comment-form {
+            scroll-margin-top: 96px;
+        }
+
+        body.airjournal-article .post-tags {
+            margin-bottom: 28px !important;
+            padding-bottom: 24px !important;
+            border-bottom: 1px solid var(--air-line-soft);
+        }
+
+        body.airjournal-article .post-content,
+        body.airjournal-article #article-content {
+            font-size: 17px !important;
+            line-height: 1.72 !important;
+        }
+
+        body.airjournal-article #article-content > p {
+            margin: 0 0 10px !important;
+        }
+
+        body.airjournal-article #article-content h1,
+        body.airjournal-article #article-content h2,
+        body.airjournal-article #article-content h3,
+        body.airjournal-article #article-content h4,
+        body.airjournal-article #article-content h5,
+        body.airjournal-article .post-content h1,
+        body.airjournal-article .post-content h2,
+        body.airjournal-article .post-content h3,
+        body.airjournal-article .post-content h4,
+        body.airjournal-article .post-content h5 {
+            padding-left: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        body.airjournal-article #article-content h2,
+        body.airjournal-article .post-content h2 {
+            position: relative;
+            margin: 46px 0 18px !important;
+            font-size: 27px !important;
+            line-height: 1.38 !important;
+        }
+
+        body.airjournal-article #article-content h3,
+        body.airjournal-article .post-content h3 {
+            margin: 34px 0 14px !important;
+            font-size: 21px !important;
+            line-height: 1.45 !important;
+        }
+
+        body.airjournal-article #article-content blockquote,
+        body.airjournal-article .post-content blockquote {
+            margin: 28px 0 !important;
+            padding: 18px 22px !important;
+            border-width: 0 0 0 4px !important;
+            border-radius: 0 12px 12px 0 !important;
+            background: #f7f9fc !important;
+        }
+
+        body.airjournal-article .code-wrapper,
+        body.airjournal-article .code-block,
+        body.airjournal-article .code-container,
+        body.airjournal-article figure.highlight,
+        body.airjournal-article .highlight {
+            margin: 28px 0 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 16px 38px rgba(16, 24, 40, .14) !important;
+            transform: none !important;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        body.airjournal-article .code-wrapper:hover {
+            transform: none !important;
+        }
+
+
+        }
+
+        body.airjournal-article .code-header {
+            min-height: 42px;
+            padding: 0 14px !important;
+        }
+
+        body.airjournal-article .code-lang {
+            font-size: 11px !important;
+            font-weight: 900 !important;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        body.airjournal-article .code-copy {
+            min-width: 58px;
+            height: 28px;
+            padding: 0 10px !important;
+            border-radius: 8px !important;
+            font-size: 12px !important;
+        }
+
+        body.airjournal-article .post-reading-nav {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 52px;
+            padding-top: 30px;
+            border-top: 1px solid var(--air-line-soft);
+        }
+
+        body.airjournal-article .post-reading-nav-card {
+            display: flex;
+            min-width: 0;
+            min-height: 142px;
+            padding: 18px 20px;
+            flex-direction: column;
+            border: 1px solid var(--air-line);
+            border-radius: 16px;
+            background: #fbfcfe;
+            color: var(--air-ink);
+            text-decoration: none;
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+
+        body.airjournal-article .post-reading-nav-card:only-child {
+            grid-column: 1 / -1;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        body.airjournal-article .post-reading-nav-card:hover {
+            border-color: rgba(76, 111, 255, .38);
+            color: var(--air-ink);
+            box-shadow: 0 14px 30px rgba(23, 32, 51, .08);
+            transform: translateY(-2px);
+        }
+
+
+        }
+
+        body.airjournal-article .post-reading-nav-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 12px;
+            color: var(--air-primary);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        body.airjournal-article .post-reading-nav-next .post-reading-nav-label {
+            justify-content: flex-end;
+        }
+
+        body.airjournal-article .post-reading-nav-card strong {
+            display: -webkit-box;
+            overflow: hidden;
+            color: inherit;
+            font-size: 16px;
+            line-height: 1.55;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        body.airjournal-article .post-reading-nav-next strong,
+        body.airjournal-article .post-reading-nav-next .post-reading-nav-meta {
+            text-align: right;
+        }
+
+        body.airjournal-article .post-reading-nav-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 14px;
+            color: #8a96a9;
+            font-size: 12px;
+        }
+
+        body.airjournal-article .post-reading-nav-next .post-reading-nav-meta {
+            justify-content: flex-end;
+        }
+
+        body.airjournal-article .post-reading-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 18px 0 4px;
+        }
+
+        body.airjournal-article .post-reading-action {
+            display: inline-flex;
+            min-height: 38px;
+            padding: 0 16px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid var(--air-line);
+            border-radius: 999px;
+            background: transparent;
+            color: #667085;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: border-color .18s ease, color .18s ease, background .18s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        }
+
+        body.airjournal-article .share-btn-container {
+            display: none !important;
+        }
+
+        body.airjournal-article .ai-chat-toggle-inner {
+            background: transparent;
+        }
+
+        body.airjournal-article .ai-chat-toggle-icon {
+            display: block !important;
+            width: 34px;
+            height: 34px;
+        }
+
+        body.airjournal-article .post-info {
+            margin-top: 28px !important;
+            padding-top: 22px !important;
+            border-top: 1px solid var(--air-line-soft);
+            color: #8a96a9 !important;
+            font-size: 12px !important;
+        }
+    }
+
+    @media (min-width: 1500px) {
+        body.airjournal-article .post-page-wrapper {
+            width: min(1276px, calc(100% - 40px)) !important;
+            max-width: none !important;
+            grid-template-columns: 272px minmax(0, var(--post-card-width)) !important;
+            gap: 36px !important;
+        }
+    }
+
+    @media (min-width: 1760px) {
+        body.airjournal-article .post-page-wrapper {
+            width: min(1276px, calc(100% - 48px)) !important;
+            max-width: none !important;
+            grid-template-columns: 272px minmax(0, var(--post-card-width)) !important;
+            gap: 36px !important;
+        }
+    }
+
+    .post-toc-card {
+        position: relative;
+        padding: 18px 14px 14px;
+        border: 1px solid var(--air-line);
+        border-radius: var(--air-radius-md, 18px);
+        background: rgba(255, 255, 255, .94);
+        box-shadow: var(--air-shadow-soft);
+    }
+
+    .post-toc-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 2px 12px;
+        padding: 0 4px 14px;
+        border-bottom: 1px solid var(--air-line-soft);
+        color: var(--air-ink);
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: .01em;
+    }
+
+    .post-toc-heading {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .post-toc-title i {
+        color: var(--air-primary);
+        font-size: 13px;
+    }
+
+    .post-toc-progress {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        color: var(--air-soft);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: .01em;
+        white-space: nowrap;
+    }
+
+    .post-toc-progress strong {
+        color: var(--air-primary);
+        font-size: 11.5px;
+    }
+
+    .post-toc-list {
+        max-height: calc(100vh - 206px);
+        margin: 0 -4px;
+        padding: 1px 4px 0;
+        overflow-y: auto;
+        list-style: none;
+        scrollbar-color: #d9e0ec transparent;
+        scrollbar-width: thin;
+    }
+
+    .post-toc-list::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .post-toc-list::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: #d9e0ec;
+    }
+
+    .post-toc-item {
+        margin: 0;
+    }
+
+    .post-toc-item + .post-toc-item {
+        margin-top: 2px;
+    }
+
+    .post-toc-link {
+        position: relative;
+        display: -webkit-box;
+        padding: 8px 11px 8px 14px;
+        border-radius: 10px;
+        color: var(--air-muted);
+        font-size: 13.25px;
+        line-height: 1.5;
+        text-decoration: none;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        transition: color .18s ease, background-color .18s ease;
+    }
+
+    .post-toc-link::before {
+        content: "";
+        position: absolute;
+        top: 7px;
+        bottom: 7px;
+        left: 4px;
+        width: 3px;
+        border-radius: 999px;
+        background: var(--air-primary);
+        opacity: 0;
+        transform: scaleY(.45);
+        transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .post-toc-link.is-active {
+        color: var(--air-ink);
+        background: var(--air-primary-soft);
+        font-weight: 700;
+    }
+
+    .post-toc-link.is-active::before {
+        opacity: 1;
+        transform: scaleY(1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+
+
+    .post-toc-link:hover {
+        color: var(--air-ink);
+        background: var(--air-surface-soft);
+    }
+
+
+    }
+
+    .post-toc-link:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    .post-toc-link:focus-visible {
+        outline: 2px solid rgba(76, 111, 255, .35);
+        outline-offset: 2px;
+    }
+
+    .post-toc-level-3 .post-toc-link {
+        padding-left: 26px;
+        font-size: 12.75px;
+    }
+
+    .post-toc-level-4 .post-toc-link,
+    .post-toc-level-5 .post-toc-link {
+        padding-left: 38px;
+        font-size: 12.25px;
+        color: var(--air-muted);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .post-toc-link {
+            transition: none;
+        }
+
+        .post-toc-link::before {
+            transition: none;
+        }
+    }
+
+    #article-content h1,
+    #article-content h2,
+    #article-content h3,
+    #article-content h4,
+    #article-content h5 {
+        scroll-margin-top: 96px;
+    }
+
+    @media (min-width: 1320px) {
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-card,
+        html[data-blog-theme="dark"] body.airjournal-article .post-reading-nav-card {
+            border-color: var(--air-line) !important;
+            background: var(--air-surface-solid) !important;
+            box-shadow: var(--air-shadow-soft) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-title {
+            border-color: var(--air-line-soft) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-link {
+            background: transparent !important;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-link:hover {
+            color: var(--air-ink) !important;
+            background: var(--air-surface-soft) !important;
+        }
+
+
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-link.is-active {
+            color: var(--air-ink) !important;
+            background: var(--air-primary-soft) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-toc-progress strong,
+        html[data-blog-theme="dark"] body.airjournal-article .post-reading-nav-label {
+            color: var(--air-primary) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-tags,
+        html[data-blog-theme="dark"] body.airjournal-article .post-reading-nav,
+        html[data-blog-theme="dark"] body.airjournal-article .post-info {
+            border-color: var(--air-line) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article #article-content blockquote,
+        html[data-blog-theme="dark"] body.airjournal-article .post-content blockquote {
+            border-color: var(--air-primary) !important;
+            background: var(--air-surface-soft) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-reading-nav-card strong {
+            color: var(--air-ink) !important;
+        }
+
+        html[data-blog-theme="dark"] body.airjournal-article .post-reading-action {
+            border-color: var(--air-line);
+            color: var(--air-muted);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        }
+
+    }
+
+/* ===== pinghsu-post-3.css ===== */
+
+                                #comment-editable {
+                                    min-height: 200px;
+                                    max-height: 300px;
+                                    font-family: var(--blog-font-sans);
+                                    font-size: 16px;
+                                    width: 100%;
+                                    box-sizing: border-box;
+                                    border: 1px solid #4dd0e1;
+                                    border-radius: 10px;
+                                    padding: 15px;
+                                    outline: none;
+                                    overflow-y: auto;
+                                    white-space: pre-wrap;
+                                    text-align: left;
+                                    background: #ffffff;
+                                    transition: height 0.2s ease;
+                                    margin-bottom: 10px;
+                                }
+
+                                #comment-editable:empty:before {
+                                    content: attr(placeholder);
+                                    color: #aaa;
+                                }
+
+                                /* 确保表情内联显示 */
+                                .emoji-inline {
+                                    display: inline-block !important;
+                                    vertical-align: middle !important;
+                                    margin: 0 2px !important;
+                                }
+
+                                /* emoji-size: mobile-32px */
+                                @media (max-width: 768px) {
+                                    .emoji-inline,
+                                    .emoji-item img,
+                                    .comment-content img[src*="/emoji/"] {
+                                        width: 32px !important;
+                                        height: 32px !important;
+                                        object-fit: contain !important;
+                                        display: inline-block !important;
+                                        vertical-align: middle !important;
+                                    }
+                                }
+
+                                /* emoji-size: pc-38px */
+                                @media (min-width: 769px) {
+                                    .emoji-inline,
+                                    .emoji-item img,
+                                    .comment-content img[src*="/emoji/"] {
+                                        width: 38px !important;
+                                        height: 38px !important;
+                                        object-fit: contain !important;
+                                        display: inline-block !important;
+                                        vertical-align: middle !important;
+                                    }
+                                }
+
+/* ===== pinghsu-post-5.css ===== */
+
+    @media (max-width: 768px) {
+        body.airjournal-article #header.air-article-mobile-bound {
+            transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease !important;
+            will-change: transform;
+        }
+
+        body.airjournal-article #header.air-article-mobile-hidden {
+            animation: none !important;
+            transform: translateY(calc(-100% - 2px)) !important;
+            pointer-events: none;
+        }
+
+        body.airjournal-article #header.air-article-mobile-visible {
+            animation: none !important;
+            transform: translateY(0) !important;
+            pointer-events: auto;
+        }
+    }
+
+/* 2026-10-01 排查：「上一篇 / 下一篇」卡片里的日期阅读数浅灰字只有 2.9:1，加深（黑夜保持浅色）；
+   文章信息行里的分类、评论链接手机上只有 22px 高，上下补 3px 点按区域（负外边距抵消，不改排版） */
+body.airjournal-article .post-reading-nav-meta { color: #5f6b7e; }
+html[data-blog-theme="dark"] body.airjournal-article .post-reading-nav-meta { color: #9aa7bd; }
+body.airjournal-article .post-data-item a, body.airjournal-article .post-data > .post-comment-jump { padding-top: 3px; padding-bottom: 3px; margin-top: -3px; margin-bottom: -3px; }
+/* 黑夜：文末版权说明、目录「已读」进度的灰字在深色卡片上只有 4.2~4.5:1，提亮一档 */
+html[data-blog-theme="dark"] body.airjournal-article .post-info,
+html[data-blog-theme="dark"] body.airjournal-article .post-info .copyright-text,
+html[data-blog-theme="dark"] body.airjournal-article .post-toc-progress,
+html[data-blog-theme="dark"] body.airjournal-article .ui.comments .comment .metadata,
+html[data-blog-theme="dark"] body.airjournal-article .ui.comments .comment .metadata .date { color: #a3aec0 !important; }
+/* 手机：文末版权说明原来单行省略（「本站文章除注明转载/出处外，均为本…」读不全），还用 -20px 外边距伸出正文；窄屏改成正常换行、不外伸 */
+@media (max-width: 640px) {
+    body.airjournal-article .post-info { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; white-space: normal !important; }
+    body.airjournal-article .post-info .copyright-text { display: inline !important; white-space: normal !important; overflow: visible !important; }
+}

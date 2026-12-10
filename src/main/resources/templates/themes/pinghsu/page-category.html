@@ -1,54 +1,216 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
-<div th:replace="themes/pinghsu/header::header(${keywords},null)"></div>
-<body>
-<div class="main-content common-page clearfix">
-    <div class="categorys-item">
-        <div class="common-title">
-            <th:block th:text="${type}"/>
-            :
-            <th:block th:text="${keywords}"/>
-        </div>
-        <th:block th:if="${commons.is_empty(articles)}">
-            <div style="padding-left: 15px">
-                <img src="https://niu.hqxiaozou.top/img/404.png">
-                <h2>内容不存在，可能为如下原因导致：</h2>
-                <h2>① 内容地址错误</h2>
-                <h2>② 作者删除了内容。</h2>
-                <h2>如有需要请留言：<a href="https://www.hqxiaozou.top/about">https://www.hqxiaozou.top/about</a></h2>
-            </div>
-        </th:block>
-        <th:block th:unless="${commons.is_empty(articles)}">
-            <div class="post-lists">
-                <div class="post-lists-body">
-                    <th:block th:each="article : ${articles.list}">
-                        <div class="post-list-item">
-                            <div class="post-list-item-container ">
-                                <div class="item-label ">
-                                    <div class="item-title">
-                                        <a th:href="@{'/post/'+${article.articleUrl}}"
-                                           th:text="${article.articleTitle}"></a>
-                                    </div>
-                                    <div class="item-meta clearfix">
-                                        <div th:class="'item-meta-ico '+${commons.show_icon(article.id)} "
-                                             th:style="'background: url('+@{/img/bg-ico.png}+') no-repeat;background-size: 40px auto;'"></div>
-                                        <div class="item-meta-date">发布于
-                                            <th:block th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </th:block>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<div th:replace="~{themes/pinghsu/header::header(${keywords},null)}"></div>
+<link rel="stylesheet" th:href="@{/css/extracted/pinghsu-page-category.css}">
+
+<body class="airjournal-page airjournal-category">
+<div class="cat-page">
+    <div class="cat-container">
+        <!-- Hero -->
+        <header class="cat-hero">
+            <div class="cat-hero-inner">
+                <div class="cat-hero-main">
+                    <div class="cat-hero-copy">
+                        <span class="air-page-kicker" th:text="${type == '搜索'} ? 'SEARCH THE NOTES' : 'FOLLOW A TOPIC'">FOLLOW A TOPIC</span>
+                        <h1 class="cat-hero-title">
+                            <span class="kw" th:text="${type == '搜索' and #strings.isEmpty(keywords)} ? '找一篇手记' : ${keywords}">关键词</span>
+                        </h1>
+                        <p class="cat-hero-sub" th:if="${type == '搜索'}">在博客中搜索相关文章</p>
+                        <p class="cat-hero-sub" th:unless="${type == '搜索'}">沿着一个话题，把好奇心再往前带一点。</p>
+                    </div>
                 </div>
             </div>
-        </th:block>
+        </header>
 
+        <!-- Empty State -->
+        <div class="cat-empty" th:if="${commons.is_empty(articles)}">
+            <div class="cat-empty-img">
+                <img src="/images/error/404.svg"
+                     th:alt="${type == '搜索'} ? '没有搜索结果' : '内容不存在'">
+            </div>
+            <h2 class="cat-empty-title"
+                th:text="${type == '搜索'} ? '没有找到相关文章' : '哎呀，页面不见啦！'">没有找到相关文章</h2>
+            <p class="cat-empty-desc"
+               th:text="${type == '搜索'} ? '当前关键词没有匹配到已发布文章' : '我们找不到您要访问的内容'">
+                当前关键词没有匹配到已发布文章
+            </p>
+            <div class="cat-empty-reasons">
+                <div class="cat-empty-reason">
+                    <span class="cat-empty-reason-num">1</span>
+                    <span th:text="${type == '搜索'} ? '请检查关键词是否有输入错误' : '内容地址可能输入错误，请检查URL'">
+                        请检查关键词是否有输入错误
+                    </span>
+                </div>
+                <div class="cat-empty-reason">
+                    <span class="cat-empty-reason-num">2</span>
+                    <span th:text="${type == '搜索'} ? '可尝试标题、摘要或正文中的其他表达' : '作者可能已经删除了这篇内容'">
+                        可尝试标题、摘要或正文中的其他表达
+                    </span>
+                </div>
+            </div>
+            <div class="cat-empty-btns">
+                <a href="/" class="cat-btn cat-btn-dark">
+                    <i class="fa fa-home"></i>
+                    返回首页
+                </a>
+                <a href="/archives" class="cat-btn cat-btn-ghost">
+                    <i class="fa fa-arrow-left"></i>
+                    浏览文章归档
+                </a>
+            </div>
+        </div>
+
+        <!-- Article Grid -->
+        <div class="cat-grid" th:unless="${commons.is_empty(articles)}">
+            <a th:each="article, stat : ${articles.list}"
+               th:href="@{'/post/'+${article.articleUrl}}"
+               th:class="${article.articleThumbnail != null and article.articleThumbnail != ''} ? 'cat-card' : 'cat-card no-cover'"
+               target="_self">
+                <div class="cat-card-cover" th:if="${article.articleThumbnail != null and article.articleThumbnail != ''}">
+                    <img th:src="${article.articleThumbnailCard}" alt=""
+                         th:attr="loading=${stat.first ? 'eager' : 'lazy'},fetchpriority=${stat.first ? 'high' : null}"
+                         onerror="this.classList.add('is-broken')"/>
+                    <div class="cat-card-cover-overlay"></div>
+                </div>
+                <div class="cat-card-body">
+                    <h2 class="cat-card-title"
+                        th:data-snippet="${article.searchSnippet}"
+                        th:data-summary="${article.articleSummary}"
+                        th:data-title="${article.articleTitle}"
+                        th:text="${article.articleTitle}">
+                        文章标题
+                    </h2>
+                    <p class="cat-card-desc"
+                       th:text="${article.articleSummary}">
+                        文章摘要
+                    </p>
+                    <div class="cat-card-footer">
+                        <span class="cat-card-meta">
+                            <i class="fa fa-calendar-o"></i>
+                            <th:block th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}">2024-01-01</th:block>
+                        </span>
+                        <span class="cat-card-read">
+                            阅读 <i class="fa fa-arrow-right" style="font-size:11px"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="cat-pagination" th:if="${articles.pages > 1}">
+            <a th:classappend="${!articles.hasPreviousPage} ? 'disabled' : ''"
+               class="cat-page-btn"
+               th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}"
+               target="_self" aria-label="上一页">
+                <i class="fa fa-chevron-left" aria-hidden="true"></i>
+            </a>
+
+            <th:block th:if="${articles.pages <= 7}">
+                <a th:each="i : ${#numbers.sequence(1, articles.pages)}"
+                   th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                   class="cat-page-btn"
+                   th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${i})} : @{/{url}/{page}(url=${url},page=${i})}"
+                   target="_self"
+                   th:text="${i}">1</a>
+            </th:block>
+
+            <th:block th:if="${articles.pages > 7}">
+                <th:block th:if="${articles.pageNum <= 3}">
+                    <a th:each="i : ${#numbers.sequence(1, 4)}"
+                       th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                       class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${i})} : @{/{url}/{page}(url=${url},page=${i})}"
+                       target="_self"
+                       th:text="${i}">1</a>
+                    <span class="cat-page-btn ellipsis">...</span>
+                    <a class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.pages})} : @{/{url}/{page}(url=${url},page=${articles.pages})}"
+                       target="_self"
+                       th:text="${articles.pages}">10</a>
+                </th:block>
+
+                <th:block th:if="${articles.pageNum > 3 and articles.pageNum <= articles.pages - 3}">
+                    <a class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=1)} : @{/{url}/{page}(url=${url},page=1)}"
+                       target="_self">1</a>
+                    <span class="cat-page-btn ellipsis">...</span>
+                    <a th:each="i : ${#numbers.sequence(articles.pageNum - 1, articles.pageNum + 1)}"
+                       th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                       class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${i})} : @{/{url}/{page}(url=${url},page=${i})}"
+                       target="_self"
+                       th:text="${i}">5</a>
+                    <span class="cat-page-btn ellipsis">...</span>
+                    <a class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.pages})} : @{/{url}/{page}(url=${url},page=${articles.pages})}"
+                       target="_self"
+                       th:text="${articles.pages}">10</a>
+                </th:block>
+
+                <th:block th:if="${articles.pageNum > articles.pages - 3}">
+                    <a class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=1)} : @{/{url}/{page}(url=${url},page=1)}"
+                       target="_self">1</a>
+                    <span class="cat-page-btn ellipsis">...</span>
+                    <a th:each="i : ${#numbers.sequence(articles.pages - 3, articles.pages)}"
+                       th:classappend="${articles.pageNum == i} ? 'active' : ''"
+                       class="cat-page-btn"
+                       th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${i})} : @{/{url}/{page}(url=${url},page=${i})}"
+                       target="_self"
+                       th:text="${i}">8</a>
+                </th:block>
+            </th:block>
+
+            <a th:classappend="${!articles.hasNextPage} ? 'disabled' : ''"
+               class="cat-page-btn"
+               th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}"
+               target="_self" aria-label="下一页">
+                <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </a>
+        </nav>
     </div>
 </div>
-<div class="lists-navigator clearfix">
-    <div th:replace="admin/module/macros::pageNav(${articles},'←','→',${url})"></div>
-</div>
+
+<!-- 搜索结果关键词高亮：六套主题共用 search-highlight.js -->
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+
+<th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+
+<script type="application/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var scrollButton = document.getElementById('scroll-to-top-btn');
+        if (!scrollButton) return;
+
+        var scrollThreshold = 300;
+
+        function handleScroll() {
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop || 0;
+            if (scrollTop > scrollThreshold) {
+                scrollButton.classList.add('visible');
+            } else {
+                scrollButton.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('scroll', handleScroll, {passive: true});
+        window.addEventListener('resize', handleScroll, {passive: true});
+        window.addEventListener('pageshow', handleScroll);
+        handleScroll();
+
+        scrollButton.onclick = function (e) {
+            e.preventDefault();
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({top: 0, behavior: reduceMotion ? 'auto' : 'smooth'});
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            scrollButton.classList.remove('visible');
+        };
+    });
+</script>
 </body>
-<div th:replace="themes/pinghsu/footer::footer"></div>
+<div th:replace="~{themes/pinghsu/footer::footer}"></div>
 </html>

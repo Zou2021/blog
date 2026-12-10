@@ -1,0 +1,23 @@
+/* paper · Shared workspace proportions with a quiet theme accent. */
+:root {
+    --admin-canvas: #f7f5f1;
+    --admin-surface: #fffefa;
+    --admin-surface-soft: #f2eee7;
+    --admin-surface-muted: #ece7dc;
+    --admin-text: #322d27;
+    --admin-text-body: #514a41;
+    --admin-text-muted: #7a7065;
+    --admin-text-soft: #7a7065;
+    --admin-border: #e2dbcf;
+    --admin-divider: #f2eee7;
+    --admin-primary: #8c5845;
+    --admin-primary-hover: #704130;
+    --admin-primary-soft: #f4eae3;
+    --admin-nav-bg: #2b2b25;
+    --admin-nav-hover: #3b3c31;
+    --admin-nav-divider: #4c4b3e;
+    --admin-nav-active-bg: #504a38;
+    --admin-radius-sm: 12px;
+    --admin-radius-md: 18px;
+    --admin-radius-lg: 24px;
+}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head('归档', null)}"></head>
+<body class="gx-page gx-archives">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<th:block th:replace="~{themes/galaxy/header :: hero('THE STAR ATLAS / 手记索引', '一路探索，皆有迹可循', null)}"></th:block>
+<main class="gx-shell gx-main">
+    <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（类名 archive-index-*） -->
+    <section class="archive-index-list gx-archive gx-archive-wrap" th:if="${not #strings.isEmpty(archivesHtml)}" aria-label="文章归档" th:utext="${archivesHtml}"></section>
+    <section class="gx-card-plain gx-empty" th:if="${#strings.isEmpty(archivesHtml)}"><h2>暂时没有归档</h2><p>文章发布后会在这里按年份和月份自动整理。</p></section>
+</main>
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<script th:src="@{/js/archive-years.js}"></script>
+</body>
+</html>

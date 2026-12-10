@@ -1,0 +1,354 @@
+/* 留言框「图片」上传：按钮、缩略图条、提示（comment-photo-upload.js） */
+
+/* 图片按钮挂在表情包按钮的容器里；容器自带 8px gap，会让它比「表情 → 表情包」
+   多出一截间距。三个按钮都是 40px 方块、紧挨着排，间距统一为 0。 */
+.comment-sticker-host.comment-sticker-host {
+    gap: 0 !important;
+}
+
+/* 与表情、表情包按钮同规格：40px 方块，只放图标 */
+.comment-photo-trigger {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--air-primary);
+    background: transparent;
+    font-family: var(--air-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: none;
+    transition: color .18s ease, background .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comment-photo-trigger i {
+    font-size: 19px;
+}
+
+.comment-photo-trigger:focus-visible {
+    outline: 2px solid rgba(73, 104, 242, .46);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+}
+
+.comment-photo-strip {
+    /* 最多 4 格（已选图片 + 「继续添加」），固定 4 列，手机上也排在一行 */
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 8px 8px 0 0;
+}
+
+.comment-photo-strip[hidden],
+.comment-photo-message[hidden] {
+    display: none !important;
+}
+
+.comment-photo-item,
+.comment-photo-add {
+    position: relative;
+    flex: 0 0 auto;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+}
+
+.comment-photo-item {
+    background: var(--air-line-soft);
+}
+
+/* 全站 .airjournal-article img { height: auto !important } 会把方形缩略图拉变形 */
+.comment-photo-item > img {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.comment-photo-item > img[role="button"] {
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.comment-photo-item.is-processing > img,
+.comment-photo-item.is-uploading > img,
+.comment-photo-item.is-error > img {
+    opacity: .5;
+}
+
+.comment-photo-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, .38);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.comment-photo-item.is-error .comment-photo-status {
+    background: rgba(220, 53, 69, .62);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.comment-photo-remove {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    z-index: 1;
+    display: flex;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--air-surface-solid, #fff);
+    border-radius: 50%;
+    background: rgba(15, 23, 42, .82);
+    color: #fff;
+    font-size: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 手指点的热区比看上去大一圈 */
+.comment-photo-remove::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+}
+
+.comment-photo-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    border: 1.5px dashed var(--air-line);
+    background: transparent;
+    color: var(--air-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.comment-photo-add i {
+    font-size: 15px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .comment-photo-add:hover {
+        border-color: var(--air-primary);
+        color: var(--air-primary);
+    }
+}
+
+.comment-photo-message {
+    margin: 8px 0 0;
+    color: var(--air-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.comment-photo-message.is-error {
+    color: #dc3545;
+}
+
+html[data-blog-theme="dark"] .comment-photo-message.is-error {
+    color: #ff8a94;
+}
+
+@media (max-width: 480px) {
+    .comment-photo-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: 312px;
+        gap: 10px;
+    }
+
+    .comment-photo-item,
+    .comment-photo-add {
+        width: auto;
+        height: auto;
+        aspect-ratio: 1 / 1;
+    }
+
+}
+
+/* 审核通过后在留言列表里的样子。服务端内联的是 max-width: 100%，竖拍照片会铺满整列，
+   这里收到 320px 以内；点开由全站的图片预览放大看原图。 */
+.comment-content img[src*="/comment-img/"] {
+    width: auto !important;
+    height: auto !important;
+    max-width: min(100%, 320px) !important;
+    max-height: 320px !important;
+    object-fit: contain;
+    border-radius: 10px;
+    cursor: zoom-in;
+}
+
+@media (max-width: 480px) {
+    .comment-content img[src*="/comment-img/"] {
+        max-width: min(100%, 240px) !important;
+        max-height: 260px !important;
+    }
+}
+
+/* Published attachments share one layout across guestbook, articles and replies. */
+.comment-content .comment-attachment-group {
+    --comment-attachment-gap: clamp(5px, 1vw, 8px);
+    margin-block: 8px;
+    max-width: 100%;
+    line-height: 0;
+}
+
+.comment-content .comment-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, 30%)), 1fr));
+    gap: var(--comment-attachment-gap);
+    width: 100%;
+    min-width: 0;
+}
+
+.comment-content .comment-photos:is([data-count="2"], [data-count="4"]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.5rem, 40%)), 1fr));
+}
+
+.comment-content .comment-photos[data-count="1"] {
+    display: block;
+    width: fit-content;
+    max-width: min(100%, 420px);
+    margin-inline: auto;
+}
+
+.comment-content:is(.comment-captioned-photo, .comment-photo-only) .comment-photos[data-count="1"] {
+    margin-inline: 0 auto;
+}
+
+.text > .comment-content.comment-photo-only {
+    width: fit-content;
+    max-width: min(100%, calc(420px + 28px));
+    margin-inline: 0 auto;
+}
+
+/* Let the photo determine the bubble width, even when the disclosure needs to wrap. */
+.comment-content.comment-photo-only .comment-ai-note {
+    contain: inline-size;
+    text-align: start;
+}
+
+.comment-content .comment-stickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--comment-attachment-gap);
+}
+
+.comment-attachment-group > .comment-attachment {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Some themes and historical img markup set dimensions with inline or !important declarations. */
+html .comment .text .comment-content .comment-attachment-group .comment-attachment img {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 320px !important;
+    margin: 0 !important;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+html .comment .text .comment-content .comment-photos:not([data-count="1"]) .comment-attachment img {
+    width: 100% !important;
+    max-height: none !important;
+    aspect-ratio: var(--comment-attachment-ratio, 3 / 2);
+    background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+html .comment .text .comment-content .comment-stickers .comment-attachment img {
+    max-width: min(100%, 120px) !important;
+    max-height: 120px !important;
+}
+
+.comment-attachment img[role="button"] {
+    cursor: zoom-in;
+}
+
+.comment-attachment img[role="button"]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+    .comment-content .comment-photos:not([data-count="1"]) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.5rem, 40%)), 1fr));
+    }
+
+    html .comment .text .comment-content .comment-stickers .comment-attachment img {
+        max-width: min(100%, 96px) !important;
+        max-height: 96px !important;
+    }
+}
+
+/* 表情面板第一次打开时一百多张小图逐张下载，网速慢时格子东一个西一个空着（10-08）。
+   每格先垫一块浅色圆角底，图到了（comment-emoji-recent.js 给 img 加 .is-loaded）再撤掉底、淡入。 */
+.emoji-item:has(img:not(.is-loaded)) {
+    border-radius: 8px;
+    background: rgba(127, 140, 170, .16);
+}
+
+.emoji-item img {
+    transition: opacity .2s ease;
+}
+
+.emoji-item img:not(.is-loaded) {
+    opacity: 0;
+}
+
+/* Replies share safe code rendering across themes; long lines scroll within the card. */
+.comment .text pre {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 12px 14px;
+    margin: 12px 0;
+    border: 1px solid var(--air-border, #dce2d9);
+    border-radius: 10px;
+    background: var(--air-bg, #f5f6f3);
+    color: inherit;
+    font: 13px/1.65 SFMono-Regular, Consolas, monospace;
+    white-space: pre;
+    overflow-wrap: normal;
+    tab-size: 4;
+}
+.comment .text pre code { display: block; white-space: inherit; color: inherit; background: none; padding: 0; }

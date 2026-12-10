@@ -4,10 +4,11 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
+import java.io.Serializable;
 import java.util.Date;
 
 @TableName("mayday_article")
-public class Article {
+public class Article implements Serializable {
     private Integer id;
     private Integer userId;
 
@@ -36,6 +37,15 @@ public class Article {
     private String articleUrl;
 
     private Long articleViews;
+
+    /**
+     * 搜索结果摘要。不是数据库列，只在关键词搜索时由服务端计算后填入，
+     * 供搜索页直接渲染，避免把整篇正文发到浏览器再由前端截取。
+     */
+    private transient String searchSnippet;
+    private transient long searchTotal;
+    public long getSearchTotal() { return searchTotal; }
+    public void setSearchTotal(long searchTotal) { this.searchTotal = searchTotal; }
 
     public Integer getId() {
         return id;
@@ -101,6 +111,14 @@ public class Article {
         this.articleThumbnail = articleThumbnail == null ? null : articleThumbnail.trim();
     }
 
+    /**
+     * 卡片列表（分类、标签、搜索页）展示用的封面：七牛封面换成首页同款 720 宽 webp 缩略图，
+     * 原图单张 1~3.7 MB，一页 12 张就是 10~20 MB。非七牛的外链原样返回。只用于渲染，不入库。
+     */
+    public String getArticleThumbnailCard() {
+        return com.zou.blog.util.QiniuImageUrlUtil.homeThumbnail(articleThumbnail);
+    }
+
     public String getArticleTitle() {
         return articleTitle;
     }
@@ -155,5 +173,13 @@ public class Article {
 
     public void setArticleViews(Long articleViews) {
         this.articleViews = articleViews;
+    }
+
+    public String getSearchSnippet() {
+        return searchSnippet;
+    }
+
+    public void setSearchSnippet(String searchSnippet) {
+        this.searchSnippet = searchSnippet;
     }
 }

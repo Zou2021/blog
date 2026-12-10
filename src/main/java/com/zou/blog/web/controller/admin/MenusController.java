@@ -61,20 +61,18 @@ public class MenusController extends BaseController {
 			} else {
 				menuService.edit(menu);
 			}
-			MaydayConst.MENUS.clear();
-			MaydayConst.MENUS = menuService.findMenus();
+			MaydayConst.replaceMenus(menuService.findMenus());
 		} catch (Exception e) {
 			log.error(e.getMessage());
 		}
 		return "redirect:/admin/menus";
 	}
 
-	@GetMapping("/remove")
+	@PostMapping("/remove")
 	public String remove(@RequestParam(value = "menuId") Integer menuId) {
 		try {
 			menuService.remove(menuId);
-			MaydayConst.MENUS.clear();
-			MaydayConst.MENUS = menuService.findMenus();
+			MaydayConst.replaceMenus(menuService.findMenus());
 		} catch (Exception e) {
 			log.error(e.getMessage());
 		}

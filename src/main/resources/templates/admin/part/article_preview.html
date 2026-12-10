@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:with="previewTheme=${blogTheme ?: 'pinghsu'}, previewPrefix=${previewTheme == 'firefly' or previewTheme == 'journal' ? 'ff' : (previewTheme == 'paper' ? 'pp' : (previewTheme == 'pictorial' ? 'pc' : (previewTheme == 'bento' ? 'bt' : 'gx')))}">
+<head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="robots" content="noindex"/>
+    <link rel="stylesheet" th:href="@{/css/site-design-tokens.css}">
+    <title>发布预览</title>
+    <!-- Legacy reading base. Pinghsu preserves its published cascade exactly; other themes
+         deliberately load their own presentation only after this base has finished. -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/manster.css}"/>
+    <link rel="stylesheet" th:href="@{/css/semantic-subset.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/fontawesome-subset.css}">
+    <link rel="stylesheet" th:href="@{/css/hljs/github.min.css}">
+    <link th:href="@{/source/pinghsu/source/style.min.css}" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/airjournal.css}">
+    <link rel="stylesheet" th:href="@{/fonts/lxgw-wenkai-screen/lxgwwenkaiscreen.css(v=site-20260924a)}">
+    <link rel="stylesheet" th:href="@{/css/blog-fonts.css}">
+    <link rel="stylesheet" th:href="@{/css/focus-reset.css}">
+    <link rel="stylesheet" th:href="@{/css/blog-responsive.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/pinghsu/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/shared/experience.css}">
+    <th:block th:if="${previewTheme == 'pinghsu'}">
+        <th:block th:replace="~{components/head :: refresh}"></th:block>
+    </th:block>
+    <link rel="stylesheet" th:href="@{/css/hljs/atom-one-dark.min.css}">
+    <link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+    <link rel="stylesheet" th:href="@{/css/comment-overlays.css}">
+    <link rel="stylesheet" th:href="@{/css/extracted/pinghsu-post-head.css}">
+    <link rel="stylesheet" th:href="@{/css/airjournal.css}">
+    <link rel="stylesheet" th:href="@{/css/extracted/pinghsu-post-body.css}">
+    <link rel="stylesheet" th:href="@{/css/comment-photo.css}">
+    <link rel="stylesheet" th:href="@{/css/themes/pinghsu/theme.css}">
+    <th:block th:unless="${previewTheme == 'pinghsu'}">
+        <link rel="stylesheet" th:href="@{/css/themes/shared/components.css}">
+        <link rel="stylesheet" th:href="@{/css/themes/{t}/theme.css(t=${previewTheme})}">
+        <th:block th:replace="~{components/head :: refresh}"></th:block>
+    </th:block>
+    <link rel="stylesheet" th:href="@{/css/extracted/part-article_preview.css}">
+    <script>
+        // 与前台 header 同一个主题键：博主在前台切到深色，预览也是深色。
+        (function () {
+            var theme = null;
+            try {
+                theme = window.localStorage.getItem('blog-color-theme');
+            } catch (ignored) {
+                theme = null;
+            }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? 'dark' : 'light';
+            }
+            // The live frame follows the editor even when storage is unavailable or its
+            // color mode changes without a reload. A directly opened frame keeps its own preference.
+            try {
+                if (window.parent !== window) {
+                    var parentRoot = window.parent.document.documentElement;
+                    var followParent = function () {
+                        var mode = parentRoot.getAttribute('data-blog-theme');
+                        if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-blog-theme', mode);
+                    };
+                    var parentTheme = parentRoot.getAttribute('data-blog-theme');
+                    if (parentTheme === 'light' || parentTheme === 'dark') theme = parentTheme;
+                    new MutationObserver(followParent).observe(parentRoot, {attributes: true, attributeFilter: ['data-blog-theme']});
+                }
+            } catch (ignored) { /* Standalone or cross-origin parent: keep the local preference. */ }
+            document.documentElement.setAttribute('data-blog-theme', theme);
+        })();
+    </script>
+    <script th:src="@{/js/article-math.js}" defer></script>
+</head>
+<body class="article-preview-frame"
+      th:classappend="${previewTheme == 'pinghsu' ? 'airjournal-page airjournal-article' : previewPrefix + '-page ' + previewPrefix + '-article'}">
+<article class="main-content"
+         th:classappend="${previewTheme == 'pinghsu' ? 'page-page air-article-card' : (previewTheme == 'firefly' or previewTheme == 'journal' ? 'ff-card ff-article-card' : (previewTheme == 'paper' ? 'pp-article-main' : (previewTheme == 'pictorial' ? 'pc-post-main' : (previewTheme == 'bento' ? 'bt-span-8 bt-post-column' : 'gx-post-main'))))}">
+    <div class="preview-article-inner" th:classappend="${previewTheme == 'pinghsu' ? 'post-main' : (previewTheme == 'bento' ? 'bt-tile bt-reading' : (previewTheme == 'galaxy' ? 'gx-reading' : ''))}">
+        <div class="preview-article-head" th:classappend="${previewTheme == 'pinghsu' ? 'post-header' : previewPrefix + '-prose'}">
+            <h1 class="post-title"><a id="previewTitle" href="javascript:void(0)">未命名文章</a></h1>
+        </div>
+        <div id="post-content" class="post-content" th:classappend="${previewTheme != 'pinghsu'} ? ${previewPrefix + '-prose'}">
+            <div id="article-content-wrapper">
+                <div id="article-content" class="article-content-full">
+                    <p class="article-preview-empty">在左侧编辑器输入正文，这里会实时显示发布后的样子。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+</body>
+</html>

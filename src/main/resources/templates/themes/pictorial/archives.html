@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/pictorial/header :: head('归档', null)}"></head>
+<body class="pc-page pc-archives">
+<th:block th:replace="~{themes/pictorial/header :: sidebar}"></th:block>
+
+<main class="pc-content">
+    <header class="pc-page-head">
+        <span class="pc-kicker">THE COMPLETE ARCHIVE / 全部记录</span>
+        <h1 class="pc-page-title">时间里的<br><span class="pc-blue">技术切片。</span></h1>
+        <p class="pc-page-lead">每一次实践，都在这里留下一个坐标。按年份展开，重新发现值得读的内容。</p>
+    </header>
+    <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（类名 archive-index-*），这里排成时间线 -->
+    <section class="archive-index-list pc-timeline" th:if="${not #strings.isEmpty(archivesHtml)}" aria-label="文章归档" th:utext="${archivesHtml}"></section>
+    <section class="pc-empty" th:if="${#strings.isEmpty(archivesHtml)}">
+        <h2>暂时没有归档</h2><p>文章发布后会在这里按年份和月份自动整理。</p>
+    </section>
+    <th:block th:replace="~{themes/pictorial/footer :: footer}"></th:block>
+</main>
+
+<script th:src="@{/js/archive-years.js}"></script>
+</body>
+</html>

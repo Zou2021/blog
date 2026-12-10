@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/pictorial/header :: head('留言', null)}"></head>
+<body class="pc-page pc-guestbook">
+<th:block th:replace="~{themes/pictorial/header :: sidebar}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<main class="pc-content">
+    <header class="pc-page-head">
+        <span class="pc-kicker">OPEN CONVERSATIONS / 自由交流</span>
+        <h1 class="pc-page-title">留个<span class="pc-blue">回声。</span></h1>
+        <p class="pc-page-lead">每个不同的声音，都让这里更有意思。已有 <b th:text="${commentCount}">0</b> 条留言。</p>
+        <a class="pc-btn pc-btn-primary pc-guestbook-write" href="#comment-form">写下你的想法 ↗</a>
+    </header>
+
+    <th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block>
+
+    <section class="pc-guestbook-grid">
+        <div class="pc-guestbook-main main-content">
+            <th:block th:replace="~{components/comments :: commentForm(1, 'about')}"></th:block>
+            <div id="comment-container" class="pc-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: guestbookCommentList}"></th:block>
+                </div>
+            </div>
+        </div>
+        <aside class="pc-guestbook-side">
+            <section class="pc-panel pc-panel-video">
+                <th:block th:replace="~{components/guestbook :: videoCard}"></th:block>
+            </section>
+            <section class="pc-panel">
+                <h3 class="pc-panel-title">我的入口</h3>
+                <th:block th:replace="~{components/guestbook :: personalLinks}"></th:block>
+            </section>
+            <section class="pc-panel">
+                <h3 class="pc-panel-title">本站</h3>
+                <th:block th:replace="~{components/guestbook :: siteInfo}"></th:block>
+            </section>
+        </aside>
+    </section>
+
+    <th:block th:replace="~{themes/pictorial/footer :: footer}"></th:block>
+</main>
+
+<th:block th:replace="~{components/guestbook :: guestbookScripts}"></th:block>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+</body>
+</html>

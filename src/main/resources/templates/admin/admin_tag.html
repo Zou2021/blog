@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
-<div th:replace="admin/module/macros :: head('标签管理')"></div>
-<body class="app sidebar-mini rtl">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('标签管理')}"></div>
+<body class="app sidebar-mini rtl admin-taxonomy-page admin-tag-page">
 	<main class="app-content">
-	<div th:replace="admin/module/macros :: header"></div>
-	<div th:replace="admin/module/macros :: sidebar"></div>
-	<div class="app-title">
+	<div th:replace="~{admin/module/macros :: header}"></div>
+	<div th:replace="~{admin/module/macros :: sidebar}"></div>
+	<div class="app-title" id="admin-page-title" tabindex="-1">
 		<div>
-			<h1>标签</h1>
+			<p class="admin-page-kicker">内容整理</p>
+            <h1><i class="fa fa-tags"></i> 标签</h1>
+            <p>让相关的想法，通过标签彼此连接。</p>
 		</div>
-		<ul class="app-breadcrumb breadcrumb">
-			<li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
-			<li class="breadcrumb-item"><a href="/admin/tag">标签</a></li>
-		</ul>
 	</div>
 	<div class="row">
 		<div class="col-md-12">
+			<div class="alert alert-success" role="status" th:if="${message}" th:text="${message}"></div>
+			<div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
 			<div class="tile">
 				<div class="row">
-					<div class="col-lg-5">
+					<div class="col-lg-5 col-xl-4">
 						<th:block th:if="${tag} == null ">
 							<h4 class="tile-title">添加标签</h4>
 						</th:block>
@@ -29,35 +29,39 @@
 							<input type="hidden" name="tagId" id="tagid"
 								th:value="${tag!=null ? tag.tagId :''}">
 							<div class="form-group">
-								<label class="col-form-label" for="inputDefault">*名称<span
+								<label class="col-form-label" for="tagName">*名称<span
 									data-toggle="tooltip" data-placement="top" title="*页面上所显示的名称"
 									style="cursor: pointer"> <i
-										class="fa fa-question-circle" aria-hidden="true"></i></label> <input
-									class="form-control" id="inputDefault"
+										class="fa fa-question-circle" aria-hidden="true"></i></span></label> <input
+									class="form-control" id="tagName"
 									th:value="${tag != null ? tag.tagName : ''}" name="tagName"
 									type="text">
 							</div>
 							<div class="form-group">
-								<label class="col-form-label" for="inputDefault">*路径名称<span
+								<label class="col-form-label" for="tagUrl">*路径名称<span
 									data-toggle="tooltip" data-placement="top" title="*这是文章路径上显示的名称，最好为英文 "
 									style="cursor: pointer"> <i
-										class="fa fa-question-circle" aria-hidden="true"></i></label> <input
-									class="form-control" id="inputDefault"
+										class="fa fa-question-circle" aria-hidden="true"></i></span></label> <input
+									class="form-control" id="tagUrl"
 									th:value="${tag != null ? tag.tagUrl : ''}" type="text"
 									name="tagUrl">
 							</div>
 							<div class="tile-footer">
-								<button class="btn btn-sm btn-outline-primary" type="submit">保存标签</button>
+								<button class="btn btn-sm btn-primary" type="submit">保存标签</button>
 								<th:block th:if="${tag} != null">
 									<a class="btn btn-sm btn-outline-info" href="/admin/tag">返回添加</a>
 								</th:block>
 							</div>
 						</form>
 					</div>
-					<div class="col-lg-7">
-						<h4 class="tile-title">所有标签</h4>
+					<div class="col-lg-7 col-xl-8">
+						<div class="admin-list-head">
+							<h4 class="tile-title">所有标签 <span class="admin-filter-count" th:text="${#lists.size(tags)}">0</span></h4>
+							<input type="search" class="form-control form-control-sm admin-list-filter" placeholder="筛选标签"
+								   aria-label="筛选标签" data-filter-target="#tagTable" data-filter-empty="没有匹配的标签">
+						</div>
 						<div class="table-responsive">
-							<table class="table">
+							<table class="table" id="tagTable">
 								<thead>
 									<tr>
 										<th>名称</th>
@@ -72,7 +76,7 @@
 										<td><a class="btn btn-sm btn-outline-primary"
 											th:href="@{/admin/tag/edit(tagId=${tag.tagId})}">修改</a>
 											<button class="btn btn-sm btn-outline-danger"
-												th:onclick="'javascript:showModel('+${tag.tagId}+')'">删除</button>
+												th:attr="data-name=${tag.tagName}" th:onclick="'javascript:showModel('+${tag.tagId}+', this)'">删除</button>
 										</td>
 									</tr>
 								</tbody>
@@ -86,18 +90,18 @@
 	</div>
 	</main>
 	<!-- 删除确认弹出层 -->
-	<div th:replace="admin/module/macros :: remove"></div>
-	<div th:replace="admin/module/macros :: comm"></div>
-	<div th:replace="admin/module/macros :: bootstrapValidator"></div>
+	<div th:replace="~{admin/module/macros :: remove}"></div>
+	<div th:replace="~{admin/module/macros :: comm}"></div>
+	<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
 	<script type="text/javascript">
 	$(function(){
 		$("form").bootstrapValidator({
 			message: 'This value is not valid',
-           　		feedbackIcons: {
-               　　　　　　　　valid: 'glyphicon glyphicon-ok',
-               　　　　　　　　invalid: 'glyphicon glyphicon-remove',
-               　　　　　　　　validating: 'glyphicon glyphicon-refresh'
-           　　　　　　　　   },
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
             fields: {
             	tagName: {
                    message: '名称验证失败',
@@ -118,14 +122,17 @@
            }
 		});
 	});
-		function showModel(tagId) {
-			$("#tagid").val(tagId);
-			console.log($("#tagid"));
+		// 要删除的 id 单独记着：以前写进左边表单的隐藏 tagId，点了删除又取消、再「保存」会把那一条覆盖掉
+		var pendingRemoveId = null;
+		function showModel(tagId, button) {
+			pendingRemoveId = tagId;
+			var name = button && button.getAttribute('data-name');
+			$('#removeModal .modal-body').text(name ? '确定要删除标签「' + name + '」吗？此操作不可撤销。' : '您确定要删除吗？(不可逆)');
 			$("#removeModal").modal();
 		}
 		function remove() {
-			window.location.href = "/admin/tag/remove?tagId="
-					+ $("#tagid").val();
+			if (pendingRemoveId == null) return;
+			submitCsrfPost("/admin/tag/remove", {tagId: pendingRemoveId});
 		}
 	</script>
 </body>

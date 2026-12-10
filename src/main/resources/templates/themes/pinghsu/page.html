@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div th:replace="themes/pinghsu/header::header(${article.articleTitle},${article.tagsName})"></div>
-<body>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{themes/pinghsu/header::header(${article.articleTitle},${article.tagsName})}"></div>
+<body class="airjournal-page airjournal-custom-page">
 <article class="main-content page-page" >
     <div class="post-header">
+        <span class="air-page-kicker">A PAGE FROM MY NOTEBOOK</span>
         <h1 class="post-title" itemprop="name headline" th:text="${article.articleTitle}"></h1>
         <div class="post-data">
             <time th:datetime="${#dates.format(article.articleNewstime,'yyyy/MM/dd HH:mm:ss')}" itemprop="datePublished" th:text="'发布于 '+ ${#dates.format(article.articleNewstime,'yyyy/MM/dd HH:mm:ss')}"></time>
         </div>
     </div>
-    <div id="post-content" class="post-content" th:utext="${article.articleContent}"/></div>
-<div id="vcomments"></div>
+    <div id="post-content" class="post-content" th:utext="${article.articleContent}"></div>
+<div class="page-comment-entry" th:if="${article.articleComment == 0}">
+    <a th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'">查看评论与留言</a>
+</div>
 </article>
-<div th:replace="admin/module/macros :: comment"></div> 
-<div th:replace="themes/pinghsu/footer :: footer"></div> 
+<div th:replace="~{themes/pinghsu/footer :: footer}"></div> 
 </body>
 </html>

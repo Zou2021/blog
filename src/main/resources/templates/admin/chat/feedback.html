@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/module/macros :: head('Chat 管理')}"></head>
+<body class="app sidebar-mini rtl">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css">
+<link rel="stylesheet" th:href="@{/css/admin-modules/chat-feedback.css}">
+<link rel="stylesheet" th:href="@{/css/admin-modules/workspace.css}">
+<div th:replace="~{admin/module/macros :: header}"></div>
+<div th:replace="~{admin/module/macros :: sidebar}"></div>
+<main class="app-content"><div id="app" class="module-workspace" v-cloak>
+
+                <div class="page-header">
+                    <h1>用户反馈</h1>
+                </div>
+
+                <div class="search-box">
+                    <div class="search-input-wrapper">
+                        <el-input v-model="searchKeyword" placeholder="搜索反馈内容" clearable @clear="handleSearch">
+                            <el-button slot="append" icon="el-icon-search" @click="handleSearch"></el-button>
+                        </el-input>
+                    </div>
+                    <el-select v-model="filterStatus" placeholder="全部状态" clearable style="width: 150px; margin-right: 10px;" @change="handleFilterChange">
+                        <el-option label="全部" value=""></el-option>
+                        <el-option label="待处理" value="待处理"></el-option>
+                        <el-option label="已处理" value="已处理"></el-option>
+                        <el-option label="无法复现" value="无法复现"></el-option>
+                    </el-select>
+                </div>
+
+                <section class="table-container records-panel" aria-label="反馈记录">
+                    <header class="records-heading"><h2>反馈记录 <span v-if="!listError && !loading">{{ total }}</span></h2>
+                        <button type="button" class="records-reload" @click="loadFeedbackList" :disabled="loading"><i class="el-icon-refresh" aria-hidden="true"></i>刷新</button>
+                    </header>
+                    <p v-if="listError" class="records-status" role="alert">记录未能加载。请点击刷新重试。</p>
+                    <el-table v-if="!compactRecords && !listError" :data="feedbackList" v-loading="loading" border style="width: 100%">
+                        <el-table-column prop="id" label="ID" width="60"></el-table-column>
+                        <el-table-column label="用户" width="120">
+                            <template slot-scope="scope">
+                                <div>{{ scope.row.nickname || scope.row.username || '未知用户' }}</div>
+                                <div style="font-size: 12px; color: #909399;">ID: {{ scope.row.userId }}</div>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="反馈内容" min-width="250">
+                            <template slot-scope="scope">
+                                <el-tooltip :content="scope.row.content" placement="top" effect="light">
+                                    <div class="feedback-content">{{ scope.row.content }}</div>
+                                </el-tooltip>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="状态" width="100">
+                            <template slot-scope="scope">
+                                <span class="status-tag" :class="getStatusClass(scope.row.status)">
+                                    {{ scope.row.status }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="提交时间" width="160">
+                            <template slot-scope="scope">
+                                {{ formatDateTime(scope.row.createTime) }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="处理时间" width="160">
+                            <template slot-scope="scope">
+                                {{ formatDateTime(scope.row.handleTime) || '-' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column label="操作" width="200" fixed="right">
+                            <template slot-scope="{row}">
+                                <button type="button" class="record-inspect" @click="inspectedRecord=row">详情</button>
+                                <th:block th:replace="~{admin/chat/record-actions :: feedback}"></th:block>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <div v-if="compactRecords && !listError" class="record-list" :aria-busy="String(loading)">
+                        <p v-if="loading" class="records-status" role="status">正在加载记录…</p>
+                        <p v-else-if="!feedbackList.length" class="records-status">当前条件下没有记录。</p>
+                        <details v-for="row in feedbackList" :key="row.id" v-show="!loading" class="record-entry">
+                            <summary><span><strong>{{ row.content || '反馈' }}</strong><small>{{ row.status }}</small></span><i class="el-icon-arrow-down" aria-hidden="true"></i></summary>
+                            <th:block th:replace="~{admin/chat/record-details :: feedback}"></th:block>
+                            <div class="record-actions"><th:block th:replace="~{admin/chat/record-actions :: feedback}"></th:block></div>
+                        </details>
+                    </div>
+
+                    <div style="margin-top: 20px; text-align: right;">
+                        <el-pagination
+                                background
+                                @current-change="handlePageChange"
+                                :current-page="currentPage"
+                                :page-size="pageSize"
+                                :total="total"
+                                layout="total, prev, pager, next">
+                        </el-pagination>
+                    </div>
+                </section>
+                <el-drawer :visible="!!inspectedRecord" title="反馈详情" size="min(28rem, 90vw)" @close="inspectedRecord=null" custom-class="record-drawer">
+                    <template v-for="row in (inspectedRecord ? [inspectedRecord] : [])">
+                        <th:block th:replace="~{admin/chat/record-details :: feedback}"></th:block>
+                    </template>
+                </el-drawer>
+
+
+
+</div></main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/js/admin-modules/request.js}"></script>
+<script th:src="@{/js/admin-modules/records.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            mixins: [window.adminRecordView],
+            data: {
+                feedbackList: [],
+                loading: false,
+                filterStatus: '',
+                searchKeyword: '',
+                currentPage: 1,
+                pageSize: 10,
+                total: 0,
+                sidebarOpen: false
+            },
+            mounted() {
+                this.loadFeedbackList();
+            },
+            methods: {
+                loadFeedbackList() {
+                    this.loading = true;
+                    const params = new URLSearchParams();
+                    params.append('page', this.currentPage);
+                    params.append('size', this.pageSize);
+                    if (this.filterStatus) {
+                        params.append('status', this.filterStatus);
+                    }
+                    if (this.searchKeyword) {
+                        params.append('keyword', this.searchKeyword);
+                    }
+
+                    const version = ++this.listRequest;
+                    this.listError = false;
+                    managedFetch('/admin/chat/api/feedback/list?' + params).then(res => res.json()).then(data => {
+                        if (version !== this.listRequest) return;
+                        if (data.code === 401) {
+                            location.href = '/admin/login?returnTo=' + encodeURIComponent('/admin/chat/feedback');
+                            return;
+                        }
+                        if (data.code !== 200 || !Array.isArray(data.data?.records)) throw new Error('反馈加载失败');
+                        this.feedbackList = data.data.records;
+                        this.total = data.data.total;
+                    }).catch(() => { if (version === this.listRequest) this.listError = true; })
+                        .finally(() => { if (version === this.listRequest) this.loading = false; });
+                },
+                handleFilterChange() {
+                    this.currentPage = 1;
+                    this.loadFeedbackList();
+                },
+                handleSearch() {
+                    this.currentPage = 1;
+                    this.loadFeedbackList();
+                },
+                handlePageChange(page) {
+                    this.currentPage = page;
+                    this.loadFeedbackList();
+                },
+                handleStatus(row, status) {
+                    const statusText = status === '已处理' ? '标记为已处理' : status === '无法复现' ? '标记为无法复现' : '重置为待处理';
+                    this.$confirm(`确定要${statusText}吗？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        managedFetch(`/admin/chat/api/feedback/${row.id}/status`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: status })
+                        })
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data.code === 200) {
+                                    this.$message.success('状态更新成功');
+                                    this.loadFeedbackList();
+                                } else {
+                                    this.$message.error(data.message || '更新失败');
+                                }
+                            })
+                            .catch(err => {
+                                console.error('更新状态失败:', err);
+                                this.$message.error('更新失败');
+                            });
+                    });
+                },
+                getStatusClass(status) {
+                    switch (status) {
+                        case '待处理': return 'pending';
+                        case '已处理': return 'handled';
+                        case '无法复现': return 'cannot-reproduce';
+                        default: return 'pending';
+                    }
+                },
+                formatDateTime(dateTime) {
+                    if (!dateTime) return '';
+                    const date = new Date(dateTime);
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    const hours = String(date.getHours()).padStart(2, '0');
+                    const minutes = String(date.getMinutes()).padStart(2, '0');
+                    return `${year}-${month}-${day} ${hours}:${minutes}`;
+                },
+                toggleSidebar() {
+                    this.sidebarOpen = !this.sidebarOpen;
+                },
+                closeSidebar() {
+                    this.sidebarOpen = false;
+                },
+            }
+        });
+    </script>
+
+</body></html>

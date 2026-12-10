@@ -27,7 +27,7 @@ public class OptionsServiceImpl implements OptionsService {
 	@Override
 	@CacheEvict(value = ARTICLES_CACHE_NAME, allEntries = true, beforeInvocation = true)
 	public void save(Map<String, String> map) throws Exception {
-		if (!map.isEmpty() && null != map) {
+		if (map != null && !map.isEmpty()) {
 			map.forEach((k, v) -> saveOption(k, v));
 		}
 	}
@@ -44,7 +44,7 @@ public class OptionsServiceImpl implements OptionsService {
 			Criteria criterion = example.createCriteria();
 			criterion.andOptionNameEqualTo(key);
 			List<Options> list = optionsMapper.selectByExample(example);
-			if (list.size() == 0 || list == null) {
+			if (list == null || list.isEmpty()) {
 				Options option = new Options();
 				option.setOptionName(key);
 				option.setOptionValue(value);

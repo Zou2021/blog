@@ -1,0 +1,156 @@
+
+        /* ==========================================================
+           移动端点击反馈统一处理
+           -webkit-tap-highlight-color 可继承，在 html 上声明一次即可覆盖
+           页面内全部后代元素，不改动任何元素自身的背景色。
+           ========================================================== */
+        html {
+            -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, Segoe UI,
+            Roboto, Helvetica Neue, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .errorPage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: url("https://api.dujin.org/bing/1366.php") no-repeat center center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .backColor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .main-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .infos {
+            text-align: center;
+            color: #fff;
+            z-index: 3;
+        }
+
+        .infos-h1 {
+            margin: 0;
+            font-size: 10vw;
+            line-height: 1;
+        }
+
+        .infos-h1 h1 {
+            font-weight: 200;
+        }
+
+        .infos-h2 {
+            font-size: 5vw;
+            margin-top: 2vh;
+        }
+
+        .footer {
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+            left: 1rem;
+            z-index: 9999;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .footer a {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+
+        }
+
+        .home-link, .back-link {
+            display: inline-block;
+            margin: 0 15px;
+            color: #fff;
+            font-size: 5vw;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+
+
+        .home-link:hover,
+.back-link:hover {
+            color: #7a8d85;
+            transform: scale(1.1);
+        }
+
+
+        }
+
+        @media (max-width: 768px) {
+            .infos-h1 h1 {
+                font-size: 15vw;
+            }
+
+            .infos-h2 {
+                font-size: 7vw;
+            }
+
+            .home-link, .back-link {
+                font-size: 7vw;
+                margin: 0 10px;
+            }
+
+            .footer {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .infos-h1 h1 {
+                font-size: 20vw;
+            }
+
+            .infos-h2 {
+                font-size: 8vw;
+            }
+
+            .home-link, .back-link {
+                font-size: 8vw;
+                margin: 0 8px;
+            }
+        }

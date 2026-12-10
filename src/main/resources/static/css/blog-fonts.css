@@ -1,0 +1,160 @@
+/*
+ * Global blog typography.
+ *
+ * Body copy: LXGW WenKai Screen (SIL OFL 1.1)
+ * Display and UI: Inter (SIL OFL 1.1)
+ * Code: JetBrains Mono (SIL OFL 1.1)
+ *
+ * License texts are stored beside each self-hosted font under /fonts/.
+ */
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/InterVariable-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    /* 只保留拉丁与通用标点：完整 Inter 覆盖 2852 个码点（含西里尔、希腊、
+       大量符号），352 KB；站点是中文为主，这些几乎用不到。缺字形会顺着
+       字体栈回落到 PingFang/系统字体，不会出现豆腐块。 */
+    unicode-range: U+0000-00FF, U+0100-017F, U+2000-206F, U+2122, U+2190-2193, U+20AC, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    --blog-font-body: "LXGW WenKai Screen", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --blog-font-title: "Noto Sans SC", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --blog-font-code: "JetBrains Mono", "Fira Code", Consolas, "LXGW WenKai Screen", monospace;
+
+    /* Compatibility aliases used by the existing theme and standalone pages. */
+    --blog-font-sans: var(--blog-font-body);
+    --air-font: var(--blog-font-body);
+    --font-chinese: var(--blog-font-body);
+    --font-display: var(--blog-font-title);
+    --font-en: var(--blog-font-title);
+}
+
+html,
+html body {
+    font-family: var(--blog-font-body) !important;
+}
+
+/* Long-form reading surfaces keep the warmer WenKai voice. */
+html body .post-content,
+html body .home-post-content,
+html body .archive-index-entry-title,
+html body .comment-content,
+html body .ui.comments .text,
+html body .ui.comments .text p,
+html body .comment-input-div,
+html body #comment-editable,
+html body textarea {
+    font-family: var(--blog-font-body) !important;
+}
+
+/* Headings, navigation and compact interface text use the sharper Inter layer. */
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6,
+html body .post-title,
+html body .home-post-title,
+html body .ui.header,
+html body .navbar-logo,
+html body .navbar-menu,
+html body .navbar-menu a,
+html body .navbar-mobile-menu,
+html body .navbar-mobile-menu a,
+html body .post-toc-left,
+html body .archive-index-year-summary,
+html body .archive-index-month-head,
+html body .post-meta,
+html body .home-post-meta,
+html body .ui.comments .author,
+html body .ui.comments .metadata,
+html body .ui.comments .actions,
+html body .ui,
+html body .ui.menu .item,
+html body .ui.list .item,
+html body .ui.form .field > label,
+html body .ui.button,
+html body button,
+html body input,
+html body select,
+html body time {
+    font-family: var(--blog-font-title) !important;
+}
+
+html body .post-title,
+html body .home-post-title,
+html body h1 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6 {
+    letter-spacing: -0.012em;
+}
+
+code,
+pre,
+kbd,
+samp,
+.hljs,
+.hljs * {
+    font-family: var(--blog-font-code) !important;
+    font-variant-ligatures: contextual;
+}
+
+/* ==========================================================================
+   移动端点击反馈统一处理
+   --------------------------------------------------------------------------
+   -webkit-tap-highlight-color 是可继承属性，在 html 上声明一次即可覆盖页面内
+   全部后代元素（按钮、链接、图标、导航、卡片、列表项……），无需逐个列举选择器，
+   也不会改动任何元素自身的背景色。
+
+   这里只关掉浏览器在触摸时额外叠加的那层高亮蒙版，不涉及：
+     - 元素本身的 background / background-color
+     - ::selection 文本选中
+     - :disabled 禁用态
+     - :focus-visible 键盘焦点提示（无障碍必需，刻意保留）
+   桌面端不受影响：该属性只作用于触摸产生的点击高亮。
+   ========================================================================== */
+html {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* One weight within each heading, including mixed Chinese/Latin title text.
+   Reading paragraphs and intentional prose emphasis retain their hierarchy. */
+html body :is(h1, h2, h3, h4, h5, h6, .home-post-title, .post-title,
+    .ff-post-title, .pp-cover-title, .pp-entry-title, .pc-card-title,
+    .bt-post-title, .gx-card-title, .archive-index-entry-title) {
+    font-weight: 700 !important;
+}
+html body :is(.home-post-title, .post-title, .ff-post-title, .pp-cover-title,
+    .pp-entry-title, .pc-card-title, .bt-post-title, .gx-card-title)
+    :is(a, span, em, strong, b, mark) {
+    font-family: inherit !important;
+    font-weight: inherit !important;
+}

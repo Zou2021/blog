@@ -1,35 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div th:replace="themes/pinghsu/header::header('归档',null)"></div>
-<body>
-<div class="main-content archive-page clearfix">
-    <div class="categorys-item">
-        <th:block th:each="bigList : ${articleList}">
-            <div class="categorys-title" th:text="${bigList.date}"></div>
-            <div class="post-lists">
-                <div class="post-lists-body">
-                    <th:block th:each="article : ${bigList.articles}">
-                        <div class="post-list-item">
-                            <div class="post-list-item-container">
-                                <div class="item-label">
-                                    <div class="item-title">
-                                        <a th:href="@{'/post/'+${article.articleUrl}}"
-                                           th:text="${article.articleTitle}"></a>
-                                    </div>
-                                    <div class="item-meta clearfix">
-                                        <div class="item-meta-date">发布于
-                                            <th:block th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"/>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </th:block>
-                </div>
-            </div>
-        </th:block>
-    </div>
-</div>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{themes/pinghsu/header::header('归档',null)}"></div>
+<link rel="stylesheet" th:href="@{/css/archives.css}">
+<body class="airjournal-page airjournal-archives">
+<main class="archive-index">
+    <header class="air-editorial-head"><span>THE ARCHIVE</span><h1>时间，替我们收好了故事<span>。</span></h1><p>从最新一篇往回读，看看那些逐渐清晰的思考。</p></header>
+    <!-- 年/月/文章列表由 ArchiveHtmlRenderer 在服务端拼好并缓存（原先每次请求要求值近两千个表达式）。 -->
+    <section class="archive-index-list"
+             th:if="${not #strings.isEmpty(archivesHtml)}"
+             aria-label="文章归档"
+             th:utext="${archivesHtml}"></section>
+
+    <section class="archive-index-empty" th:if="${#strings.isEmpty(archivesHtml)}">
+        <h1>暂时没有归档</h1>
+        <p>文章发布后会在这里按年份和月份自动整理。</p>
+    </section>
+</main>
+
+<th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+
+<script th:src="@{/js/archive-years.js}"></script>
 </body>
-<div th:replace="themes/pinghsu/footer::footer"></div>
+<div th:replace="~{themes/pinghsu/footer::footer}"></div>
 </html>

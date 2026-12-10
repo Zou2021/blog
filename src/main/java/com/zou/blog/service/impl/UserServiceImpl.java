@@ -21,11 +21,6 @@ public class UserServiceImpl implements UserService {
 	private UserMapper userMapper;
 
 	@Override
-	public User getByNameAndPwd(String name, String pwd) throws Exception {
-		return userMapperCustom.getByNameAndPwd(name, pwd);
-	}
-
-	@Override
 	public void updateDatum(User user) throws Exception {
 		userMapper.updateByPrimaryKeySelective(user);
 	}
@@ -41,8 +36,8 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public User findByUserIdAndUserPwd(Integer userId, String formerlyPwd) throws Exception {
-		return userMapperCustom.findByUserIdAndUserPwd(userId, formerlyPwd);
+	public User findByUserName(String userName) {
+		return userMapperCustom.findByUserName(userName);
 	}
 
 	@Override

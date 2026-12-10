@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zou.blog.mapper.custom.CommentsMapper">
+    <resultMap id="CommentReplyCountMap" type="com.zou.blog.model.dto.CommentReplyCount">
+        <id column="root_id" property="rootId"/>
+        <result column="reply_count" property="replyCount"/>
+    </resultMap>
+
+    <sql id="VisibleStatuses">
+        <foreach collection="visibleStatuses" item="status" open="(" separator="," close=")">
+            #{status}
+        </foreach>
+    </sql>
+
+    <sql id="CommentColumns">
+        id,
+        nickname,
+        content,
+        create_time,
+        blog_id,
+        is_visible,
+        avatar,
+        blog_url,
+        province,
+        ip,
+        update_time,
+        sort,
+        parent_id,
+        parent_name
+    </sql>
+
+    <select id="countVisibleDescendantsByRoots" resultMap="CommentReplyCountMap">
+        WITH RECURSIVE comment_tree AS (
+            SELECT id, parent_id, id AS root_id
+            FROM article_comments
+            WHERE blog_id = #{blogId}
+            AND id IN
+            <foreach collection="rootIds" item="rootId" open="(" separator="," close=")">
+                #{rootId}
+            </foreach>
+            AND is_visible IN <include refid="VisibleStatuses"/>
+            UNION ALL
+            SELECT c.id, c.parent_id, t.root_id
+            FROM article_comments c
+            INNER JOIN comment_tree t ON c.parent_id = t.id
+            WHERE c.blog_id = #{blogId}
+            AND c.is_visible IN <include refid="VisibleStatuses"/>
+        )
+        SELECT root_id, COUNT(*) - 1 AS reply_count
+        FROM comment_tree
+        GROUP BY root_id
+    </select>
+
+    <select id="selectVisibleReplyTree" resultType="com.zou.blog.model.domain.Comments">
+        WITH RECURSIVE comment_tree AS (
+            SELECT <include refid="CommentColumns"/>
+            FROM article_comments
+            WHERE id = #{rootId}
+            AND is_visible IN <include refid="VisibleStatuses"/>
+            UNION ALL
+            SELECT
+                c.id,
+                c.nickname,
+                c.content,
+                c.create_time,
+                c.blog_id,
+                c.is_visible,
+                c.avatar,
+                c.blog_url,
+                c.province,
+                c.ip,
+                c.update_time,
+                c.sort,
+                c.parent_id,
+                c.parent_name
+            FROM article_comments c
+            INNER JOIN comment_tree t ON c.parent_id = t.id
+            WHERE c.is_visible IN <include refid="VisibleStatuses"/>
+            AND c.blog_id = t.blog_id
+        )
+        SELECT id, nickname, content, create_time, blog_id, avatar, blog_url,
+               province, sort, parent_id, parent_name,
+               CASE WHEN ip LIKE 'owner:%' THEN 'owner'
+                    WHEN ip LIKE 'ai:%' THEN 'ai'
+                    WHEN ip LIKE 'guest:%' THEN 'guest'
+                    WHEN avatar = '/images/avatar-default.svg?role=owner' THEN 'owner'
+                    WHEN avatar = '/images/avatar-default.svg?role=spouse' THEN 'spouse'
+                    ELSE 'guest' END AS author_role
+        FROM comment_tree
+        WHERE id != #{rootId}
+        ORDER BY sort ASC, create_time DESC
+    </select>
+
+    <!--
+      弹幕墙的候选池：一次取回全部一级可见留言，随机由前端的 Fisher-Yates 负责。
+
+      这里刻意不用 ORDER BY RAND()。它读的行数和全量取回完全一样（生产实测
+      两者都是 rows=426），只是多了一次「给每行算随机值再排序」，所以反而更慢：
+      ORDER BY RAND() LIMIT 50 是 1.92ms，本查询是 1.30ms。LIMIT 省下的是网络
+      字节，不是数据库工作量。去掉 RAND() 之后查询结果确定，才挂得住
+      @Cacheable —— 那才是真正的性能收益（从每次页面访问查一次库，降到每次
+      留言变更查一次）。
+
+      排序用 (sort, create_time, id)，与分页列表一致，直接吃
+      idx_comments_blog_visible_parent_sort_time，不产生 filesort。
+
+      maxRows 是防炸内存的护栏，不是分页：正常情况下取不满。一旦真的取满，
+      随机性就退化成「只在前 maxRows 条里随机」，那时候应该改走两段式
+      （先拉 id + 预览，点击再取正文），而不是把这个数字调大。
+    -->
+    <select id="selectVisibleRootCommentsForDanmaku" resultType="com.zou.blog.model.dto.DanmakuComment">
+        SELECT
+            id,
+            nickname,
+            avatar,
+            content
+        FROM article_comments
+        WHERE blog_id = #{blogId}
+        AND is_visible IN <include refid="VisibleStatuses"/>
+        AND parent_id = -1
+        ORDER BY sort ASC, create_time DESC, id ASC
+        LIMIT #{maxRows}
+    </select>
+
+    <select id="selectAuditTaskCandidates" resultType="com.zou.blog.model.domain.Comments">
+        SELECT id, is_visible, ip, parent_id, create_time, avatar
+        FROM article_comments
+        WHERE audit_work_kind IN
+        <foreach collection="visibilityCodes" item="visibilityCode" open="(" separator="," close=")">
+            #{visibilityCode}
+        </foreach>
+        <if test="afterId != null">
+            AND id &gt; #{afterId}
+        </if>
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectInterruptedAiReplyCandidates" resultType="com.zou.blog.model.domain.Comments">
+        SELECT id, is_visible, ip, update_time
+        FROM article_comments
+        WHERE is_visible = 1 AND update_time &lt; #{before}
+        <if test="afterId != null">
+            AND id &gt; #{afterId}
+        </if>
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!--
+        后台用：取一条评论的全部子孙，不过滤可见性（后台要看到被屏蔽的回复，
+        否则删父评论时会漏算，正是这类漏算制造了历史上那 29 条孤儿回复）。
+        按层级、时间返回，前端据 parent_id 还原成树。
+    -->
+    <select id="selectDescendantsForAdmin" resultType="com.zou.blog.model.domain.Comments">
+        WITH RECURSIVE tree AS (
+            SELECT id, nickname, content, create_time, is_visible, parent_id, parent_name,
+                   avatar, blog_id, 1 AS depth
+            FROM article_comments
+            WHERE parent_id = #{rootId}
+            UNION ALL
+            SELECT c.id, c.nickname, c.content, c.create_time, c.is_visible, c.parent_id,
+                   c.parent_name, c.avatar, c.blog_id, t.depth + 1
+            FROM article_comments c
+            INNER JOIN tree t ON c.parent_id = t.id
+            WHERE t.depth &lt; 20
+        )
+        SELECT id, nickname, content, create_time, is_visible, parent_id, parent_name, avatar, blog_id
+        FROM tree
+        ORDER BY depth ASC, create_time ASC, id ASC
+    </select>
+
+    <select id="findThreadId" resultType="java.lang.Integer">
+        WITH RECURSIVE ancestors AS (
+            SELECT id, parent_id
+            FROM article_comments
+            WHERE id = #{commentId}
+            UNION ALL
+            SELECT c.id, c.parent_id
+            FROM article_comments c
+            INNER JOIN ancestors a ON a.parent_id = c.id
+            WHERE a.parent_id != -1
+        )
+        SELECT id
+        FROM ancestors
+        WHERE parent_id = -1
+        LIMIT 1
+    </select>
+</mapper>

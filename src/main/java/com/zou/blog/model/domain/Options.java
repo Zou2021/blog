@@ -1,6 +1,8 @@
 package com.zou.blog.model.domain;
 
-public class Options {
+import java.io.Serializable;
+
+public class Options implements Serializable {
 	private String optionName;
 
 	private String optionValue;

@@ -1,7 +1,6 @@
 package com.zou.blog.web.controller.admin;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -9,6 +8,8 @@ import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,12 +33,12 @@ import com.zou.blog.service.MenuService;
 import com.zou.blog.service.OptionsService;
 import com.zou.blog.service.ThemeService;
 import com.zou.blog.service.UserService;
+import com.zou.blog.util.ArticleThumbnailUtil;
+import com.zou.blog.util.PasswordHashUtil;
 import com.youbenzi.mdtool.tool.MDTool;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
 import cn.hutool.extra.servlet.ServletUtil;
 
 @Controller
@@ -53,9 +54,11 @@ public class InstallController extends BaseController{
 	private OptionsService optionsService; 
 	@Autowired
 	private ThemeService themeService;
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 	@GetMapping
 	public String install(Model model) {
-		if(StrUtil.equals("true", MaydayConst.OPTIONS.get("is_install"))) {
+		if(isInstalled()) {
 			//已注册过
 			model.addAttribute("isInstall", true);
 		}else {
@@ -86,7 +89,7 @@ public class InstallController extends BaseController{
 	 */
 	@PostMapping(value = "/execute")
 	@ResponseBody
-	public JsonResult execute(@RequestParam(value = "blogName") String blogName,
+	public synchronized JsonResult execute(@RequestParam(value = "blogName") String blogName,
 			@RequestParam(value = "blogUrl") String blogUrl,
 			@RequestParam(value = "emailUsername") String emailUsername,
 			@RequestParam(value = "userName") String userName,
@@ -95,11 +98,55 @@ public class InstallController extends BaseController{
 		if(!StrUtil.equals(nowPwd, confirmPwd)) {
 			return new JsonResult(false,"两次密码不一样，请重新输入！");
 		}
+		if (!PasswordHashUtil.isSupportedPassword(confirmPwd)) {
+			return new JsonResult(false, "密码不能为空且不能超过72个UTF-8字节");
+		}
 		try {
+			// Keep the first-install check and commit inside the singleton's lock.
+			// Read persisted state: a configuration refresh must never reopen installation.
+			Boolean installed = new TransactionTemplate(transactionManager).execute(status -> {
+				if (isInstalled()) {
+					return false;
+				}
+				try {
+					installData(blogName, blogUrl, emailUsername, userName, userDisplayName, confirmPwd, request);
+					return true;
+				} catch (Exception exception) {
+					throw new IllegalStateException("安装失败", exception);
+				}
+			});
+			if (!Boolean.TRUE.equals(installed)) {
+				return new JsonResult(false, "博客已安装，不能重复安装");
+			}
+			MaydayConst.replaceOptions(optionsService.selectMap());
+			MaydayConst.replaceMenus(menuService.findMenus());
+			MaydayConst.THEME_NAME = "pinghsu";
+		} catch (Exception e) {
+			log.error("安装失败", e);
+			return new JsonResult(false, "系统错误");
+		}
+		return new JsonResult(true, "注册成功");
+	}
+
+	private boolean isInstalled() {
+		User existingUser = userService.findUser();
+		if (existingUser != null && existingUser.getUserId() != null) {
+			return true;
+		}
+		for (Options option : optionsService.selectMap()) {
+			if ("is_install".equals(option.getOptionName()) && "true".equals(option.getOptionValue())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void installData(String blogName, String blogUrl, String emailUsername, String userName,
+			String userDisplayName, String confirmPwd, HttpServletRequest request) throws Exception {
 		//创建用户
 		User user=new User();
 		user.setUserDisplayName(userDisplayName);
-		user.setUserPwd(SecureUtil.md5(confirmPwd));
+		user.setUserPwd(PasswordHashUtil.encode(confirmPwd));
 		user.setUserEmail(emailUsername);
 		user.setUserName(userName);
 		userService.save(user);
@@ -123,7 +170,7 @@ public class InstallController extends BaseController{
 		article.setArticleNewstime(DateUtil.date());
 		article.setArticleStatus(ArticleStatus.PUBLISH.getStatus());
 		article.setArticleSummary("欢迎使用Mayday进行创作，删除这篇文章后赶紧开始吧。");
-		article.setArticleThumbnail("/static/img/rand/" + RandomUtil.randomInt(1, 19) + ".jpg");
+		article.setArticleThumbnail(ArticleThumbnailUtil.randomThumbnailUrl());
 		article.setArticleType(ThemeStatus.THEME_NOT_ENABLED.getValue());
 		article.setArticlePost(PostType.POST_TYPE_POST.getValue());
 		article.setArticleComment(ThemeStatus.THEME_NOT_ENABLED.getValue());
@@ -149,23 +196,18 @@ public class InstallController extends BaseController{
 		menuArchives.setMenuSort(2);
 		menuService.save(menuArchives);
 		Menu menuLinks=new Menu();
-		menuLinks.setMenuName("友链");
+		menuLinks.setMenuName("留言");
 		menuLinks.setMenuUrl("/links");
 		menuLinks.setMenuTarget("_self");
 		menuLinks.setMenuSort(3);
 		menuService.save(menuLinks);
+        Menu friends = new Menu();
+        friends.setMenuName("友链");
+        friends.setMenuUrl("/friends");
+        friends.setMenuTarget("_self");
+        friends.setMenuSort(4);
+        menuService.save(friends);
 		
-		//重新加载设置项
-		MaydayConst.OPTIONS.clear();
-		List<Options> listMap = optionsService.selectMap();
-		if (listMap.size() > 0 && !listMap.isEmpty()) {
-			for (Options options : listMap) {
-				MaydayConst.OPTIONS.put(options.getOptionName(), options.getOptionValue());
-			}
-		}
-		//重置菜单
-		MaydayConst.MENUS.clear();
-		MaydayConst.MENUS = menuService.findMenus();
 		//添加默认主题
 		Theme theme=new Theme();
 		theme.setThemeName("pinghsu");
@@ -174,12 +216,6 @@ public class InstallController extends BaseController{
 		theme.setCreateTime(DateUtil.date());
 		theme.setThemeStatus(1);
 		themeService.saveTheme(theme);
-		MaydayConst.THEME_NAME="pinghsu";
-		} catch (Exception e) {
-			log.error(e.getMessage());
-			return new JsonResult(false, "系统错误");
-		}	
-		return new JsonResult(true, "注册成功");
 	}
 
 }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/pictorial/header :: head(${keywords}, null)}"></head>
+<body class="pc-page pc-category">
+<th:block th:replace="~{themes/pictorial/header :: sidebar}"></th:block>
+
+<main class="pc-content">
+    <header class="pc-page-head">
+        <span class="pc-kicker" th:text="${type == '搜索'} ? 'FIND A PERSPECTIVE / 搜索档案' : (${type == '标签'} ? 'CONNECTED NOTES / 标签索引' : 'A CLOSER LOOK / 专题档案')">Category</span>
+        <h1 class="pc-page-title" th:text="${#strings.isEmpty(keywords)} ? '找一篇手记' : ${keywords}">关键词</h1>
+        <p class="pc-page-lead" th:if="${articles != null and articles.total > 0}" th:text="${articles.total} + ' 篇记录，从这里打开新的视角。'">共 0 篇</p>
+    </header>
+
+    <section class="pc-empty" th:if="${commons.is_empty(articles)}">
+        <h2 th:text="${type == '搜索'} ? '没有找到相关文章' : '这里还没有文章'">没有找到相关文章</h2>
+        <p th:text="${type == '搜索'} ? '换个关键词试试，标题、摘要和正文都会搜。' : (${type == '标签'} ? '作者还没有写过带这个标签的文章。' : '作者还没有在这个分类下写东西。')"></p>
+        <div class="pc-actions"><a href="/" class="pc-btn pc-btn-primary">返回首页</a><a href="/archives" class="pc-btn">浏览文章归档</a></div>
+    </section>
+
+    <div class="pc-grid" th:unless="${commons.is_empty(articles)}">
+        <article class="pc-card" th:each="article, stat : ${articles.list}">
+            <a class="pc-card-cover" th:href="@{'/post/'+${article.articleUrl}}" th:classappend="'pc-tone-' + ${article.id % 5}" aria-hidden="true" tabindex="-1">
+                <span class="pc-card-initial" th:text="${#strings.substring(article.articleTitle, 0, 1)}">文</span>
+                <img th:if="${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail)}" th:src="${article.articleThumbnailCard}" alt="" th:attr="loading=${stat.first ? 'eager' : 'lazy'},fetchpriority=${stat.first ? 'high' : null}" decoding="async">
+                <span class="pc-card-cover-number" th:text="${#numbers.formatInteger(stat.count,2)}">01</span>
+            </a>
+            <div class="pc-card-body">
+                <h3 class="pc-card-title cat-card-title" th:data-snippet="${article.searchSnippet}" th:data-summary="${article.articleSummary}" th:data-title="${article.articleTitle}">
+                    <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a>
+                </h3>
+                <p class="pc-card-summary cat-card-desc" th:text="${article.searchSnippet != null and !#strings.isEmpty(article.searchSnippet) ? article.searchSnippet : article.articleSummary}">摘要</p>
+                <div class="pc-card-meta"><time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time><span class="pc-card-arrow" aria-hidden="true">↗</span></div>
+            </div>
+        </article>
+    </div>
+
+    <nav class="pc-pagination" th:if="${!commons.is_empty(articles) and articles.pages > 1}" aria-label="分页">
+        <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="pc-page-btn"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a>
+        <span class="pc-page-now"><b th:text="${articles.pageNum}">1</b> / <span th:text="${articles.pages}">1</span></span>
+        <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="pc-page-btn"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </nav>
+    <th:block th:replace="~{themes/pictorial/footer :: footer}"></th:block>
+</main>
+
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+</body>
+</html>

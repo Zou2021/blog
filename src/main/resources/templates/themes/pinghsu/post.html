@@ -1,374 +1,219 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<div th:replace="themes/pinghsu/header::header(${article.articleTitle},${article.tagsName})"></div>
-<body>
-<article class="main-content page-page" itemscope="" itemtype="http://schema.org/Article">
-    <div class="post-header">
-        <h1 class="post-title" itemprop="name headline">
-            <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}" data-no-instant=""></a>
-        </h1>
-        <div class="post-data">
-            <i class="fa fa-calendar"></i>
-            <time itemprop="datePublished"
-                  th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd HH:mm')}"></time>
-            &nbsp;
-            <i class="fa fa-th-large"></i>
-            <th:block th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"/>
-            &nbsp;
-            <i class="fa fa-clock-o"></i>
-            <th:block th:text="${readTime}+'分钟'"></th:block>
-            &nbsp;
-            <i class="fa fa-eye"></i>
-            <th:block th:text="${article.articleViews}+'浏览'"></th:block>
-            &nbsp;
-            <i class="fa fa-comments"></i>
-            <th:block th:text="${commentCount}+'评论'"></th:block>
-        </div>
-    </div>
-    <div id="post-content" class="post-content" itemprop="articleBody">
-        <p class="post-tags" th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></p>
-        <!--公众号引流 start-->
-        <div id="container" style="padding: 15px 0 0 0">
-            <th:block th:utext="${article.articleContent}"/>
-            <div style="text-align: right;padding-bottom: 10px;padding-right: 10px;">
-                <a id="articleHref" th:href="@{/post/{url}(url=${article.articleUrl})}"></a>
-                <button type="button" id="copy" class="small ui teal basic button">
-                    <i class="copy icon"></i>&nbsp;复制文章链接
-                </button>
-            </div>
-            <p class="post-info" style="padding-bottom: 0">
-                本站文章除注明转载/出处外，均为本站原创或翻译，转载前请务必署名，转载请标明出处。<br/>最后编辑时间为:
-                <th:block th:text="${#dates.format(article.articleUpdatetime,'yyyy/MM/dd HH:mm:ss')}"/>
-            </p>
-        </div>
-        <!--公众号引流 end-->
-        <!--微信赞赏-->
-        <div style="text-align: center;padding-top: 30px">
-            <strong>如果你觉得文章对你有帮助，那就请作者喝杯咖啡吧☕</strong>
-        </div>
-        <div class="ui center aligned basic segment">
-            <div class="ui teal basic circular button" notice-key="msg" for-key="name"
-                 for-value="html" contenteditable="false" onclick="showdiv()">微信
-            </div>
-            <div class="ui blue basic circular button" notice-key="msg" for-key="name"
-                 for-value="html" contenteditable="false" onclick="showdiv1()">支付宝
-            </div>
-        </div>
-        <div id="img_div" style="display:none;"><img
-                src="https://niu.hqxiaozou.top/img/wechat.png"
-                style="width: 280px;height: 280px"/></div>
-        <!--支付宝赞赏-->
-        <div id="img_div1" style="display:none;"><img
-                src="https://niu.hqxiaozou.top/img/alipay.png"
-                style="width: 280px;height: 280px"/>
-        </div>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{themes/pinghsu/header::header(${article.articleTitle},${article.tagsName})}"></div>
+<!-- 使用系统字体栈，优先使用各平台优秀无衬线字体 -->
+<link rel="stylesheet" th:href="@{/css/hljs/atom-one-dark.min.css}">
+<link rel="stylesheet" th:href="@{/css/article-mermaid.css}">
+<link rel="stylesheet" th:href="@{/css/comment-overlays.css}">
+<link rel="stylesheet" th:href="@{/css/extracted/pinghsu-post-head.css}">
+    <link rel="stylesheet" th:href="@{/css/airjournal.css}">
+<link rel="stylesheet" th:href="@{/css/extracted/pinghsu-post-body.css}">
+<link rel="stylesheet" th:href="@{/css/comment-photo.css}">
+<body class="airjournal-page airjournal-article article-tools-page">
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
 
-        <iframe width=0 height=0 frameborder=0 id="myiframe" name="myiframe"></iframe>
-        <!-- 表单提交区 -->
-        <form target="myiframe">
-            <div id="comment-form" class="ui form">
-                <input type="hidden" name="blogid" th:value="${article.id}"/>
-                <input type="hidden" name="blogUrl" th:value="${article.articleUrl}"/>
-                <input type="hidden" name="parentCommentId" value="-1">
-                <div class="field">
-                    <textarea id="aaa" name="content" placeholder="欢迎高质量的评论，低质的评论不会过审"
-                              required="required"></textarea>
-                </div>
-                <div class="fields">
-                    <div class="field m-mobile-wide m-margin-bottom-small">
-                        <div class="ui left icon input">
-                            <img id="avatar" src="https://q1.qlogo.cn/g?b=qq&nk=1565453341&s=100"
-                                 class="ui centered mini circular image" style="margin-top: 11px">
-                        </div>
-                    </div>
-                    <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
-                        <div class="ui left icon input">
-                            <i class="qq icon"></i>
-                            <input type="text" id="QQ" name="qq" placeholder="输入QQ号自动获取昵称头像"
-                                   required="required"/>
-                        </div>
-                    </div>
-                    <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
-                        <div class="ui left icon input">
-                            <i class="user icon"></i>
-                            <input type="text" id="nickname" name="nickname" placeholder="昵称"
-                                   required="required"/>
-                        </div>
-                    </div>
-                    <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
-                        <div class="ui left icon input">
-                            <!--                            <i class="mail icon"></i>-->
-                            <input type="text" id="ccc" name="email" placeholder="邮箱"
-                                   hidden="hidden" required="required">
-                        </div>
-                    </div>
-                    <div class="field m-margin-bottom-small m-mobile-wide" style="padding-top: 10px">
-                        <button id="comment-btn" type="submit" class="ui violet button m-mobile-wide "><i
-                                class="edit icon"></i>发布
-                        </button>
-                    </div>
+<!-- 页面整体容器 -->
+<div class="post-page-wrapper air-post-wrapper">
+    <th:block th:replace="~{components/article :: toc}"></th:block>
+
+    <th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+    <article class="main-content page-page air-article-card" itemscope="" itemtype="http://schema.org/Article">
+        <div class="post-main">
+            <div class="post-header">
+                <div class="air-article-breadcrumb"><a href="/">清晨手记</a><span>/</span><span>正在阅读</span></div>
+                <h1 class="post-title" itemprop="name headline">
+                    <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}"
+                       data-no-instant=""></a>
+                </h1>
+                <div class="post-data" aria-label="文章信息">
+                    <!-- 原创/转载：后台新建/编辑文章时选的「文章类型」，此前只存库、页面上从未显示 -->
+                    <span class="post-data-item post-data-type"
+                          th:classappend="${article.articleType == 1} ? 'is-repost' : 'is-original'">
+                        <i th:class="${article.articleType == 1} ? 'fa fa-share-alt' : 'fa fa-pencil'" aria-hidden="true"></i>
+                        <th:block th:text="${article.articleType == 1} ? '转载' : '原创'">原创</th:block>
+                    </span>
+                    <span class="post-data-item">
+                        <i class="fa fa-calendar-o" aria-hidden="true"></i>
+                        <time itemprop="datePublished"
+                              th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd HH:mm:ss')}"></time>
+                    </span>
+                    <span class="post-data-item">
+                        <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+                        <th:block th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"/>
+                    </span>
+                    <span class="post-data-item">
+                        <i class="fa fa-clock-o" aria-hidden="true"></i>
+                        <th:block th:text="${readTime}+'分钟'"></th:block>
+                    </span>
+                    <span class="post-data-item">
+                        <i class="fa fa-eye" aria-hidden="true"></i>
+                        <th:block th:text="${article.articleViews}+' 次浏览'"></th:block>
+                    </span>
+                    <a class="post-data-item post-comment-jump" href="#comment-form" aria-label="跳转到评论区">
+                        <i class="fa fa-comments" aria-hidden="true"></i>
+                        <th:block th:text="${commentCount}+'评论'"></th:block>
+                    </a>
                 </div>
             </div>
-        </form>
-        <!-- 评论列表 -->
-        <div id="comment-container" class="ui teal segment">
-            <div th:fragment="commentList">
-                <div class="ui threaded comments" style="max-width: 100%">
-                <span><i class="app-menu__icon fa fa-commenting"></i>&nbsp;
+            <div id="post-content" class="post-content" itemprop="articleBody">
+                <p class="post-tags" th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></p>
+
+                <div id="article-content-wrapper">
+                    <!-- 文章内容容器 -->
+                    <div id="article-content" th:utext="${article.articleContent}" class="article-content-full"></div>
+
+                    <nav class="post-reading-nav" aria-label="文章翻页"
+                         th:if="${previousArticle != null or nextArticle != null}">
+                        <a class="post-reading-nav-card post-reading-nav-previous"
+                           th:if="${previousArticle != null}"
+                           th:href="@{/post/{url}(url=${previousArticle.articleUrl})}">
+                            <span class="post-reading-nav-label">
+                                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                                上一篇
+                            </span>
+                            <strong th:text="${previousArticle.articleTitle}"></strong>
+                            <span class="post-reading-nav-meta">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                <span th:text="${previousArticle.articleViews}+' 次浏览'"></span>
+                            </span>
+                        </a>
+                        <a class="post-reading-nav-card post-reading-nav-next"
+                           th:if="${nextArticle != null}"
+                           th:href="@{/post/{url}(url=${nextArticle.articleUrl})}">
+                            <span class="post-reading-nav-label">
+                                下一篇
+                                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                            </span>
+                            <strong th:text="${nextArticle.articleTitle}"></strong>
+                            <span class="post-reading-nav-meta">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                <span th:text="${nextArticle.articleViews}+' 次浏览'"></span>
+                            </span>
+                        </a>
+                    </nav>
+                    <th:block th:replace="~{components/article :: readingActions}"></th:block>
+                    <p class="post-info" style="padding-bottom: 0">
+    <span class="copyright-text"
+          title="本站文章除注明转载/出处外，均为本站原创或翻译，转载前请务必署名，转载请标明出处。">
+        本站文章除注明转载/出处外，均为本站原创或翻译，转载前请务必署名，转载请标明出处。
+    </span>
+                        <br/>
+                        最后编辑时间为:
+                        <th:block th:text="${#dates.format(article.articleUpdatetime,'yyyy/MM/dd HH:mm:ss')}"/>
+                    </p>
+                </div>
+                <th:block th:replace="~{components/article :: reward}"></th:block>
+
+                <iframe width=0 height=0 frameborder=0 id="myiframe" name="myiframe"></iframe>
+                <!-- 表单提交区 -->
+                <form target="myiframe" id="main-comment-form">
+                    <input type="hidden" name="blogid" th:value="${article.id}"/>
+                    <input type="hidden" name="blogUrl" th:value="${article.articleUrl}"/>
+                    <input type="hidden" name="parentCommentId" value="-1">
+                    <div id="comment-form" class="ui form">
+                        <div class="field">
+                            <textarea id="aaa" name="content" placeholder="善语结善缘，恶言伤人心"
+                                      style="display:none;"></textarea>
+                            <div id="comment-editable" contenteditable="true" class="comment-input-div" role="textbox" aria-multiline="true"
+                                 placeholder="善语结善缘，恶言伤人心" aria-label="留言内容" style="height: 200px;"></div>
+                        </div>
+
+                        <div class="emoji-container">
+                            <button id="emoji-button" class="emoji-trigger" style="background: none;" type="button" aria-label="插入表情">
+                                <i class="far fa-smile fa-2x" style="color: #2575fc;"></i>
+                            </button>
+
+                            <div class="emoji-panel" id="emoji-panel">
+                                <!-- 表情将通过JS动态添加 -->
+                            </div>
+                        </div>
+
+                        <div class="fields">
+                            <div class="field m-mobile-wide m-margin-bottom-small">
+                                <div class="ui left icon input">
+                                    <img id="avatar" src="/images/avatar-default.svg" alt="头像"
+                                         class="ui mini circular image" style="margin-top: 11px">
+                                </div>
+                            </div>
+                            <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
+                                <div class="ui left icon input">
+                                    <i class="fa fa-qq icon"></i>
+                                    <input type="text" id="QQ" name="qq" placeholder="QQ" aria-label="QQ 号" inputmode="numeric" autocomplete="off">
+                                    <span class="clear-input" style="display: none;">
+                                    <i class="fa fa-times-circle"></i>
+                                </span>
+                                </div>
+                            </div>
+
+                            <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
+                                <div class="ui left icon input">
+                                    <i class="fa fa-user icon"></i>
+                                    <input type="text" id="nickname" name="nickname" placeholder="昵称" aria-label="昵称" autocomplete="nickname">
+                                    <span class="clear-input" style="display: none;">
+                                    <i class="fa fa-times-circle"></i>
+                                </span>
+                                </div>
+                            </div>
+                            <div class="field m-mobile-wide m-margin-bottom-small" style="padding-top: 10px">
+                                <div class="ui left icon input">
+                                    <input type="text" id="ccc" name="email" placeholder="邮箱"
+                                           hidden="hidden">
+                                </div>
+                            </div>
+                            <div id="comment-top">
+                                <!--占位符，用于翻页时定位-->
+                            </div>
+                            <div class="field m-margin-bottom-small m-mobile-wide"
+                                 style="padding-top: 10px;padding-bottom: 10px">
+                                <button id="comment-btn" type="button" class="ui violet button m-mobile-wide "><i
+                                        class="fa fa-pencil icon"></i>发布
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- 评论列表 -->
+                <div id="comment-container" class="ui teal segment">
+                    <div th:fragment="commentList">
+                        <div class="ui threaded comments" style="max-width: 100%">
+                    <span><i class="app-menu__icon fa fa-commenting"></i>&nbsp;
                         <th:block th:text="${commentCount}"></th:block>
                         条评论
                     </span>
-                    <!-- <img src="https://img-blog.csdnimg.cn/ae47fb2c9abf46d49f1266aa98a1d29b.jpeg"-->
-                    <img src="https://www.hqxiaozou.top/upload/2023/3/comments20230309145623915.jpg"
-                         th:if="${commentCount}==0">
-                    <div class="comment" th:each="comment : ${comments}">
-                        <a class="avatar">
-                            <img th:src="@{${comment.avatar}}">
-                        </a>
-                        <div class="content">
-                            <a class="author">
-                                <span th:text="${comment.nickname}"></span>
-                                <a class="ui teal mini tag label m-padded-tb-tiny"
-                                   th:if="${comment.avatar}=='https://img.aliyundrive.com/avatar/a53edf897adc4624a3b7590a45005ac4.jpeg'">博主</a>
-                                <a class="ui teal mini tag label m-padded-tb-tiny"
-                                   th:if="${comment.avatar}=='https://www.hqxiaozou.top/upload/2023/3/mybaby20230313093134328.jpg'">blogger's
-                                    baby</a>
-                            </a>
-                            <div class="metadata">
-                                <span class="author" style="color: #1b95e0"
-                                      th:if="${comment.sort}<=0">置顶</span>
-                                <span class="date"
-                                      th:text="${#dates.format(comment.createTime, 'yyyy-MM-dd HH:mm')}"></span>
-                            </div>
-                            &nbsp;
-                            <span th:text="'来自'+${#strings.substring(comment.province,0,2)}"
-                                  style="color: darkgray"></span>
-                            <div class="text">
-                                <p style="white-space: pre-wrap; background:#fafafa repeating-linear-gradient(-45deg,#fff,#fff 1.125rem,transparent 1.125rem,transparent 2.25rem);box-shadow:0 2px 5px rgba(0,0,0,.15);margin:20px 0;padding:15px;border-radius:5px;font-size:14px;color:#555"
-                                   th:utext="${comment.content}"></p>
-                            </div>
-                            <div class="actions">
-                                <a class="reply" data-commentid="1" data-commentnickname="Matt"
-                                   th:attr="data-commentid=${comment.id}, data-commentnickname=${comment.nickname}"
-                                   onclick="reply(this)">
-                                    <button class="mini ui teal basic circular button">回复</button>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="comments" th:if="${#arrays.length(comment.replyComments)} gt 0">
-                            <div class="comment" th:each="reply : ${comment.replyComments}">
-                                <a class="avatar">
-                                    <img th:src="@{${reply.avatar}}">
-                                </a>
-                                <div class="content">
-                                    <a class="author">
-                                        <span th:text="${reply.nickname}"></span>
-                                    </a>
-                                    <span> @ </span>
-                                    <a class="author" style="color: teal">
-                                        <span th:text="|${reply.parentName}|"></span>
-                                    </a>
-                                    <div class="metadata">
-                                        <span class="date"
-                                              th:text="${#dates.format(reply.createTime, 'yyyy-MM-dd HH:mm')}"></span>
-                                    </div>
-                                    &nbsp;
-                                    <span th:text="'来自'+${#strings.substring(reply.province,0,2)}"
-                                          style="color: darkgray"></span>
-                                    <div class="text">
-                                        <p style="white-space: pre-wrap; background:#fafafa repeating-linear-gradient(-45deg,#fff,#fff 1.125rem,transparent 1.125rem,transparent 2.25rem);box-shadow:0 2px 5px rgba(0,0,0,.15);margin:20px 0;padding:15px;border-radius:5px;font-size:14px;color:#555"
-                                           th:utext="${reply.content}"></p>
-                                    </div>
-                                    <div class="actions">
-                                        <a class="reply" data-commentid="1" data-commentnickname="Matt"
-                                           th:attr="data-commentid=${reply.id}, data-commentnickname=${reply.nickname}"
-                                           onclick="reply(this)">
-                                            <button class="mini ui teal basic circular button">回复</button>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
+                            <th:block th:each="comment : ${comments}"><th:block th:replace="~{components/comments :: commentItem(${comment})}"></th:block></th:block>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+    </article>
+</div>
+<th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+
+<!-- 自定义弹窗容器 -->
+<div id="custom-alert"
+     style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: linear-gradient(135deg, #ffffff, #f8f9ff); padding: 30px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.15); text-align: center; max-width: 90%; width: 380px; transform: scale(0.95); transition: all 0.3s ease;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"
+             style="margin: 0 auto 20px; fill: #1989FA;">
+            <path d="M18.92,6.01L18.92,6.01c-0.77-1.33-2.69-1.33-3.46,0l-4.35,7.53l-1.93-3.35c-0.77-1.33-2.69-1.33-3.46,0v0 c-0.77,1.33,0.19,3,1.73,3h3.87l-1.9,3.3c-0.76,1.32,0.19,3,1.73,3h0c0.71,0,1.36-0.37,1.73-1l5.18-9.02 C19.71,8.99,19.69,7.34,18.92,6.01z"/>
+            <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,20c-4.41,0-8-3.59-8-8s3.59-8,8-8 s8,3.59,8,8S16.41,20,12,20z"/>
+        </svg>
+        <h3 id="alert-title" style="margin: 0 0 10px; color: #2d3748; font-size: 22px; font-weight: 600;">操作成功</h3>
+        <p id="alert-message" style="margin: 0 0 25px; font-size: 16px; color: #4a5568; line-height: 1.6;"></p>
+        <button id="alert-confirm"
+                style="background: linear-gradient(135deg, #1989FA, #007acc); color: white; border: none; padding: 12px 30px; border-radius: 30px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.3s; position: relative; overflow: hidden;">
+            我知道了
+        </button>
     </div>
-</article>
-<div th:replace="themes/pinghsu/footer :: footer"></div>
-<script src="https://readmore.openwrite.cn/js/readmore.js" type="text/javascript"></script>
-<script type="application/javascript">
-    <!--根据QQ自动获取头像信息-->
-    $('#QQ').blur(function () {
-        var QQ = $("#QQ").val();
-        $.ajax({
-            url: "https://api.usuuu.com/qq/" + QQ,
-            type: "GET",
-            dataType: "json",
-            success: function (result) {
-                console.log(result["data"].name, result["data"].avatar);
-                $("#nickname").val(result["data"].name);
-                var obj = document.getElementById("avatar");
-                obj.src = result["data"].avatar;
-                $("#avatar").val(result["data"].avatar);
-                $("[name='email']").val(QQ + '@qq.com');
-            }
-        });
-    });
+</div>
 
-    //点击图片查看大图
-    const img = document.images;
-    for (let i = 0; i < img.length; i++) {
-        $(img[i]).bind("click", function () {
-            //新开一个页面
-            // window.open($(this).attr('src'), '_blank');
-            window.location.href = $(this).attr('src');
-        });
+<!-- 分享图片弹窗 -->
+<th:block th:replace="~{components/article :: shareModal}"></th:block>
 
-        //当图片不存在时，替换为默认图片
-        // let error = false;
-        // if (!img[i].complete) {
-        //     error = true;
-        // }
-        // if (typeof img[i].naturalWidth != "undefined" && img[i].naturalWidth === 0) {
-        //     error = true;
-        // }
-        // if (error) {
-        //     img[i].src = "https://img-blog.csdnimg.cn/violation-del.png#pic_center";
-        // }
-    }
-
-    //弹出赞赏图片
-    function showdiv() {
-        if (document.getElementById("img_div").style.display === "block") {
-            document.getElementById("img_div").style.display = "none";
-        } else {
-            document.getElementById("img_div").style.display = "block";
-            document.getElementById("img_div1").style.display = "none";
-        }
-    }
-
-    function showdiv1() {
-        if (document.getElementById("img_div1").style.display === "block") {
-            document.getElementById("img_div1").style.display = "none";
-        } else {
-            document.getElementById("img_div1").style.display = "block";
-            document.getElementById("img_div").style.display = "none";
-        }
-    }
-
-    //回复
-    var replyName;
-    var parentCommentId1 = 0;
-
-    function reply(obj) {
-        let commentId = $(obj).data('commentid');
-        let commentNickname = $(obj).data('commentnickname');
-        replyName = commentNickname;
-        parentCommentId1 = commentId;
-        //添加信息到评论表单
-        $("[name='content']").attr("placeholder", "@" + commentNickname).focus();
-        $("[name='parentCommentId']").val(commentId);
-        //滚动到评论表单
-        $(window).scrollTo($('#comment-form'), 500);
-    }
-
-    $(function () {
-        $('#comment-btn').click(function () {
-            var blogid = $("input[name='blogid']").val().trim();
-            var blogUrl = $("input[name='blogUrl']").val().trim();
-            var tem = $("textarea[name='content']").val().trim();
-            let url = "<strong><a href =" + tem + " target=_blank>" + tem + "</a></strong>"
-            if (tem.startsWith("http://") || tem.startsWith("https://")) {
-                var content = url;
-            } else {
-                content = tem;
-            }
-            var nickname = $("input[name='nickname']").val().trim();
-            var email = $("input[name='email']").val().trim();
-            var avatar = $("#avatar").val();
-            var parentId = $("input[name='parentCommentId']").val();
-            if (replyName != null) {
-                var parentName = replyName;
-            } else {
-                parentName = nickname;
-            }
-            var data = {
-                blogid: blogid,
-                blogUrl: blogUrl,
-                content: content,
-                nickname: nickname,
-                email: email,
-                avatar: avatar,
-                parentId: parentId,
-                parentName: parentName,
-                parentCommentId: parentCommentId1
-            };
-            if (content !== "" && content !== null && content !== undefined && nickname !== "" && nickname !== null && nickname !== undefined) {
-                //验证邮箱格式
-                const emailReg = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
-                if (!emailReg.test(email)) {
-                    alert('邮箱格式错误');
-                    return;
-                }
-                $.ajax({
-                    type: "POST",
-                    url: '/comments',
-                    data: data,
-                    dataType: 'json',
-                    contentType: 'application/x-www-form-urlencoded',
-                    success: function (req) {
-                        console.log(req)
-                    },
-                    error: function (e) {
-                        console.log(e)
-                    }
-                })
-                alert('您的评论已成功投递至召田最帅boy，请耐心等待他审核吧！');
-                $('#aaa').val('');
-                //一秒后刷新页面
-                // setTimeout('location.reload()', 100);
-            } else {
-                alert("昵称和评论内容不能为空！")
-                return;
-            }
-        })
-    })
-</script>
-<script>
-    <!--公众号引流-->
-    const btw = new BTWPlugin();
-    btw.init({
-        id: 'container',
-        blogId: '30424-1666258323898-358',
-        name: '召田最帅boy',
-        qrcode: 'https://zou2021.github.io/resume/static/image/mywechat.png',
-        keyword: '博客',
-    });
-</script>
-<script th:inline="javascript">
-    $("#copy").click(function () {
-        var obj = document.getElementById("articleHref");
-        var input = document.createElement("input");
-        document.body.appendChild(input);
-        input.value = obj.href;
-        input.select();
-        try {
-            //进行复制到剪切板
-            if (document.execCommand("Copy", true, null)) {
-                //如果复制成功
-                alert("复制链接成功！赶紧分享给你的好友吧~");
-                //隐藏input框
-                input.hidden = "hidden";
-            } else {
-                //如果复制失败
-                alert("复制失败！");
-            }
-        } catch (err) {
-            //如果报错
-            alert("复制错误！")
-        }
-    })
-</script>
+<div th:replace="~{themes/pinghsu/footer :: footer}"></div>
+<th:block th:replace="~{components/comments :: postCommentScripts}"></th:block>
+<th:block th:replace="~{components/article :: articleScripts}"></th:block>
+<th:block th:replace="~{components/article :: aiChat}"></th:block>
 </body>
 </html>

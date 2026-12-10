@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('首页公告')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-notices-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-bullhorn"></i> 首页公告</h1>
+            <p>小程序首页顶部一行，用户可以关掉（关掉的同一条不再出现）。同一时刻只展示一条：上线中、在时间范围内、开始时间最晚的那条；
+                改文字不会让关掉的人重新看到，要重新提醒大家就新建一条。保存后小程序首页最迟 5 分钟更新。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">首页公告</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="miniapp-layout">
+        <div class="tile">
+            <h4 class="tile-title" th:text="${editing != null} ? '修改公告 #' + ${editing.id} : '发布公告'">发布公告</h4>
+            <form id="noticeForm" method="post" th:action="@{/admin/miniapp/notices}" autocomplete="off">
+                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                <input type="hidden" name="id" th:if="${editing != null}" th:value="${editing.id}">
+                <div class="form-group">
+                    <label class="col-form-label" for="noticeText">文字 <small class="miniapp-muted">一行，最多 30 个字；不能出现 AI、生成、系统等词</small></label>
+                    <input class="form-control" id="noticeText" name="text" type="text" maxlength="30" required
+                           th:value="${editing != null} ? ${editing.text} : ''" placeholder="例如 请朋友来，各得 10 次">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="noticeLink">点了去哪</label>
+                    <select class="form-control" id="noticeLink" name="link">
+                        <option value="" th:selected="${editing == null or editing.link == null}">不跳转（只看文字）</option>
+                        <option th:each="l : ${links}" th:value="${l.key}" th:text="${l.value}"
+                                th:selected="${editing != null and editing.link == l.key}">页面</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label">样式</label>
+                    <div>
+                        <label class="miniapp-check"><input type="radio" name="level" value="INFO"
+                                th:checked="${editing == null or !editing.warn}"> 普通（浅色）</label>
+                        <label class="miniapp-check"><input type="radio" name="level" value="WARN"
+                                th:checked="${editing != null and editing.warn}"> 提醒（橙色，用于故障、维护）</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="noticeStart">开始 <small class="miniapp-muted">不填就是现在</small></label>
+                    <input class="form-control" id="noticeStart" name="startsAt" type="datetime-local"
+                           th:value="${editing != null} ? ${editing.startsAtInput} : ''">
+                </div>
+                <div class="form-group">
+                    <label class="col-form-label" for="noticeEnd">结束 <small class="miniapp-muted">不填就一直展示，直到下线</small></label>
+                    <input class="form-control" id="noticeEnd" name="endsAt" type="datetime-local"
+                           th:value="${editing != null} ? ${editing.endsAtInput} : ''">
+                </div>
+                <div class="tile-footer miniapp-form-actions">
+                    <button class="btn btn-primary" type="submit"><i class="fa fa-bullhorn"></i>
+                        <span th:text="${editing != null} ? '保存修改' : '发布'">发布</span></button>
+                    <a class="btn btn-link" th:if="${editing != null}" href="/admin/miniapp/notices">取消修改</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="tile">
+            <h4 class="tile-title">全部公告 <small class="miniapp-muted" th:if="${notices != null}" th:text="'共 ' + ${notices.total} + ' 条'"></small></h4>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table miniapp-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>文字</th>
+                        <th>跳转</th>
+                        <th>时间</th>
+                        <th>状态</th>
+                        <th>看到 / 点击 / 关掉</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${notices == null or notices.empty}">
+                        <td colspan="6"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到公告。' : '还没有公告，首页顶部不显示任何东西。'">还没有公告。</div></td>
+                    </tr>
+                    <tr th:each="n : ${notices.list}">
+                        <td data-label="文字" class="miniapp-notice-text">
+                            <div class="miniapp-break">
+                                <span class="badge badge-warning" th:if="${n.warn}">提醒</span>
+                                <span th:text="${n.text}">文字</span>
+                            </div>
+                            <div class="miniapp-muted" th:if="${n.createdBy}" th:text="'#' + ${n.id} + ' · ' + ${n.createdBy}">#1</div>
+                        </td>
+                        <td data-label="跳转" class="admin-nowrap" th:text="${n.linkName != null} ? ${n.linkName} : '—'">—</td>
+                        <td data-label="时间" class="admin-nowrap">
+                            <div th:text="${n.startsAt} + ' 起'">起</div>
+                            <div class="miniapp-muted" th:text="${n.endsAt != null} ? ${n.endsAt} + ' 止' : '不设结束'">止</div>
+                        </td>
+                        <td data-label="状态" class="admin-nowrap">
+                            <span class="badge badge-success" th:if="${n.state == 'SHOWING'}">展示中</span>
+                            <span class="badge badge-info" th:if="${n.state == 'WAITING'}" title="还没到开始时间，或被更晚开始的一条压着">待展示</span>
+                            <span class="badge badge-secondary" th:if="${n.state == 'ENDED'}">已结束</span>
+                            <span class="badge badge-secondary" th:if="${n.state == 'OFFLINE'}">已下线</span>
+                        </td>
+                        <td data-label="看到 / 点击 / 关掉">
+                            <span th:text="${n.views != null ? n.views : 0} + ' / ' + ${n.taps != null ? n.taps : 0} + ' / ' + ${n.closes != null ? n.closes : 0}">0 / 0 / 0</span>
+                            <div class="miniapp-muted" th:if="${n.tapRateText != ''}" th:text="'点击率 ' + ${n.tapRateText}">点击率</div>
+                        </td>
+                        <td data-label="操作">
+                            <div class="miniapp-notice-actions">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/miniapp/notices(edit=${n.id},page=${notices.pageNum})}"><i class="fa fa-pencil"></i> 修改</a>
+                            <form method="post" class="miniapp-inline-form" th:action="@{/admin/miniapp/notices/{id}/online(id=${n.id})}"
+                                  th:attr="data-confirm=${n.offline} ? '重新上线这条公告？' : '下线这条公告？首页马上不再显示它。'"
+                                 >
+                                <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                                <input type="hidden" name="page" th:value="${notices.pageNum}">
+                                <input type="hidden" name="online" th:value="${n.offline}">
+                                <button class="btn btn-sm" type="submit" th:classappend="${n.offline} ? 'btn-outline-success' : 'btn-outline-danger'">
+                                    <i class="fa" th:classappend="${n.offline} ? 'fa-play' : 'fa-stop'"></i>
+                                    <span th:text="${n.offline} ? '重新上线' : '下线'">下线</span>
+                                </button>
+                            </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${notices != null}" th:replace="~{admin/module/macros :: pageMiniapp(${notices}, '/admin/miniapp/notices', '')}"></div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

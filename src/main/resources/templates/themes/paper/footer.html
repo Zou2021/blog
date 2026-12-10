@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* 纸墨页脚：一行细线、版权、天气 / 每日一句三个小组件并排；脚本在最后。 */-->
+<th:block th:fragment="footer">
+    <footer class="pp-footer">
+        <div class="pp-footer-inner">
+            <div class="pp-colophon"><span class="pp-colophon-mark" aria-hidden="true">记</span><p>写给此刻，也留给以后。<small>NOTES ON CODE, SYSTEMS &amp; EVERYDAY THINKING.</small></p><a th:href="@{/archives}">继续翻阅 ↗</a></div>
+            <div class="pp-footer-widgets">
+                <th:block th:replace="~{components/chrome :: weatherFooter}"></th:block>
+                <th:block th:replace="~{components/chrome :: dailyQuote}"></th:block>
+                <th:block th:replace="~{components/chrome :: loveTimer}"></th:block>
+            </div>
+            <div class="pp-footer-bottom">
+                <th:block th:replace="~{components/chrome :: copyright}"></th:block>
+                <nav class="pp-footer-links" aria-label="页脚导航">
+                    <a href="/feed">RSS</a>
+                    <a th:href="@{/archives}">归档</a>
+                    <a href="/sitemap.xml">站点地图</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+    <th:block th:replace="~{components/chrome :: backToTop}"></th:block>
+    <th:block th:replace="~{components/chrome :: footerScripts}"></th:block>
+</th:block>
+</body>
+</html>

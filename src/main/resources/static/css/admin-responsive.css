@@ -1,0 +1,1104 @@
+/* ==========================================================================
+   admin-responsive.css · 后台页面专属样式
+   --------------------------------------------------------------------------
+   2026-10-07 后台重做：外壳、页头、卡片、按钮、表单、表格、分页、弹窗这些通用界面移到 admin-ui.css
+   （排在本文件之后加载）。这里只留编辑器与上传、独立 iframe 页、登录 / 安装页、评论页、发布预览、
+   主题卡片这些页面专属的规则；令牌（--admin-*）在 admin-ui.css 里定义。
+   ========================================================================== */
+
+/* Editor and media tools */
+.CodeMirror,
+.editor-preview,
+.editor-preview-side {
+    height: min(62vh, 620px);
+    height: min(62dvh, 620px);
+    max-width: 100%;
+    border-color: var(--admin-border);
+    font-size: 14px;
+}
+
+.editor-toolbar {
+    max-width: 100%;
+    overflow-x: auto;
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+    background: var(--admin-surface-soft);
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+}
+
+.editor-toolbar a {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    color: var(--admin-text-muted) !important;
+}
+
+.editor-toolbar a:focus,
+.editor-toolbar a.active {
+    color: var(--admin-primary) !important;
+    background: var(--admin-primary-soft);
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+
+.editor-toolbar a:hover {
+    color: var(--admin-primary) !important;
+    background: var(--admin-primary-soft);
+}
+
+
+}
+
+.editor-toolbar + .CodeMirror {
+    border-radius: 0 0 var(--admin-radius-sm) var(--admin-radius-sm);
+}
+
+/* SimpleMDE fullscreen must sit above the fixed admin shell. */
+.editor-toolbar.fullscreen {
+    height: var(--admin-editor-toolbar-height);
+    max-width: none;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--admin-border);
+    z-index: 1060;
+}
+
+.editor-toolbar.fullscreen::before,
+.editor-toolbar.fullscreen::after {
+    height: var(--admin-editor-toolbar-height);
+}
+
+.CodeMirror.CodeMirror-fullscreen {
+    top: var(--admin-editor-toolbar-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto !important;
+    height: auto !important;
+    max-width: none;
+    z-index: 1050;
+}
+
+.CodeMirror.CodeMirror-fullscreen.CodeMirror-sided {
+    right: 50%;
+    width: 50% !important;
+}
+
+.editor-preview-side.editor-preview-active-side {
+    top: var(--admin-editor-toolbar-height);
+    bottom: 0;
+    width: 50%;
+    height: auto !important;
+    max-width: none;
+    z-index: 1051;
+}
+
+.select2-container {
+    width: 100% !important;
+    max-width: 100%;
+}
+
+.select2-container .select2-selection--multiple {
+    padding: 5px 7px;
+}
+
+.file-preview,
+.file-drop-zone,
+.file-caption {
+    max-width: 100%;
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+}
+
+.file-preview-frame {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    box-shadow: none;
+}
+
+.div-thumbnail {
+    padding: 7px;
+    cursor: pointer;
+}
+
+.admin-media-thumb {
+    width: 100%;
+    padding: 0;
+    display: block;
+    border: 0;
+    border-radius: 15px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.admin-media-thumb:focus-visible {
+    outline: 3px solid rgba(73, 104, 242, .4);
+    outline-offset: 3px;
+}
+
+.div-thumbnail .img-thumbnail {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 5px;
+    border: 1px solid var(--admin-border);
+    border-radius: 15px;
+    object-fit: cover;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.div-thumbnail:focus-within .img-thumbnail {
+    border-color: #b9c4fb;
+    box-shadow: 0 12px 28px rgba(23, 32, 51, .10);
+    transform: translateY(-2px);
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+
+.div-thumbnail:hover .img-thumbnail {
+    border-color: #b9c4fb;
+    box-shadow: 0 12px 28px rgba(23, 32, 51, .10);
+    transform: translateY(-2px);
+}
+
+
+}
+
+/* Standalone iframe surfaces */
+body.admin-standalone {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* 不小于 15px：里面的 .row 是 -15px 外边距，14px 会多出 1px 横向溢出 */
+    padding: clamp(15px, 3vw, 28px);
+}
+
+body.admin-standalone > .container-fluid,
+body.admin-standalone > .col-md-12 {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+@media (min-width: 1200px) {
+    body.admin-standalone > .container-fluid,
+    body.admin-standalone > .col-md-12 {
+        max-width: none;
+    }
+}
+
+.admin-standalone .tile {
+    box-shadow: none;
+}
+
+.admin-standalone .img-thumbnail {
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-md);
+}
+
+/* Authentication and first-run setup */
+body.admin-auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    color: var(--admin-text-body);
+    background: var(--admin-canvas) !important;
+    font-family: var(--admin-font);
+    overflow-y: auto;
+}
+
+.admin-auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+.admin-auth-aside { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: clamp(40px,5vw,80px); color: var(--admin-text); background: var(--admin-surface-soft); border-right: 1px solid var(--admin-border); }
+.admin-auth-brand { display: inline-flex; align-items: center; gap: 14px; color: var(--admin-text); font-size: 18px; font-weight: 650; text-decoration: none; }
+.admin-auth-mark { display: inline-grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; color: var(--admin-on-primary); background: var(--admin-primary); border-radius: 16px; font-size: 21px; }
+.admin-auth-brand small { display: block; margin-top: 4px; color: var(--admin-text-muted); font-size: 11px; font-weight: 400; }
+.admin-auth-story { margin-block: auto; padding-block: 24px; }
+.admin-auth-story h2 { margin: 0 0 24px; color: var(--admin-text); font-size: clamp(36px,4.7vw,64px); font-weight: 600; line-height: 1.3; letter-spacing: -.05em; }
+.admin-auth-story > p:last-child { margin: 0; color: var(--admin-text-muted); font-size: 15px; line-height: 2; }
+.admin-auth-capabilities { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.admin-auth-capabilities span { display: inline-flex; align-items: center; gap: 8px; color: var(--admin-text-body); font-size: 12px; }
+.admin-auth-capabilities .fa { color: var(--admin-primary-ink); }
+.admin-auth-back { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; min-height: 44px; color: var(--admin-text-muted); font-size: 12px; text-decoration: none; }
+.admin-auth-page .admin-auth-layout > .login-content { min-height: auto; justify-content: center; padding: 48px 24px; gap: 24px; background: var(--admin-surface); }
+.admin-auth-page .admin-auth-layout .logo { width: min(100%,400px); text-align: left; }
+.admin-auth-page .admin-auth-layout .logo .admin-auth-mark { display: none; margin-bottom: 24px; }
+.admin-auth-page .admin-auth-layout .logo h1 { font-size: 28px !important; font-weight: 600; letter-spacing: -.04em; }
+.admin-auth-page .admin-auth-layout .logo p { margin-top: 12px; font-size: 13px; line-height: 1.7; }
+.admin-auth-page .admin-auth-layout .login-box { padding: 0 !important; border: 0; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+.admin-auth-page .admin-auth-layout .login-head { display: none; }
+.admin-auth-page .admin-auth-layout .login-form label { margin-bottom: 8px; color: var(--admin-text-body); font-size: 13px; font-weight: 600; }
+.admin-auth-page .admin-auth-layout .login-form .form-group { margin-bottom: 24px; }
+.admin-auth-page .admin-auth-layout .login-form .form-control { min-height: 48px; background: var(--admin-surface-soft) !important; font-size: 15px; }
+.admin-auth-page .admin-auth-layout .login-form .btn-container { margin-top: 32px; margin-bottom: 0; }
+.admin-auth-page .admin-auth-layout #btn_login { min-height: 48px; justify-content: center; gap: 12px; }
+.admin-auth-page .admin-auth-layout .admin-login-note { width: min(100%,400px); margin: 0; display: flex; gap: 8px; align-items: center; color: var(--admin-text-muted); font-size: 11px; line-height: 1.6; }
+.admin-auth-page #verifyQuestion { margin: 0 0 24px; color: var(--admin-text); font-size: 18px; line-height: 1.7; }
+@media (max-width:991px) {
+    .admin-auth-layout { grid-template-columns: minmax(0,1fr); }
+    .admin-auth-aside { display: none; }
+    .admin-auth-page .admin-auth-layout > .login-content { min-height: 100vh; min-height: 100dvh; padding: max(40px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); background: var(--admin-canvas); }
+    .admin-auth-page .admin-auth-layout .logo .admin-auth-mark { display: inline-grid; }
+    .admin-auth-page .admin-auth-layout .login-form .form-control { background: var(--admin-surface) !important; font-size: 16px; }
+}
+@media (max-width:359px) {
+    .admin-auth-page .admin-auth-layout > .login-content { padding-inline: 20px; }
+    .admin-auth-page .admin-auth-layout .logo h1 { font-size: 25px !important; }
+}
+@media (max-height:560px) {
+    .admin-auth-page .admin-auth-layout > .login-content { justify-content: flex-start; padding-block: 24px; }
+    .admin-auth-page .admin-auth-layout .logo .admin-auth-mark { display: none; }
+}
+
+/* vali 的半屏色块（还有旧版 admin_login.css 的蓝色渐变）整个不要了，底色就是画布色 */
+.admin-auth-page .material-half-bg {
+    display: none !important;
+}
+
+.admin-auth-page .login-content {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(clamp(24px, 6vh, 64px), env(safe-area-inset-top)) 16px max(clamp(24px, 6vh, 64px), env(safe-area-inset-bottom));
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.admin-auth-page .logo {
+    margin: 0;
+    text-align: center;
+}
+
+.admin-auth-page .logo h1 {
+    margin: 0 !important;
+    color: var(--admin-text) !important;
+    font-family: var(--admin-font) !important;
+    font-size: 22px !important;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-shadow: none !important;
+}
+
+.admin-auth-page .logo p {
+    margin: 7px 0 0;
+    color: var(--admin-text-muted);
+    font-size: 13px;
+}
+
+.admin-auth-page .login-box {
+    position: relative !important;
+    width: min(100%, 400px) !important;
+    min-width: 0 !important;
+    max-width: 400px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: clamp(22px, 4vw, 30px) !important;
+    overflow: visible;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-lg) !important;
+    background: var(--admin-surface) !important;
+    box-shadow: 0 8px 28px rgba(17, 24, 39, .06) !important;
+    perspective: none !important;
+    transform: none !important;
+}
+
+.admin-auth-page .login-content .login-box .login-form,
+.admin-auth-page .login-content .login-box .forget-form {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+}
+
+.admin-auth-page .login-content .login-box .forget-form {
+    display: none !important;
+}
+
+.admin-auth-page .login-head {
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    border-bottom: 0 !important;
+    color: var(--admin-text) !important;
+    font-size: 18px !important;
+    font-weight: 650;
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.admin-auth-page .login-head i {
+    color: var(--admin-primary) !important;
+}
+
+.admin-auth-page .login-intro {
+    margin: 0 0 22px;
+    color: var(--admin-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.admin-auth-page .login-form .form-group {
+    margin-bottom: 14px;
+}
+
+.admin-auth-page .login-form .form-control {
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    border-color: var(--admin-border) !important;
+    border-radius: var(--admin-radius-sm) !important;
+    background: var(--admin-surface) !important;
+    color: var(--admin-text) !important;
+}
+
+.admin-auth-page .login-form .form-control:focus {
+    border-color: var(--admin-primary) !important;
+    box-shadow: var(--admin-focus) !important;
+}
+
+.admin-auth-page .login-form .btn-container {
+    margin: 18px 0 0;
+}
+
+.admin-auth-page .btn-outline-primary {
+    min-height: 46px;
+    border-radius: 10px !important;
+    border-color: var(--admin-primary) !important;
+    color: #fff !important;
+    background: var(--admin-primary) !important;
+    font-weight: 700;
+}
+
+.admin-auth-page .btn-outline-primary:focus {
+    border-color: var(--admin-primary-hover) !important;
+    background: var(--admin-primary-hover) !important;
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+
+.admin-auth-page .btn-outline-primary:hover {
+    border-color: var(--admin-primary-hover) !important;
+    background: var(--admin-primary-hover) !important;
+}
+
+
+}
+
+.admin-auth-page .verify-modal {
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, .46) !important;
+    backdrop-filter: blur(8px);
+}
+
+.admin-auth-page .verify-modal.is-visible {
+    display: flex !important;
+}
+
+.admin-auth-page .verify-modal-content {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: min(100%, 360px) !important;
+    min-width: 0 !important;
+    max-width: 360px !important;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    padding: 28px !important;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-lg) !important;
+    box-shadow: 0 28px 80px rgba(15, 23, 42, .24) !important;
+    transform: none !important;
+}
+
+.admin-auth-page .verify-input {
+    width: 100% !important;
+    min-height: 46px;
+    border-color: var(--admin-border) !important;
+    border-radius: var(--admin-radius-sm) !important;
+    background: var(--admin-surface-soft) !important;
+}
+
+.admin-auth-page .verify-input:focus {
+    border-color: var(--admin-primary) !important;
+    box-shadow: var(--admin-focus) !important;
+}
+
+.admin-auth-page .verify-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: var(--admin-radius-sm) !important;
+    background: var(--admin-primary) !important;
+}
+
+.admin-auth-page .verify-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.admin-auth-page .verify-cancel-btn {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    color: var(--admin-text-body);
+    background: var(--admin-surface-muted);
+}
+
+@media (max-height: 480px) {
+    .admin-auth-page .verify-modal {
+        align-items: flex-start;
+        padding-top: max(8px, env(safe-area-inset-top));
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    .admin-auth-page .verify-modal-content {
+        padding: 18px !important;
+    }
+
+    .admin-auth-page #verifyQuestion {
+        margin-bottom: 12px !important;
+    }
+}
+
+@media (max-height: 560px) {
+    .admin-auth-page .login-content {
+        justify-content: flex-start;
+        gap: 10px;
+        padding-top: max(16px, env(safe-area-inset-top));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .admin-auth-page .logo h1 {
+        font-size: 28px !important;
+    }
+
+    .admin-auth-page .login-box {
+        padding: 18px !important;
+    }
+
+    .admin-auth-page .login-intro {
+        margin-bottom: 14px;
+    }
+
+    .admin-auth-page .login-form .form-group {
+        margin-bottom: 10px;
+    }
+}
+
+.admin-install-page .admin-install-shell {
+    width: min(100%, 820px);
+    margin: 0 auto;
+    padding: max(36px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+}
+
+.admin-install-page .admin-install-heading {
+    margin: 0 0 28px;
+    text-align: center;
+}
+
+.admin-install-page .admin-install-heading h1 {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: clamp(27px, 6vw, 38px);
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.admin-install-page .admin-install-heading p {
+    margin: 8px 0 0;
+    color: var(--admin-text-muted);
+}
+
+.admin-install-page .tile {
+    padding: clamp(22px, 5vw, 38px);
+    border-radius: 28px;
+    box-shadow: 0 24px 70px rgba(23, 32, 51, .10);
+}
+
+/* Keep wheel gestures inside the paired editor / preview at either boundary. */
+.admin-article-editor-page .CodeMirror-scroll { overscroll-behavior: contain; }
+
+/* The comments page keeps its purpose-built cards while sharing the shell. */
+body.app.admin-comments-page {
+    --primary: var(--admin-primary);
+    --primary-light: var(--admin-primary-soft);
+    --primary-hover: var(--admin-primary-hover);
+    --light-bg: var(--admin-canvas);
+    --card-bg: var(--admin-surface);
+    --border: var(--admin-border);
+    --text-dark: var(--admin-text);
+    --text-medium: var(--admin-text-body);
+    --text-light: var(--admin-text-muted);
+    --text-lighter: var(--admin-text-soft);
+    --radius-sm: var(--admin-radius-sm);
+    --radius-md: var(--admin-radius-md);
+    --radius-lg: var(--admin-radius-lg);
+    --shadow-sm: 0 5px 16px rgba(23, 32, 51, .05);
+    --shadow-md: var(--admin-shadow-card);
+    --shadow-lg: var(--admin-shadow-float);
+    padding: 0;
+    background: var(--admin-canvas);
+}
+
+/* 评论页自己的样式表把 .app-content 的内边距改小了（body.admin-comments-page .app-content），
+   这里用更高的优先级按新外壳重新留出顶栏、侧栏、手机底部导航的位置 */
+body.app.admin-comments-page .app-content {
+    max-width: none;
+    margin: 0 0 0 var(--admin-sidebar-width);
+    padding: calc(var(--admin-header-height) + 24px) max(var(--admin-gutter), env(safe-area-inset-right, 0px)) 48px max(var(--admin-gutter), env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 1200px) {
+    body.app.sidenav-toggled.admin-comments-page .app-content {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 1199px) {
+    body.app.admin-comments-page .app-content {
+        margin-left: 0;
+        padding: calc(var(--admin-header-height) + 16px) max(var(--admin-gutter), env(safe-area-inset-right, 0px)) calc(var(--admin-tabbar-height) + env(safe-area-inset-bottom, 0px) + 28px) max(var(--admin-gutter), env(safe-area-inset-left, 0px));
+    }
+}
+
+.admin-comments-page .page-header {
+    min-height: 64px;
+    margin-bottom: 24px;
+    padding: 0 2px;
+    border: 0;
+}
+
+.admin-comments-page .page-header-icon {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--admin-primary-soft);
+    box-shadow: none;
+}
+
+.admin-comments-page .page-header h3 {
+    color: var(--admin-text);
+    background: none;
+    font-size: clamp(23px, 2.1vw, 29px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    -webkit-text-fill-color: currentColor;
+}
+
+.admin-comments-page .filter-section,
+.admin-comments-page .table-container,
+.admin-comments-page .batch-operation,
+.admin-comments-page .mobile-card {
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-md);
+    box-shadow: var(--admin-shadow-card);
+}
+
+.admin-comments-page .table-container {
+    background: #fff;
+}
+
+.admin-comments-page table {
+    background: #fff;
+}
+
+.admin-comments-page thead tr {
+    background: #f7f9fc;
+}
+
+/* 文章编辑页「发布预览」：只在 PC（>=1200px）出现，移动端和平板保持原来的上下排布。
+   1200~1679px：编辑器 | 预览 两栏，设置面板移到下方三列排开；
+   >=1680px：编辑器 | 预览 | 设置 三栏。 */
+.article-preview-col {
+    display: none;
+}
+
+.admin-editor-page .tile .admin-editor-publish-bar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.admin-editor-page .admin-editor-publish-bar .btn { min-height: 44px; width: 100%; margin: 0; white-space: normal; }
+.admin-editor-page .admin-editor-publish-bar .pull-right { float: none; }
+.admin-editor-page .article-settings-col .admin-editor-section-title { grid-column: 1 / -1; line-height: 1.5; }
+.admin-editor-page .article-settings-col .admin-editor-section-title span { text-align: right; }
+.admin-editor-page .article-preview-head { min-height: 56px; }
+.admin-editor-page .article-preview-head small { white-space: normal; text-align: right; }
+.admin-editor-page .article-preview-frame { background: var(--admin-surface); }
+
+/* The Markdown editor is part of the workspace, including its fullscreen and dark surfaces. */
+.admin-editor-page .CodeMirror { color: var(--admin-text); background: var(--admin-surface); }
+.admin-editor-page .CodeMirror-gutters { border-right-color: var(--admin-border); background: var(--admin-surface-soft); }
+.admin-editor-page .CodeMirror-linenumber { color: var(--admin-text-muted); }
+.admin-editor-page .CodeMirror-cursor { border-left-color: var(--admin-text); }
+.admin-editor-page .CodeMirror-selected, .admin-editor-page .CodeMirror-focused .CodeMirror-selected { background: var(--admin-primary-soft); }
+.admin-editor-page .cm-s-default .cm-header, .admin-editor-page .cm-s-default .cm-link { color: var(--admin-primary-ink); }
+html[data-blog-theme="dark"] .admin-editor-page .CodeMirror-activeline-background { background: var(--admin-surface-soft); }
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-comment,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-meta { color: var(--admin-text-muted); }
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-quote,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-variable-2,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-variable-3 { color: var(--admin-accent); }
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-keyword,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-atom,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-number,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-string,
+html[data-blog-theme="dark"] .admin-editor-page .cm-s-default .cm-tag { color: var(--admin-primary); }
+
+@media (min-width: 1200px) {
+    .admin-article-editor-page #articleFrom > .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+        margin: 0;
+    }
+
+    .admin-article-editor-page #articleFrom > .row > .article-editor-col,
+    .admin-article-editor-page #articleFrom > .row > .article-preview-col,
+    .admin-article-editor-page #articleFrom > .row > .article-settings-col {
+        max-width: none;
+        min-width: 0;
+        padding: 0;
+        flex: none;
+    }
+
+    .admin-article-editor-page #articleFrom > .row > .article-editor-col > .tile,
+    .admin-article-editor-page .article-preview-tile {
+        height: 100%;
+        margin-bottom: 0;
+    }
+
+    /* 编辑器只占半宽，工具栏放不下一行时折行，不出横向滚动条 */
+    .admin-article-editor-page .editor-toolbar:not(.fullscreen) {
+        overflow-x: visible;
+        white-space: normal;
+    }
+
+    .admin-article-editor-page .CodeMirror {
+        height: max(460px, calc(100vh - 360px));
+        height: max(460px, calc(100dvh - 360px));
+    }
+
+    .article-preview-col {
+        display: block;
+    }
+
+    .article-preview-tile {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .article-preview-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--admin-border);
+        background: var(--admin-surface-soft);
+    }
+
+    .article-preview-label {
+        color: var(--admin-text);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .article-preview-label .fa {
+        margin-right: 8px;
+        color: var(--admin-primary);
+    }
+
+    .article-preview-head small {
+        color: var(--admin-text-muted);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .article-preview-frame {
+        display: block;
+        width: 100%;
+        min-height: 460px;
+        flex: 1 1 auto;
+        border: 0;
+        background: #fff;
+    }
+
+    /* 设置面板在下方铺满：字段三列排开，标签放到输入框上方 */
+    .admin-article-editor-page #articleFrom > .row > .article-settings-col {
+        grid-column: 1 / -1;
+    }
+
+    .admin-article-editor-page .article-settings-col > .tile {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 24px;
+        margin-bottom: 0;
+    }
+
+    .admin-article-editor-page .article-settings-col .form-group.row {
+        display: block;
+        margin: 0 0 17px;
+    }
+
+    .admin-article-editor-page .article-settings-col .form-group.row > [class*="col-"] {
+        max-width: none;
+        padding: 0;
+    }
+
+    .admin-article-editor-page .article-settings-col .form-group.row > .control-label {
+        display: block;
+        margin-bottom: 6px;
+        padding: 0;
+        text-align: left;
+    }
+
+    .admin-article-editor-page .article-settings-col .tile-footer {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1680px) {
+    .admin-article-editor-page #articleFrom > .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 320px;
+    }
+
+    .admin-article-editor-page #articleFrom > .row > .article-settings-col {
+        grid-column: auto;
+    }
+
+    .admin-article-editor-page .article-settings-col > .tile {
+        display: block;
+        height: 100%;
+    }
+}
+
+/* 自建页面编辑页：右侧设置栏只有约 330px，「标签 3 格 + 输入 9 格」会把「开启评论:」挤成两行。
+   PC 端把标签放到输入框上方。 */
+@media (min-width: 1200px) {
+    .admin-static-page-editor-page #articleFrom > .row > .col-md-4 .form-group.row {
+        display: block;
+        margin: 0 0 17px;
+    }
+
+    .admin-static-page-editor-page #articleFrom > .row > .col-md-4 .form-group.row > [class*="col-"] {
+        max-width: none;
+        padding: 0;
+    }
+
+    .admin-static-page-editor-page #articleFrom > .row > .col-md-4 .form-group.row > .control-label {
+        display: block;
+        margin-bottom: 6px;
+        text-align: left;
+    }
+}
+
+/* 页面专属的窄屏规则 */
+@media (max-width: 1199px) {
+    :root {
+        --admin-editor-toolbar-height: 64px;
+    }
+
+    #articleFrom > .row > .col-md-8,
+    #articleFrom > .row > .col-md-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    #articleFrom > .row > .col-md-4 .tile {
+        position: static;
+    }
+
+    .editor-toolbar a {
+        width: 44px;
+        height: 44px;
+    }
+
+    .select2-search__field {
+        font-size: 16px;
+    }
+
+    .file-preview-frame {
+        width: 100% !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    .admin-comments-page .page-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .admin-comments-page .page-info {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .layui-layer-iframe {
+        max-width: calc(100vw - 16px) !important;
+        max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
+        max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px) !important;
+    }
+
+    .layui-layer-title {
+        padding-right: 64px !important;
+        padding-left: 16px !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .layui-layer-setwin {
+        top: 3px !important;
+        right: max(5px, env(safe-area-inset-right)) !important;
+    }
+
+    .layui-layer-setwin .layui-layer-min,
+    .layui-layer-setwin .layui-layer-max {
+        display: none !important;
+    }
+
+    .layui-layer-setwin a.layui-layer-close1 {
+        width: 44px !important;
+        height: 44px !important;
+        margin-left: 0 !important;
+        border-radius: 12px;
+        background: transparent !important;
+    }
+
+    .layui-layer-setwin a.layui-layer-close1::before {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-text-muted);
+        content: "\00d7";
+        font: 32px/1 Arial, sans-serif;
+    }
+}
+
+@media (max-width: 640px) {
+    .CodeMirror.CodeMirror-fullscreen.CodeMirror-sided {
+        display: none;
+    }
+
+    .editor-preview-side.editor-preview-active-side {
+        right: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    .CodeMirror,
+    .editor-preview,
+    .editor-preview-side {
+        height: min(56vh, 480px);
+        height: min(56dvh, 480px);
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-auth-page .login-content {
+        gap: 14px;
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .admin-auth-page .login-box {
+        padding: 20px 16px !important;
+        border-radius: var(--admin-radius-sm) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+
+
+    .btn:hover,
+.div-thumbnail:hover .img-thumbnail {
+        transform: none !important;
+    }
+
+
+    }
+}
+
+@media print {
+    .app-header,
+    .app-sidebar,
+    .app-sidebar__overlay,
+    .app-breadcrumb,
+    .btn,
+    .pagination {
+        display: none !important;
+    }
+
+    .app-content {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .tile,
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: none;
+    }
+}
+
+/* ==========================================================================
+   移动端点击反馈统一处理
+   --------------------------------------------------------------------------
+   -webkit-tap-highlight-color 是可继承属性，在 html 上声明一次即可覆盖页面内
+   全部后代元素（按钮、链接、图标、导航、卡片、列表项……），无需逐个列举选择器，
+   也不会改动任何元素自身的背景色。
+
+   这里只关掉浏览器在触摸时额外叠加的那层高亮蒙版，不涉及：
+     - 元素本身的 background / background-color
+     - ::selection 文本选中
+     - :disabled 禁用态
+     - :focus-visible 键盘焦点提示（无障碍必需，刻意保留）
+   桌面端不受影响：该属性只作用于触摸产生的点击高亮。
+   ========================================================================== */
+html {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 设置 → 外观：主题选择卡片（两套主题下都用） ---------- */
+.skin-choice-lead {
+    margin: 4px 0 18px;
+    color: var(--admin-text-muted);
+    font-size: 13px;
+}
+.skin-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    max-width: 960px;
+}
+@media (min-width: 1200px) {
+    .skin-choice-grid {
+        max-width: none;
+    }
+}
+.skin-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    background: var(--admin-surface);
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.skin-choice:hover {
+    border-color: var(--admin-primary);
+}
+.skin-choice.is-active {
+    border-color: var(--admin-primary);
+    box-shadow: var(--admin-focus);
+}
+.skin-choice input[type="radio"] {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--admin-primary);
+}
+.skin-choice-swatches {
+    display: flex;
+    gap: 6px;
+    height: 34px;
+    margin-bottom: 4px;
+}
+.skin-choice-swatches i {
+    flex: 1 1 0;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, .06);
+}
+.skin-choice-swatches-pinghsu i:nth-child(1) { background: #f2f4f7; }
+.skin-choice-swatches-pinghsu i:nth-child(2) { background: #ffffff; }
+.skin-choice-swatches-pinghsu i:nth-child(3) { background: #3057c8; }
+.skin-choice-swatches-pinghsu i:nth-child(4) { background: #192331; }
+.skin-choice-swatches-paper i:nth-child(1) { background: #f2eee7; }
+.skin-choice-swatches-paper i:nth-child(2) { background: #fffdf8; }
+.skin-choice-swatches-paper i:nth-child(3) { background: #a9422d; }
+.skin-choice-swatches-paper i:nth-child(4) { background: #29251f; }
+.skin-choice-swatches-pictorial i:nth-child(1) { background: #20212a; }
+.skin-choice-swatches-pictorial i:nth-child(2) { background: #ffffff; }
+.skin-choice-swatches-pictorial i:nth-child(3) { background: #334ec4; }
+.skin-choice-swatches-pictorial i:nth-child(4) { background: #e8ebf4; }
+.skin-choice-swatches-bento i:nth-child(1) { background: #f0f1eb; }
+.skin-choice-swatches-bento i:nth-child(2) { background: #ffffff; }
+.skin-choice-swatches-bento i:nth-child(3) { background: #52652d; }
+.skin-choice-swatches-bento i:nth-child(4) { background: #252d1f; }
+.skin-choice-swatches-galaxy i:nth-child(1) { background: #131f33; }
+.skin-choice-swatches-galaxy i:nth-child(2) { background: #eef1f5; }
+.skin-choice-swatches-galaxy i:nth-child(3) { background: #995934; }
+.skin-choice-swatches-galaxy i:nth-child(4) { background: #d9ac83; }
+.skin-choice-swatches-firefly i:nth-child(1) { background: #eff4f1; }
+.skin-choice-swatches-firefly i:nth-child(2) { background: #fcfefb; }
+.skin-choice-swatches-firefly i:nth-child(3) { background: #28664e; }
+.skin-choice-swatches-firefly i:nth-child(4) { background: #18382d; }
+.skin-choice-swatches-journal i:nth-child(1) { background: #f6f7f5; }
+.skin-choice-swatches-journal i:nth-child(2) { background: #ffffff; }
+.skin-choice-swatches-journal i:nth-child(3) { background: #2c665b; }
+.skin-choice-swatches-journal i:nth-child(4) { background: #182c2a; }
+.skin-choice-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--admin-text);
+}
+.skin-choice-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--admin-text-body);
+}
+.skin-choice-preview {
+    align-self: flex-start;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--admin-primary);
+}

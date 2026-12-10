@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/pictorial/header :: head(${article.articleTitle}, null)}"></head>
+<body class="pc-page pc-custom">
+<th:block th:replace="~{themes/pictorial/header :: sidebar}"></th:block>
+
+<main class="pc-content">
+    <header class="pc-page-head">
+        <span class="pc-kicker">BEYOND THE JOURNAL / 另一面</span>
+        <h1 class="pc-page-title post-title" th:text="${article.articleTitle}">页面</h1>
+        <p class="pc-page-lead"><time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}"></time> · <span th:text="${article.articleViews} + ' 阅读'"></span></p>
+    </header>
+    <article class="pc-post-main pc-custom-main main-content">
+        <div id="post-content" class="pc-prose post-content">
+            <div id="article-content" th:utext="${article.articleContent}"></div>
+        </div>
+        <p class="pc-page-comment-entry" th:if="${article.articleComment == 0}">
+            <a class="pc-btn" th:href="@{/post/{url}(url=${article.articleUrl})} + '#comment-form'"><i class="fa fa-comments" aria-hidden="true"></i> 查看评论与留言</a>
+        </p>
+    </article>
+    <th:block th:replace="~{themes/pictorial/footer :: footer}"></th:block>
+</main>
+
+<script th:src="@{/js/article-code-blocks.js}"></script>
+<script type="module" th:src="@{/js/article-mermaid.js}"></script>
+<script th:src="@{/js/article-math.js}" defer></script>
+</body>
+</html>

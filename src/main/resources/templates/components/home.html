@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="projects">
+    <ul class="home-project-list">
+        <li><a th:href="@{/links}">友情链接</a></li>
+        <li><a th:href="@{/archives}">文章归档</a></li>
+    </ul>
+</th:block>
+<th:block th:fragment="miniProgramOverlay"></th:block>
+<th:block th:fragment="sideLove"></th:block>
+<th:block th:fragment="homeScripts"></th:block>
+
+<th:block th:fragment="sideQuote">
+    <div class="home-widget home-widget-quote">
+        <div class="home-widget-quote-copy">
+            <span class="home-widget-mark">"</span>
+            <b id="side-quote-en">Loading daily sentence...</b>
+            <small id="side-quote-cn">正在获取每日一句...</small>
+        </div>
+        <button class="home-widget-play" id="side-quote-play-btn" type="button" title="播放英文音频" aria-label="播放英文音频">
+            <i class="fa fa-play" id="side-quote-play-icon"></i>
+        </button>
+    </div>
+</th:block>
+</body>
+</html>

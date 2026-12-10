@@ -1,9 +1,10 @@
 package com.zou.blog.model.domain;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TagExample {
+public class TagExample implements Serializable {
 	protected String orderByClause;
 
 	protected boolean distinct;
@@ -104,143 +105,8 @@ public class TagExample {
 			criteria.add(new Criterion(condition, value1, value2));
 		}
 
-		public Criteria andTagIdIsNull() {
-			addCriterion("tag_id is null");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdIsNotNull() {
-			addCriterion("tag_id is not null");
-			return (Criteria) this;
-		}
-
 		public Criteria andTagIdEqualTo(Integer value) {
 			addCriterion("tag_id =", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdNotEqualTo(Integer value) {
-			addCriterion("tag_id <>", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdGreaterThan(Integer value) {
-			addCriterion("tag_id >", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdGreaterThanOrEqualTo(Integer value) {
-			addCriterion("tag_id >=", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdLessThan(Integer value) {
-			addCriterion("tag_id <", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdLessThanOrEqualTo(Integer value) {
-			addCriterion("tag_id <=", value, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdIn(List<Integer> values) {
-			addCriterion("tag_id in", values, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdNotIn(List<Integer> values) {
-			addCriterion("tag_id not in", values, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdBetween(Integer value1, Integer value2) {
-			addCriterion("tag_id between", value1, value2, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagIdNotBetween(Integer value1, Integer value2) {
-			addCriterion("tag_id not between", value1, value2, "tagId");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameIsNull() {
-			addCriterion("tag_name is null");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameIsNotNull() {
-			addCriterion("tag_name is not null");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameEqualTo(String value) {
-			addCriterion("tag_name =", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameNotEqualTo(String value) {
-			addCriterion("tag_name <>", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameGreaterThan(String value) {
-			addCriterion("tag_name >", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameGreaterThanOrEqualTo(String value) {
-			addCriterion("tag_name >=", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameLessThan(String value) {
-			addCriterion("tag_name <", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameLessThanOrEqualTo(String value) {
-			addCriterion("tag_name <=", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameLike(String value) {
-			addCriterion("tag_name like", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameNotLike(String value) {
-			addCriterion("tag_name not like", value, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameIn(List<String> values) {
-			addCriterion("tag_name in", values, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameNotIn(List<String> values) {
-			addCriterion("tag_name not in", values, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameBetween(String value1, String value2) {
-			addCriterion("tag_name between", value1, value2, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagNameNotBetween(String value1, String value2) {
-			addCriterion("tag_name not between", value1, value2, "tagName");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlIsNull() {
-			addCriterion("tag_url is null");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlIsNotNull() {
-			addCriterion("tag_url is not null");
 			return (Criteria) this;
 		}
 
@@ -249,60 +115,6 @@ public class TagExample {
 			return (Criteria) this;
 		}
 
-		public Criteria andTagUrlNotEqualTo(String value) {
-			addCriterion("tag_url <>", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlGreaterThan(String value) {
-			addCriterion("tag_url >", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlGreaterThanOrEqualTo(String value) {
-			addCriterion("tag_url >=", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlLessThan(String value) {
-			addCriterion("tag_url <", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlLessThanOrEqualTo(String value) {
-			addCriterion("tag_url <=", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlLike(String value) {
-			addCriterion("tag_url like", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlNotLike(String value) {
-			addCriterion("tag_url not like", value, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlIn(List<String> values) {
-			addCriterion("tag_url in", values, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlNotIn(List<String> values) {
-			addCriterion("tag_url not in", values, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlBetween(String value1, String value2) {
-			addCriterion("tag_url between", value1, value2, "tagUrl");
-			return (Criteria) this;
-		}
-
-		public Criteria andTagUrlNotBetween(String value1, String value2) {
-			addCriterion("tag_url not between", value1, value2, "tagUrl");
-			return (Criteria) this;
-		}
 	}
 
 	public static class Criteria extends GeneratedCriteria {

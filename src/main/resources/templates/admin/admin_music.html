@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<div th:replace="~{admin/module/macros :: head('音乐管理')}"></div>
+<body class="app sidebar-mini rtl admin-directory-page admin-music-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_music.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">博客日常</p>
+            <h1><i class="fa fa-music"></i> 音乐管理</h1>
+            <p>维护前台播放器的曲目列表。搜索会同时查本地曲目和网易云，网易云的结果可以一键添加。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item">音乐管理</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile">
+        <form class="music-search-form" action="/admin/music" method="get">
+            <div class="music-search-field">
+                <label class="sr-only" for="musicKeyword">搜索曲目</label>
+                <input class="form-control" id="musicKeyword" name="keyword" type="search"
+                       placeholder="搜曲名、艺人或专辑，同时查网易云" th:value="${keyword}">
+            </div>
+            <div class="music-form-actions">
+                <button class="btn btn-outline-primary" type="submit"><i class="fa fa-search"></i> 搜索</button>
+                <a class="btn btn-outline-secondary" href="/admin/music"><i class="fa fa-refresh"></i> 重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="tile music-netease" th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+        <h4 class="tile-title">
+            网易云搜索结果
+            <span class="music-netease-count"
+                  th:if="${neteaseSongs != null and !#lists.isEmpty(neteaseSongs)}"
+                  th:text="'（' + ${#lists.size(neteaseSongs)} + ' 条）'">（0 条）</span>
+        </h4>
+        <p class="music-hint">
+            点「一键添加」直接入库并上架，曲名、艺人、专辑、封面由服务端重新解析后写入。
+            标了「版权受限」的歌外链放不出声音，添加后需要自己换成直链。
+        </p>
+
+        <div class="music-empty" th:if="${neteaseError != null}" th:text="${neteaseError}"></div>
+        <div class="music-empty"
+             th:if="${neteaseError == null and (neteaseSongs == null or #lists.isEmpty(neteaseSongs))}">
+            网易云上没搜到「<span th:text="${keyword}">关键词</span>」，换个词试试。
+        </div>
+
+        <div class="table-responsive"
+             th:if="${neteaseSongs != null and !#lists.isEmpty(neteaseSongs)}">
+            <table class="table table-hover admin-responsive-table">
+                <thead>
+                <tr class="admin-table-head">
+                    <th>封面</th>
+                    <th>曲目</th>
+                    <th>时长</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="song : ${neteaseSongs}">
+                    <td data-label="封面">
+                        <span class="music-cover-preview">
+                            <img th:if="${song.coverUrl != null and song.coverUrl != ''}"
+                                 th:src="${song.coverUrl}" th:alt="${song.title}" loading="lazy">
+                            <i th:if="${song.coverUrl == null or song.coverUrl == ''}" class="fa fa-music"></i>
+                        </span>
+                    </td>
+                    <td data-label="曲目" class="music-name-cell">
+                        <strong th:text="${song.title}">曲名</strong>
+                        <span class="music-artist"
+                              th:text="${song.artist != null and song.artist != '' ? song.artist : '未知艺人'}">艺人</span>
+                        <span class="music-album" th:if="${song.album != null and song.album != ''}"
+                              th:text="${song.album}">专辑</span>
+                        <span class="music-badge music-badge-warn" th:if="${song.copyrightRestricted}"
+                              th:title="${song.restrictionReason}"
+                              th:text="${song.restrictionReason != null and #strings.contains(song.restrictionReason, '试听') ? '仅试听片段' : '访客无法播放'}">访客无法播放</span>
+                    </td>
+                    <td data-label="时长" th:text="${song.durationText}">—</td>
+                    <td data-label="操作">
+                        <div class="music-row-actions">
+                            <button class="btn btn-sm btn-outline-primary" type="button"
+                                    th:if="${!song.alreadyAdded and !song.copyrightRestricted}"
+                                    th:attr="data-song-id=${song.songId}" onclick="addNeteaseSong(this)">
+                                <i class="fa fa-plus"></i> 一键添加
+                            </button>
+                            <span class="music-badge music-badge-on" th:if="${song.alreadyAdded}">已在列表</span>
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener noreferrer"
+                               th:href="'https://music.163.com/#/song?id=' + ${song.songId}">
+                                <i class="fa fa-external-link"></i> 去网易云
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="music-layout">
+        <div class="music-side">
+            <div class="tile">
+                <h4 class="tile-title">从网易云带出曲目</h4>
+                <p class="music-hint">
+                    填歌曲 ID 或歌曲链接，点一下把曲名、艺人、专辑、封面带到右边表单里，确认后再保存。
+                    带出来的是网易云外链，可能会失效；想长期稳定，建议把音频传到自己的图床再填直链。
+                </p>
+                <form action="/admin/music/resolve" method="post" autocomplete="off">
+                    <div class="form-group">
+                        <label class="col-form-label" for="source">歌曲 ID / 链接</label>
+                        <input class="form-control" id="source" name="source" type="text" required
+                               placeholder="如 1901371647，或 https://music.163.com/#/song?id=1901371647">
+                    </div>
+                    <button class="btn btn-outline-primary" type="submit"><i class="fa fa-download"></i> 带出信息</button>
+                </form>
+            </div>
+
+            <div class="tile">
+                <h4 class="tile-title" th:text="${music != null and music.id != null ? '编辑曲目' : '添加曲目'}">添加曲目</h4>
+                <form id="musicForm" action="/admin/music/save" method="post" autocomplete="off">
+                    <input type="hidden" name="id" th:value="${music != null ? music.id : ''}">
+                    <input type="hidden" name="sourceId" th:value="${music != null ? music.sourceId : ''}">
+                    <div class="form-group">
+                        <label class="col-form-label" for="title">曲名</label>
+                        <input class="form-control" id="title" name="title" type="text" maxlength="160" required
+                               th:value="${music != null ? music.title : ''}">
+                    </div>
+                    <div class="music-field-row">
+                        <div class="form-group">
+                            <label class="col-form-label" for="artist">艺人</label>
+                            <input class="form-control" id="artist" name="artist" type="text" maxlength="160"
+                                   th:value="${music != null ? music.artist : ''}">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="album">专辑</label>
+                            <input class="form-control" id="album" name="album" type="text" maxlength="160"
+                                   th:value="${music != null ? music.album : ''}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-form-label" for="audioUrl">音频地址</label>
+                        <input class="form-control" id="audioUrl" name="audioUrl" type="text" maxlength="1024" required
+                               placeholder="https://... .mp3" th:value="${music != null ? music.audioUrl : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="col-form-label" for="coverUrl">封面地址</label>
+                        <input class="form-control" id="coverUrl" name="coverUrl" type="text" maxlength="512"
+                               placeholder="留空则显示占位封面" th:value="${music != null ? music.coverUrl : ''}">
+                    </div>
+                    <div class="music-field-row">
+                        <div class="form-group">
+                            <label class="col-form-label" for="sort">排序</label>
+                            <input class="form-control" id="sort" name="sort" type="number" min="0" max="9999"
+                                   th:value="${music != null and music.sort != null ? music.sort : 0}">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label" for="enabled">状态</label>
+                            <select class="form-control" id="enabled" name="enabled">
+                                <option value="1" th:selected="${music == null or music.enabled == null or music.enabled == 1}">上架</option>
+                                <option value="0" th:selected="${music != null and music.enabled != null and music.enabled == 0}">下架</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="tile-footer music-form-actions">
+                        <button class="btn btn-primary" type="submit"><i class="fa fa-save"></i> 保存曲目</button>
+                        <a class="btn btn-outline-secondary" href="/admin/music"
+                           th:if="${music != null and music.id != null}"><i class="fa fa-plus"></i> 添加新曲目</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="tile">
+            <h4 class="tile-title">曲目列表</h4>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>封面</th>
+                        <th>曲目</th>
+                        <th>排序</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${musicList == null or #lists.isEmpty(musicList)}">
+                        <td colspan="5">
+                            <div class="music-empty">还没有曲目，先在左侧添加一首。</div>
+                        </td>
+                    </tr>
+                    <tr th:each="item : ${musicList}">
+                        <td data-label="封面">
+                            <span class="music-cover-preview">
+                                <img th:if="${item.coverUrl != null and item.coverUrl != ''}"
+                                     th:src="${item.coverUrl}" th:alt="${item.title}" loading="lazy">
+                                <i th:if="${item.coverUrl == null or item.coverUrl == ''}" class="fa fa-music"></i>
+                            </span>
+                        </td>
+                        <td data-label="曲目" class="music-name-cell">
+                            <strong th:text="${item.title}">曲名</strong>
+                            <span class="music-artist" th:text="${item.artist != null and item.artist != '' ? item.artist : '未知艺人'}">艺人</span>
+                            <span class="music-album" th:if="${item.album != null and item.album != ''}" th:text="${item.album}">专辑</span>
+                        </td>
+                        <td data-label="排序" th:text="${item.sort}">0</td>
+                        <td data-label="状态">
+                            <span class="music-badge music-badge-on" th:if="${item.enabled != null and item.enabled == 1}">上架</span>
+                            <span class="music-badge music-badge-off" th:if="${item.enabled == null or item.enabled != 1}">下架</span>
+                        </td>
+                        <td data-label="操作">
+                            <div class="music-row-actions">
+                                <a class="btn btn-sm btn-outline-primary"
+                                   th:href="@{/admin/music/edit(id=${item.id},keyword=${keyword})}">
+                                    <i class="fa fa-edit"></i> 编辑
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary" type="button"
+                                        th:attr="data-music-id=${item.id}" onclick="toggleMusic(this)">
+                                    <i class="fa fa-retweet"></i> 上/下架
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" type="button"
+                                        th:attr="data-music-id=${item.id},data-music-title=${item.title}"
+                                        onclick="showModel(this)">
+                                    <i class="fa fa-trash"></i> 删除
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: remove}"></div>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<div th:replace="~{admin/module/macros :: bootstrapValidator}"></div>
+<script type="text/javascript">
+    var pendingRemoveMusicId = null;
+
+    function showModel(button) {
+        pendingRemoveMusicId = button.getAttribute('data-music-id');
+        var title = button.getAttribute('data-music-title') || '';
+        $('#removeModal .modal-body').text('确定要删除《' + title + '》吗？此操作不可撤销。');
+        $('#removeModal').modal();
+    }
+
+    function remove() {
+        submitCsrfPost('/admin/music/remove', {id: pendingRemoveMusicId});
+    }
+
+    function toggleMusic(button) {
+        submitCsrfPost('/admin/music/toggle', {id: button.getAttribute('data-music-id')});
+    }
+
+    function addNeteaseSong(button) {
+        // 解析 + 试听探测要走两次外部请求，点完先禁掉按钮，免得连点建出重复记录
+        button.disabled = true;
+        button.innerHTML = '<i class="fa fa-spinner fa-spin"></i> 添加中';
+        submitCsrfPost('/admin/music/add', {
+            songId: button.getAttribute('data-song-id'),
+            keyword: document.getElementById('musicKeyword').value
+        });
+    }
+
+    $(function () {
+        $('#musicForm').bootstrapValidator({
+            message: 'This value is not valid',
+            feedbackIcons: {
+                valid: 'glyphicon glyphicon-ok',
+                invalid: 'glyphicon glyphicon-remove',
+                validating: 'glyphicon glyphicon-refresh'
+            },
+            fields: {
+                title: {validators: {notEmpty: {message: '曲名不能为空'}}},
+                audioUrl: {validators: {notEmpty: {message: '音频地址不能为空'}}}
+            }
+        });
+    });
+</script>
+</body>
+</html>

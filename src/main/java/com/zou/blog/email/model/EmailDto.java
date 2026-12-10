@@ -12,4 +12,6 @@ public class EmailDto {
     private String content;
     private String blogTitle;
     private String url;
+    private String userTo;
+    private Integer commentId;
 }

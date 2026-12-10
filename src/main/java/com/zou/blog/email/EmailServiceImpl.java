@@ -1,18 +1,14 @@
 package com.zou.blog.email;
 
 import com.zou.blog.email.model.EmailDto;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.scheduling.annotation.Async;
+import com.zou.blog.model.enums.EmailNotificationType;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import com.zou.blog.util.TextUtils;
 
 /**
- * 邮件服务
+ * 邮件服务。
  *
  * @author 14470
  */
@@ -20,38 +16,53 @@ import javax.mail.internet.MimeMessage;
 public class EmailServiceImpl implements EmailService {
 
     @Resource
-    JavaMailSenderImpl mailSender;
-
-    @Value("1565453341@qq.com")
-    private String emailFrom;
+    private EmailNotificationService emailNotificationService;
 
     /**
-     * 评论发送提醒邮件
+     * 创建评论或留言互动提醒任务。
      *
-     * @param email
+     * @param idempotencyKey 业务幂等键
+     * @param type 通知类型
+     * @param email 邮件业务内容
      */
     @Override
-    @Async("myThreadPool")
-    public void sendSimpleEmail(EmailDto email) {
-        MimeMessageHelper helper;
-        // 设置utf-8或GBK编码，否则邮件会有乱码
-        MimeMessage message = mailSender.createMimeMessage();
-        try {
-            helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setSubject("召田最帅boy博客评论提醒");
-            helper.setText(
-                    "<html><body><p>刚刚有人回复了您</p>" +
-                            "回复内容如下: "
-                            + "<p style=\"white-space: pre-wrap; background:#fafafa repeating-linear-gradient(-45deg,#fff,#fff 1.125rem,transparent 1.125rem,transparent 2.25rem);box-shadow:0 2px 5px rgba(0,0,0,.15);margin:20px 0;padding:15px;border-radius:5px;font-size:14px;color:#555\">" + email.getContent() + "</p>"
-                            + "评论博客地址: <a href='" + email.getUrl() + "'>查看详情</a>"
-                            + "<p>若此邮件不是您请求的，请忽略并删除！</p></body></html>"
-                    , true)
-            ;
-            helper.setTo(email.getEmailTo());
-            helper.setFrom(emailFrom);
-        } catch (MessagingException e) {
-            e.printStackTrace();
-        }
-        mailSender.send(message);
+    public void sendInteractionEmail(String idempotencyKey,
+                                     EmailNotificationType type,
+                                     EmailDto email) {
+        String user = TextUtils.isBlank(email.getUserTo())
+                ? email.getEmailTo()
+                : email.getUserTo();
+        String subject = type == EmailNotificationType.BLOGGER_NEW_COMMENT
+                ? "博客收到一条新留言 - Mayday博客"
+                : "您的评论收到新回复 - Mayday博客";
+        String htmlContent = type == EmailNotificationType.BLOGGER_NEW_COMMENT
+                ? BlogEmailTemplateRenderer.renderNewComment(
+                        user, email.getBlogTitle(), email.getContent(), email.getUrl())
+                : BlogEmailTemplateRenderer.renderNotification(
+                        user, email.getBlogTitle(), email.getContent(), email.getUrl());
+        sendHtmlEmail(
+                idempotencyKey,
+                type,
+                email.getCommentId(),
+                email.getEmailTo(),
+                subject,
+                htmlContent);
     }
+
+    @Override
+    public void sendHtmlEmail(String idempotencyKey,
+                              EmailNotificationType type,
+                              Integer commentId,
+                              String recipient,
+                              String subject,
+                              String htmlContent) {
+        emailNotificationService.enqueue(
+                idempotencyKey,
+                type,
+                commentId,
+                recipient,
+                subject,
+                htmlContent);
+    }
+
 }

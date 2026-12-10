@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序管理')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-overview-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-mobile"></i> 小程序管理</h1>
+            <p>炊想小程序的用户、搭配、会员订单、菜单与反馈概况。数据来自小程序后端，每次打开页面实时读取。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item">小程序管理</li>
+            <li class="breadcrumb-item">概览</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+        <div class="miniapp-unavailable-help">请确认 recipe 服务正在运行，且 blog 与 recipe 配置了同一个 RECIPE_ADMIN_TOKEN。</div>
+    </div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <th:block th:if="${overview != null}">
+        <div class="tile" th:if="${overview.kitchen != null}" th:with="k=${overview.kitchen}">
+            <div class="tile-title-w-btn"><h3 class="title">做饭与家庭使用</h3><span class="miniapp-muted">近 24 小时，按记录计数</span></div>
+            <div class="miniapp-experience-grid">
+                <div><span>记下做过的菜</span><strong th:text="${k['cooked24h']}">0</strong><small>同厨房同菜同日合并，不代表完整用餐人数</small></div>
+                <div><span>首次多菜统筹体验</span><strong th:text="${k['trial24h']}">0</strong><small>成功安排才计入，重试不重复</small></div>
+                <div><span>拍照识别提交</span><strong th:text="${k['photo24h']}">0</strong><small>包含进行中和失败，不等同审核通过</small></div>
+                <div><span>已有家庭协作的厨房</span><strong th:text="${k['sharingKitchens']}">0</strong><small>当前仍有受邀成员的厨房总数</small></div>
+            </div>
+        </div>
+        <div class="miniapp-stats">
+            <a class="miniapp-stat-card" th:href="@{/admin/miniapp/users}">
+                <span class="miniapp-stat-icon is-blue"><i class="fa fa-users"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">用户</span>
+                    <b class="miniapp-stat-value" th:text="${overview.users}">0</b>
+                    <span class="miniapp-stat-sub">今日新增 <span th:text="${overview.usersToday}">0</span> · 活跃 <span th:text="${overview.activeUsers24h}">0</span></span>
+                </span>
+            </a>
+            <div class="miniapp-stat-card">
+                <span class="miniapp-stat-icon is-orange"><i class="fa fa-cutlery"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">24 小时调用</span>
+                    <b class="miniapp-stat-value" th:text="${overview.generations24h}">0</b>
+                    <span class="miniapp-stat-sub">成功出菜 <span th:text="${overview.okText24h}">0</span> 次 · 改一改 <span th:text="${overview.adapt24h}">0</span> 次 · 出图尝试 <span th:text="${overview.images24h}">0</span> 道</span>
+                </span>
+            </div>
+            <a class="miniapp-stat-card" th:href="@{/admin/miniapp/recipes}">
+                <span class="miniapp-stat-icon is-green"><i class="fa fa-picture-o"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">菜谱</span>
+                    <b class="miniapp-stat-value" th:text="${overview.recipes}">0</b>
+                    <span class="miniapp-stat-sub">已出图 <span th:text="${overview.recipesReady}">0</span> 道</span>
+                </span>
+            </a>
+            <a class="miniapp-stat-card" th:href="@{/admin/miniapp/feedback(handled=0)}">
+                <span class="miniapp-stat-icon is-red"><i class="fa fa-comment"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">待处理反馈</span>
+                    <b class="miniapp-stat-value" th:text="${overview.feedbackOpen}">0</b>
+                    <span class="miniapp-stat-sub">封禁 IP <span th:text="${overview.bannedIps}">0</span> 个</span>
+                </span>
+            </a>
+            <a class="miniapp-stat-card" th:href="@{/admin/miniapp/orders}">
+                <span class="miniapp-stat-icon is-orange"><i class="fa fa-jpy"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">24 小时收入（不含沙箱）</span>
+                    <b class="miniapp-stat-value" th:text="'¥' + ${overview.revenue24hText}">¥0.00</b>
+                    <span class="miniapp-stat-sub">到账 <span th:text="${overview.paidOrders24h}">0</span> 单 · 30 天 ¥<span th:text="${overview.revenue30dText}">0.00</span></span>
+                </span>
+            </a>
+            <a class="miniapp-stat-card" th:href="@{/admin/miniapp/users}">
+                <span class="miniapp-stat-icon is-green"><i class="fa fa-diamond"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">会员</span>
+                    <b class="miniapp-stat-value" th:text="${overview.activeMembers}">0</b>
+                    <span class="miniapp-stat-sub">有次数包 <span th:text="${overview.packUsers}">0</span> 人</span>
+                </span>
+            </a>
+            <div class="miniapp-stat-card">
+                <span class="miniapp-stat-icon is-blue"><i class="fa fa-calendar"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">24 小时菜单</span>
+                    <b class="miniapp-stat-value" th:text="${overview.menus24h}">0</b>
+                    <span class="miniapp-stat-sub">一周 <span th:text="${overview.weekMenus24h}">0</span> · 请客 <span th:text="${overview.partyMenus24h}">0</span> · 没排成 <span th:text="${overview.menusFailed24h}">0</span> 份</span>
+                </span>
+            </div>
+            <div class="miniapp-stat-card">
+                <span class="miniapp-stat-icon is-green"><i class="fa fa-snowflake-o"></i></span>
+                <span class="miniapp-stat-body">
+                    <span class="miniapp-stat-label">24 小时冰箱里有什么</span>
+                    <b class="miniapp-stat-value" th:text="${overview.fridge24h}">0</b>
+                    <span class="miniapp-stat-sub">没想出来 <span th:text="${overview.fridgeFailed24h}">0</span> 次</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="tile miniapp-runtime">
+            <h4 class="tile-title">运行状态</h4>
+            <ul class="miniapp-runtime-list">
+                <li th:if="${overview.sandboxEnabled}">
+                    <span class="miniapp-runtime-label">支付沙箱</span>
+                    <span class="badge badge-danger">开着</span>
+                    <span class="miniapp-runtime-text">测试完记得把服务器上的 RECIPE_XPAY_SANDBOX_ENABLED 改回 false</span>
+                </li>
+                <li th:if="${overview.pendingOrders > 0}">
+                    <span class="miniapp-runtime-label">未到账订单</span>
+                    <a class="badge badge-warning" th:href="@{/admin/miniapp/orders(status='CREATED')}" th:text="${overview.pendingOrders} + ' 单'">0 单</a>
+                    <span class="miniapp-runtime-text">下单超过 5 分钟还没到账，多半是用户没付；用户说付了的话点「查单补发」</span>
+                </li>
+                <li th:if="${overview.draining}">
+                    <span class="miniapp-runtime-label">部署</span>
+                    <span class="badge badge-warning">排空中</span>
+                    <span class="miniapp-runtime-text">正在部署，暂时不接新的搭配</span>
+                </li>
+                <li>
+                    <span class="miniapp-runtime-label">文本总闸</span>
+                    <span class="badge" th:classappend="${overview.upstreamBadge}"
+                          th:text="${overview.globalWindowLimit > 0} ? (${overview.upstreamPercent} + '%') : '不限'">0%</span>
+                    <span class="miniapp-runtime-text"
+                          th:text="${overview.globalWindowLimit > 0}
+                              ? |${overview.windowHours} 小时内调用 ${overview.upstreamCalls24h} / ${overview.globalWindowLimit} 次（搭配 + 菜单 + 冰箱合计，到上限后全站暂停出新菜）|
+                              : |${overview.windowHours} 小时内调用 ${overview.upstreamCalls24h} 次（搭配 + 菜单 + 冰箱合计）|">调用</span>
+                </li>
+                <li>
+                    <span class="miniapp-runtime-label">排队</span>
+                    <span class="badge" th:classappend="${overview.textQueueSize + overview.memberQueueSize > 0} ? 'badge-warning' : 'badge-success'"
+                          th:text="${overview.textQueueSize + overview.memberQueueSize}">0</span>
+                    <span class="miniapp-runtime-text" th:text="|搭配 ${overview.textQueueSize} 个 · 菜单 / 冰箱 ${overview.memberQueueSize} 个在等线程|">排队</span>
+                </li>
+                <li>
+                    <span class="miniapp-runtime-label">成品图</span>
+                    <span class="badge badge-success" th:if="${overview.imageEnabled}">已开启</span>
+                    <span class="badge badge-secondary" th:unless="${overview.imageEnabled}">已关闭</span>
+                </li>
+                <li>
+                    <span class="miniapp-runtime-label">数据来源</span>
+                    <span class="badge badge-warning" th:if="${overview.aiStub}">演示数据（内置示例菜谱与占位图）</span>
+                    <span class="badge badge-success" th:unless="${overview.aiStub}">正式服务</span>
+                </li>
+                <li>
+                    <span class="miniapp-runtime-label">配额</span>
+                    <span class="miniapp-runtime-text" th:if="${overview.windowHours > 0}"
+                          th:text="|免费每 ${overview.windowHours} 小时 ${overview.freeLimit} 次（最多调用 ${overview.userAttemptLimit} 次，含失败）；会员每 ${overview.windowHours} 小时 ${overview.vipDailyLimit} 次、一周菜单 ${overview.menuDailyLimit} 份；冰箱里有什么免费 ${overview.fridgeFreeDailyLimit} 次、会员 ${overview.fridgeDailyLimit} 次（都不用搭配机会）；有会员或次数包的最多调用 ${overview.paidAttemptLimit} 次；同一 IP ${overview.windowHours} 小时注册超过 ${overview.ipRegisterLimit} 个账号后 24 小时内不能再注册（不影响已有账号）|">配额</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tile miniapp-funnel" th:if="${funnel != null}">
+            <div class="tile-title-w-btn">
+                <h3 class="title">拉新漏斗（近 7 天）</h3>
+                <span class="miniapp-muted">打开到点搭配按设备去重（只算正式版）；新账号含微信一键登录建的账号（游客）</span>
+            </div>
+            <div class="miniapp-funnel-channels" th:if="${funnel.channels != null and !#lists.isEmpty(funnel.channels)}">
+                <span class="miniapp-muted">打开来源：</span>
+                <span class="badge badge-light" th:each="c : ${funnel.channels}" th:text="|${c.channel} ${c.devices}|">搜索 3</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table miniapp-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>日期</th>
+                        <th title="打开小程序的设备数">打开</th>
+                        <th>看首页</th>
+                        <th title="打开过菜谱 / 结果页">看菜谱</th>
+                        <th title="点了开始搭配 / 来点灵感">点搭配</th>
+                        <th title="被带到登录页">看到登录页</th>
+                        <th title="新建的账号（含游客）· 其中还是游客的">新账号</th>
+                        <th title="新账号里当天拿到搭配结果的">新人出菜</th>
+                        <th title="注册或游客绑定邮箱">绑定邮箱</th>
+                        <th title="从别人分享的链接进来的新账号">受邀</th>
+                        <th>点分享</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${funnel.days}">
+                        <td data-label="日期" class="admin-nowrap" th:text="${d.date}">日期</td>
+                        <td data-label="打开" th:text="${d.launch}">0</td>
+                        <td data-label="看首页" th:text="${d.home}">0</td>
+                        <td data-label="看菜谱" th:text="${d.recipe}">0</td>
+                        <td data-label="点搭配" th:text="${d.tapGenerate}">0</td>
+                        <td data-label="看到登录页" th:text="${d.loginWall}">0</td>
+                        <td data-label="新账号" class="admin-nowrap"><span th:text="${d.newUsers}">0</span><small class="miniapp-muted" th:if="${d.stillGuests > 0}" th:text="| · 游客 ${d.stillGuests}|"></small></td>
+                        <td data-label="新人出菜" th:text="${d.newUsersWithResult}">0</td>
+                        <td data-label="绑定邮箱" th:text="${d.registerOk}">0</td>
+                        <td data-label="受邀" th:text="${d.invited}">0</td>
+                        <td data-label="点分享" th:text="${d.share}">0</td>
+                    </tr>
+                    <tr th:if="${funnel.total != null}" class="miniapp-funnel-total">
+                        <td data-label="日期"><strong>7 天</strong></td>
+                        <td data-label="打开" th:text="${funnel.total.launch}">0</td>
+                        <td data-label="看首页" th:text="${funnel.total.home}">0</td>
+                        <td data-label="看菜谱" th:text="${funnel.total.recipe}">0</td>
+                        <td data-label="点搭配" th:text="${funnel.total.tapGenerate}">0</td>
+                        <td data-label="看到登录页" th:text="${funnel.total.loginWall}">0</td>
+                        <td data-label="新账号" class="admin-nowrap"><span th:text="${funnel.total.newUsers}">0</span><small class="miniapp-muted" th:if="${funnel.total.stillGuests > 0}" th:text="| · 游客 ${funnel.total.stillGuests}|"></small></td>
+                        <td data-label="新人出菜" th:text="${funnel.total.newUsersWithResult}">0</td>
+                        <td data-label="绑定邮箱" th:text="${funnel.total.registerOk}">0</td>
+                        <td data-label="受邀" th:text="${funnel.total.invited}">0</td>
+                        <td data-label="点分享" th:text="${funnel.total.share}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="miniapp-funnel-scenes miniapp-muted" th:if="${funnel.scenes != null and !#lists.isEmpty(funnel.scenes)}">
+                场景明细：<span th:each="sc, st : ${funnel.scenes}" th:text="|${sc.label} ${sc.devices}${st.last ? '' : '；'}|">发现栏 1；</span>
+            </div>
+        </div>
+        <div class="alert alert-warning" th:if="${funnelError != null}" th:text="|拉新漏斗暂时读不到：${funnelError}|"></div>
+    </th:block>
+
+    <div class="miniapp-recent" th:if="${overview != null}">
+        <div class="tile miniapp-recent-feedback">
+            <div class="tile-title-w-btn">
+                <h3 class="title">待处理反馈</h3>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/miniapp/feedback(handled=0)}">查看全部</a>
+            </div>
+            <div class="miniapp-empty" th:if="${recentFeedback == null or #lists.isEmpty(recentFeedback)}">暂时没有待处理的反馈。</div>
+            <ul class="miniapp-feed" th:unless="${recentFeedback == null or #lists.isEmpty(recentFeedback)}">
+                <li class="miniapp-feed-item" th:each="f : ${recentFeedback}">
+                    <div class="miniapp-feed-main">
+                        <div class="miniapp-feed-meta">
+                            <strong th:text="${f.username != null ? f.username : ('#' + f.userId)}">user</strong>
+                            <span class="miniapp-muted" th:if="${f.recipeId != null}" th:text="'菜谱 #' + ${f.recipeId}"></span>
+                            <span class="miniapp-muted" th:text="${f.createdAtText}">时间</span>
+                        </div>
+                        <div class="miniapp-feed-content" th:text="${f.content}" th:title="${f.content}">内容</div>
+                        <div class="miniapp-muted" th:if="${f.contact}" th:text="'联系方式：' + ${f.contact}"></div>
+                    </div>
+                    <form method="post" class="miniapp-inline-form miniapp-feed-action"
+                          th:action="@{/admin/miniapp/feedback/{id}/handled(id=${f.id})}">
+                        <input type="hidden" th:name="${csrfParamName}" th:value="${csrfToken}">
+                        <input type="hidden" name="backTo" value="overview">
+                        <button class="btn btn-sm btn-outline-success" type="submit"><i class="fa fa-check"></i> 已处理</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tile">
+            <div class="tile-title-w-btn">
+                <h3 class="title">最近调用</h3>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/miniapp/generations}">全部调用记录</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover admin-responsive-table miniapp-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>时间</th>
+                        <th>用户</th>
+                        <th>方式</th>
+                        <th>输入</th>
+                        <th>结果</th>
+                        <th>耗时</th>
+                        <th>IP</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${recentGenerations == null or #lists.isEmpty(recentGenerations)}">
+                        <td colspan="7"><div class="miniapp-empty">还没有调用记录。</div></td>
+                    </tr>
+                    <tr th:each="g : ${recentGenerations}">
+                        <td data-label="时间" class="admin-nowrap" th:text="${g.createdAtText}">时间</td>
+                        <td data-label="用户" class="admin-nowrap"><a th:href="@{/admin/miniapp/users/{id}(id=${g.userId})}" th:text="${g.username != null ? g.username : ('#' + g.userId)}">user</a></td>
+                        <td data-label="方式" class="admin-nowrap" th:switch="${g.mode}">
+                            <span th:case="'SEARCH'">搜索</span>
+                            <span th:case="'RANDOM'">随机</span>
+                            <span th:case="'REGENERATE'">换一桌</span>
+                            <span th:case="'IMAGE_RETRY'">重试成品图</span>
+                            <span th:case="'ADAPT'">改一改</span>
+                            <span th:case="*" th:text="${g.mode}">其它</span>
+                        </td>
+                        <td data-label="输入"><span class="miniapp-ellipsis miniapp-input" th:text="${g.inputText != null ? g.inputText : '（随机）'}" th:title="${g.inputText}"></span></td>
+                        <td data-label="结果" class="admin-nowrap">
+                            <th:block th:switch="${g.status}">
+                                <span th:case="'OK'" class="badge badge-success">成功</span>
+                                <span th:case="'CACHE_HIT'" class="badge badge-info">命中缓存</span>
+                                <span th:case="'PENDING'" class="badge badge-secondary">进行中</span>
+                                <span th:case="'REJECTED'" class="badge badge-warning" th:title="${g.errorCode}" th:text="${g.errorCode == 'NOT_A_DISH'} ? '不是菜' : '已拒绝'">已拒绝</span>
+                                <span th:case="'FAILED'" class="badge badge-danger" th:title="${g.errorCode}">失败</span>
+                                <span th:case="*" class="badge badge-secondary" th:text="${g.status}">?</span>
+                            </th:block>
+                            <small class="miniapp-muted" th:if="${g.billed}" th:text="${g.quotaSourceText != '' ? '计费 · ' + g.quotaSourceText : '计费'}">计费</small>
+                        </td>
+                        <td data-label="耗时" class="admin-nowrap" th:text="${g.latencyMs != null ? (g.latencyMs >= 1000 ? #numbers.formatDecimal(g.latencyMs / 1000.0, 1, 1) + ' 秒' : g.latencyMs + ' ms') : '-'}">-</td>
+                        <td data-label="IP" class="admin-nowrap miniapp-mono" th:text="${g.clientIp}">ip</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

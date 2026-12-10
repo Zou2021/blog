@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/paper/header :: head(${article.articleTitle}, ${article.tagsName})}"></head>
+<body class="pp-page pp-article article-tools-page">
+<header th:replace="~{themes/paper/header :: topbar}"></header>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+
+<!-- 三栏：左目录轨 · 正文 720px · 右作者栏；窄屏只剩正文，目录收进快捷拨号 -->
+<div class="pp-shell pp-article-grid post-page-wrapper">
+    <th:block th:replace="~{components/article :: toc}"></th:block>
+
+    <article class="pp-article-main main-content" itemscope="" itemtype="http://schema.org/Article">
+        <header class="pp-article-head">
+            <div class="pp-article-folio"><a th:href="@{/archives}">← 手记索引</a><span>ENGINEERING NOTES / 正文</span></div>
+            <span class="pp-eyebrow pp-article-category" th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"></span>
+            <h1 class="pp-article-title post-title" itemprop="name headline">
+                <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}" data-no-instant=""></a>
+            </h1>
+            <p class="pp-article-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}" th:text="${article.articleSummary}"></p>
+            <div class="pp-article-meta" aria-label="文章信息">
+                <time itemprop="datePublished" th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"></time>
+                <span th:text="'更新于 ' + ${#dates.format(article.articleUpdatetime,'MM-dd')}"></span>
+                <span th:text="'约 ' + ${readTime} + ' 分钟'"></span>
+                <span th:text="${article.articleViews} + ' 阅读'"></span>
+                <a href="#comment-form" class="post-comment-jump" th:text="${commentCount} + ' 评论'"></a>
+                <span class="pp-article-type" th:text="${article.articleType == 1} ? '转载' : '原创'"></span>
+            </div>
+        </header>
+
+        <div id="post-content" class="pp-prose post-content" itemprop="articleBody">
+            <div id="article-content-wrapper">
+                <div id="article-content" th:utext="${article.articleContent}" class="article-content-full"></div>
+            </div>
+        </div>
+
+        <p class="pp-tags post-tags" th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></p>
+        <th:block th:replace="~{components/article :: readingNav}"></th:block>
+        <th:block th:replace="~{components/article :: readingActions}"></th:block>
+        <th:block th:replace="~{components/article :: copyright}"></th:block>
+        <th:block th:replace="~{components/article :: reward}"></th:block>
+
+        <section class="pp-comments" aria-label="评论">
+            <div class="pp-section-head">
+                <h2>评论 <span class="pp-count" th:text="${commentCount}">0</span></h2>
+            </div>
+            <th:block th:replace="~{components/comments :: commentForm(${article.id}, ${article.articleUrl})}"></th:block>
+            <div id="comment-container" class="pp-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: postCommentList}"></th:block>
+                </div>
+            </div>
+        </section>
+    </article>
+
+    <aside class="pp-article-rail" aria-label="作者">
+        <div class="pp-author">
+            <img class="pp-author-avatar" src="/images/avatar-default.svg" alt="" width="48" height="48" loading="lazy">
+            <b th:text="${options['blog_name']}">Mayday</b>
+            <small>记录实践，追问原理。<br>从 Java 出发，向系统深处走。</small>
+        </div>
+        <p class="pp-rail-reading">慢慢读。<br>把想法留在评论里。</p>
+    </aside>
+</div>
+
+<th:block th:replace="~{components/article :: shareModal}"></th:block>
+<th:block th:replace="~{components/article :: customAlert}"></th:block>
+
+<th:block th:replace="~{themes/paper/footer :: footer}"></th:block>
+<th:block th:replace="~{components/comments :: postCommentScripts}"></th:block>
+<th:block th:replace="~{components/article :: articleScripts}"></th:block>
+<th:block th:replace="~{components/article :: aiChat}"></th:block>
+</body>
+</html>

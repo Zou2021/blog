@@ -18,6 +18,8 @@ public class Link implements Serializable {
 
 	private String linkDescribe;
 
+	private Integer linkSort;
+
 	public Integer getLinkId() {
 		return linkId;
 	}
@@ -56,5 +58,13 @@ public class Link implements Serializable {
 
 	public void setLinkDescribe(String linkDescribe) {
 		this.linkDescribe = linkDescribe == null ? null : linkDescribe.trim();
+	}
+
+	public Integer getLinkSort() {
+		return linkSort;
+	}
+
+	public void setLinkSort(Integer linkSort) {
+		this.linkSort = linkSort;
 	}
 }

@@ -1,32 +1,42 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" xmlns:thSys="">
 <head>
+    <th:block th:replace="~{components/head :: navigation}"></th:block>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fb">
+<meta name="_csrf" th:content="${csrfToken}">
+<meta name="_csrf_header" th:content="${csrfHeaderName}">
 <title>pinghsu主题设置</title>
 <link rel="stylesheet" type="text/css"
 	href="/plugins/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="/plugins/vali/css/main.css">
 <link rel="stylesheet" type="text/css"
 	href="/plugins/toast/jquery.toast.css">
+<link rel="stylesheet" th:href="@{/css/admin-responsive.css}">
+<link rel="stylesheet" th:href="@{/css/admin-ui.css}">
+<link rel="stylesheet" th:if="${blogTheme != null and blogTheme != 'pinghsu'}" th:href="@{/css/themes/{t}/admin.css(t=${blogTheme})}">
 </head>
-<body>
+<body class="admin-standalone">
 	<div class="col-md-12">
 		<div class="row">
 			<div class="col-lg-6 mt-3">
-				<img alt="" class="img-thumbnail img-fluid"
+				<img alt="Pinghsu 主题预览" class="img-thumbnail img-fluid"
 					th:src="${theme.themeImg}">
 			</div>
 			<div class="col-lg-6 mt-3" >
 				<div class="bs-component tile">
 					<ul class="nav nav-tabs" role="tablist">
-						<li class="nav-item"><a class="nav-link active"
-							data-toggle="tab" href="#sns">社交资料</a></li>
-						<li class="nav-item"><a class="nav-link" data-toggle="tab"
-							href="#about">关于</a></li>
+						<li class="nav-item"><a class="nav-link active" id="snsTab"
+							data-toggle="tab" href="#sns" role="tab" aria-controls="sns"
+							aria-selected="true">社交资料</a></li>
+						<li class="nav-item"><a class="nav-link" id="aboutTab" data-toggle="tab"
+							href="#about" role="tab" aria-controls="about"
+							aria-selected="false">关于</a></li>
 					</ul>
 					<!-- Tab panes -->
 					<div class="tab-content">
-						<div id="sns" class="container tab-pane active">
+						<div id="sns" class="container tab-pane active" role="tabpanel" aria-labelledby="snsTab">
 							<form class="form-horizontal" id="snsOptions">
 						<div class="form-group row mt-3">
 							<label class="col-form-label col-md-4 font-weight-bold">RSS：</label>
@@ -87,10 +97,10 @@
 							</div>
 						</form>
 						</div>
-						<div id="about" class="tab-pane fade">
+						<div id="about" class="tab-pane fade" role="tabpanel" aria-labelledby="aboutTab">
 						 <div class="list-group">
-                         <a class="list-group-item list-group-item-action" target="_blank" href="https://www.linpx.com/">作者主页</a>
-                         <a class="list-group-item list-group-item-action" target="_blank" href="https://github.com/chakhsu/pinghsu">原主题地址</a>
+                         <a class="list-group-item list-group-item-action" target="_blank" rel="noopener noreferrer" href="https://www.linpx.com/">作者主页</a>
+                         <a class="list-group-item list-group-item-action" target="_blank" rel="noopener noreferrer" href="https://github.com/chakhsu/pinghsu">原主题地址</a>
                          </div>
 					</div>
 				</div>
@@ -115,6 +125,11 @@
 			url:"/admin/option/save",
 			data:from,
 			dataType:"json",
+			beforeSend:function(xhr){
+				var token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+				var header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+				xhr.setRequestHeader(header, token);
+			},
 			success:function(data){
 				showMsg(data.msg,"success",3000)
 			}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('小程序调用记录')}"></div>
+<body class="app sidebar-mini rtl admin-miniapp-page admin-miniapp-generations-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_miniapp.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">炊想管理</p>
+            <h1><i class="fa fa-list-alt"></i> 调用记录</h1>
+            <p>每一次搭配、灵感出菜、换一桌、改一改、重拍成品图的记录，新的在前。线上出问题时先看「失败」。</p>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item"><a href="/admin/miniapp">小程序管理</a></li>
+            <li class="breadcrumb-item">调用记录</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-warning miniapp-unavailable" role="alert" th:if="${miniappUnavailable}">
+        <i class="fa fa-exclamation-triangle"></i>
+        <strong>小程序服务未启动或内部令牌未配置</strong>
+        <span class="miniapp-unavailable-reason" th:if="${miniappUnavailableReason}" th:text="${miniappUnavailableReason}"></span>
+    </div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile">
+        <form class="miniapp-filter-form" th:action="@{/admin/miniapp/generations}" method="get">
+            <div class="miniapp-filter-field miniapp-filter-field-narrow">
+                <label class="sr-only" for="genStatus">结果</label>
+                <select class="form-control" id="genStatus" name="status">
+                    <option value="" th:selected="${status == null or status == ''}">全部结果</option>
+                    <option value="FAILED" th:selected="${status == 'FAILED'}">失败</option>
+                    <option value="REJECTED" th:selected="${status == 'REJECTED'}">已拒绝（不是菜等）</option>
+                    <option value="OK" th:selected="${status == 'OK'}">成功</option>
+                    <option value="CACHE_HIT" th:selected="${status == 'CACHE_HIT'}">现成做法 / 缓存</option>
+                    <option value="PENDING" th:selected="${status == 'PENDING'}">进行中</option>
+                </select>
+            </div>
+            <div class="miniapp-filter-field miniapp-filter-field-narrow">
+                <label class="sr-only" for="genUser">用户 ID</label>
+                <input class="form-control" id="genUser" name="userId" type="number" min="1" placeholder="用户 ID" th:value="${userId}">
+            </div>
+            <div class="miniapp-form-actions">
+                <button class="btn btn-outline-primary" type="submit"><i class="fa fa-search"></i> 筛选</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/miniapp/generations}"><i class="fa fa-refresh"></i> 重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="tile" th:with="extra=${'&status=' + (status ?: '') + (userId != null ? '&userId=' + userId : '')}">
+        <h4 class="tile-title">记录 <small class="miniapp-muted" th:if="${generations != null}" th:text="'共 ' + ${generations.total} + ' 条'"></small></h4>
+        <div class="table-responsive">
+            <table class="table table-hover admin-responsive-table miniapp-table">
+                    <thead>
+                    <tr class="admin-table-head">
+                        <th>时间</th>
+                        <th>用户</th>
+                        <th>方式</th>
+                        <th>输入</th>
+                        <th>结果</th>
+                        <th>耗时</th>
+                        <th>IP</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${generations == null or generations.empty}">
+                        <td colspan="7"><div class="miniapp-empty" th:text="${miniappUnavailable} ? '小程序服务不可用，暂时读不到记录。' : '没有符合条件的记录。'">没有符合条件的记录。</div></td>
+                    </tr>
+                    <tr th:each="g : ${generations.list}">
+                        <td data-label="时间" class="admin-nowrap" th:text="${g.createdAtText}">时间</td>
+                        <td data-label="用户" class="admin-nowrap"><a th:href="@{/admin/miniapp/users/{id}(id=${g.userId})}" th:text="${g.username != null ? g.username : ('#' + g.userId)}">user</a></td>
+                        <td data-label="方式" class="admin-nowrap" th:switch="${g.mode}">
+                            <span th:case="'SEARCH'">搜索</span>
+                            <span th:case="'RANDOM'">随机</span>
+                            <span th:case="'REGENERATE'">换一桌</span>
+                            <span th:case="'IMAGE_RETRY'">重试成品图</span>
+                            <span th:case="'ADAPT'">改一改</span>
+                            <span th:case="*" th:text="${g.mode}">其它</span>
+                        </td>
+                        <td data-label="输入"><span class="miniapp-ellipsis miniapp-input" th:text="${g.inputText != null ? g.inputText : '（随机）'}" th:title="${g.inputText}"></span></td>
+                        <td data-label="结果" class="admin-nowrap">
+                            <th:block th:switch="${g.status}">
+                                <span th:case="'OK'" class="badge badge-success">成功</span>
+                                <span th:case="'CACHE_HIT'" class="badge badge-info">命中缓存</span>
+                                <span th:case="'PENDING'" class="badge badge-secondary">进行中</span>
+                                <span th:case="'REJECTED'" class="badge badge-warning" th:title="${g.errorCode}" th:text="${g.errorCode == 'NOT_A_DISH'} ? '不是菜' : '已拒绝'">已拒绝</span>
+                                <span th:case="'FAILED'" class="badge badge-danger" th:title="${g.errorCode}">失败</span>
+                                <small class="miniapp-muted" th:if="${g.status == 'FAILED' and g.errorCode != null}" th:text="${g.errorCode}"></small>
+                                <span th:case="*" class="badge badge-secondary" th:text="${g.status}">?</span>
+                            </th:block>
+                            <small class="miniapp-muted" th:if="${g.billed}" th:text="${g.quotaSourceText != '' ? '计费 · ' + g.quotaSourceText : '计费'}">计费</small>
+                        </td>
+                        <td data-label="耗时" class="admin-nowrap" th:text="${g.latencyMs != null ? (g.latencyMs >= 1000 ? #numbers.formatDecimal(g.latencyMs / 1000.0, 1, 1) + ' 秒' : g.latencyMs + ' ms') : '-'}">-</td>
+                        <td data-label="IP" class="admin-nowrap miniapp-mono" th:text="${g.clientIp}">ip</td>
+                    </tr>
+                    </tbody>
+                </table>
+        </div>
+        <div th:if="${generations != null}" th:replace="~{admin/module/macros :: pageMiniapp(${generations}, '/admin/miniapp/generations', ${extra})}"></div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!-- 归档页改为服务端拼 HTML 之前的模板片段（2026-09-22），ArchiveHtmlRendererTest 用它做逐节点比对。 -->
+    <section class="archive-index-list"
+             th:if="${not #lists.isEmpty(articleList)}"
+             aria-label="文章归档">
+        <details class="archive-index-year"
+                 th:each="year, yearStat : ${articleList}"
+                 th:attr="open=${yearStat.index == 0} ? 'open' : null">
+            <summary class="archive-index-year-summary">
+                <span class="archive-index-year-title">
+                    <strong th:text="${year.year}">2026</strong>
+                    <span>年</span>
+                </span>
+                <span class="archive-index-year-count">
+                    共 <b th:text="${year.articleCount}">0</b> 篇
+                </span>
+                <i class="fa fa-angle-down archive-index-year-chevron" aria-hidden="true"></i>
+            </summary>
+
+            <div class="archive-index-year-panel">
+                <div class="archive-index-year-panel-inner">
+                    <section class="archive-index-month"
+                             th:each="month : ${year.months}"
+                             th:attr="aria-label=${month.month + '月'}">
+                        <span class="archive-index-month-dot" aria-hidden="true"></span>
+                        <div class="archive-index-month-card">
+                            <header class="archive-index-month-head">
+                                <h2>
+                                    <strong th:text="${month.month}">7</strong>
+                                    <span>月</span>
+                                </h2>
+                                <span>
+                                    <b th:text="${month.articleCount}">0</b> 篇
+                                </span>
+                            </header>
+
+                            <div class="archive-index-entries">
+                                <a class="archive-index-entry"
+                                   th:each="article : ${month.articles}"
+                                   th:href="@{'/post/'+${article.articleUrl}}">
+                                    <time th:datetime="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"
+                                          th:text="${#dates.format(article.articleNewstime,'MM-dd')}">07-25</time>
+                                    <span class="archive-index-entry-title"
+                                          th:text="${article.articleTitle}">文章标题</span>
+                                    <span class="archive-index-entry-views"
+                                          th:attr="aria-label=${'浏览量 ' + (article.articleViews == null ? 0 : article.articleViews)},
+                                                   title=${'浏览量 ' + (article.articleViews == null ? 0 : article.articleViews)}">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                        <span th:text="${article.articleViews == null ? 0 : article.articleViews}">0</span>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </details>
+    </section>

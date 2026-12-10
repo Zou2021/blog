@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/journal/header :: head(${article.articleTitle}, ${article.tagsName})}"></head>
+<body class="ff-page ff-article article-tools-page">
+<th:block th:replace="~{themes/journal/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+<th:block th:replace="~{themes/journal/header :: banner('post', ${article.articleTitle}, null,
+    ${article.articleThumbnail != null and !#strings.isEmpty(article.articleThumbnail) ? article.articleThumbnail : (ff != null ? ff.bannerCover : null)})}"></th:block>
+
+<main class="ff-grid ff-grid-post post-page-wrapper">
+    <section class="ff-center">
+        <th:block th:replace="~{themes/journal/header :: catBar}"></th:block>
+        <article class="ff-card ff-article-card main-content" itemscope="" itemtype="http://schema.org/Article">
+            <!--/* 标题只在大图里出现一次（正文卡里那份与大图重复，2026-10-01 按用户要求删掉）；结构化数据的标题用 meta 补上 */-->
+            <meta itemprop="name headline" th:content="${article.articleTitle}">
+            <!--/* 文章信息：同一种样式（浅底图标方块 + 文字），排成对齐的网格。电脑 4 列：日期 / 分类（带原创 / 转载小标）/ 标签（占两列），
+                  字数 / 时长 / 浏览量 / 评论；手机 2 列，标签占一整行。原来字数 / 时长单独一行、图标不带底，和下面一行样式不统一
+                  （2026-10-01 用户：统一样式、重新排版，移动端同步） */-->
+            <div class="ff-article-info" th:with="hasCategory=${article.categorysName != null and !#strings.isEmpty(article.categorysName)}, origin=${article.articleType == 1 ? '转载' : '原创'}">
+                <span class="ff-info-item"><i class="ff-meta-icon fa fa-calendar-o" aria-hidden="true"></i><time itemprop="datePublished" th:text="${#dates.format(article.articleNewstime,'yyyy-MM-dd')}"></time><em class="ff-info-badge" th:unless="${hasCategory}" th:text="${origin}">原创</em></span>
+                <span class="ff-info-item" th:if="${hasCategory}"><i class="ff-meta-icon fa fa-book" aria-hidden="true"></i><span th:utext="${commons.show_categories(article.categorysUrl,article.categorysName)}"></span><em class="ff-info-badge" th:text="${origin}">原创</em></span>
+                <span class="ff-info-item ff-info-tags" th:if="${article.tagsName != null and !#strings.isEmpty(article.tagsName)}"><i class="ff-meta-icon fa fa-tags" aria-hidden="true"></i><span th:utext="${commons.show_tags(article.tagsUrl,article.tagsName)}"></span></span>
+                <span class="ff-info-item"><i class="ff-meta-icon fa fa-file-text-o" aria-hidden="true"></i><span th:text="${article.articleContentMd != null ? #strings.length(article.articleContentMd) : 0} + ' 字'">0 字</span></span>
+                <span class="ff-info-item"><i class="ff-meta-icon fa fa-clock-o" aria-hidden="true"></i><span th:text="${readTime} + ' 分钟'">0 分钟</span></span>
+                <span class="ff-info-item"><i class="ff-meta-icon fa fa-eye" aria-hidden="true"></i><span th:text="${article.articleViews} + ' 次浏览'">0 次浏览</span></span>
+                <a class="ff-info-item post-comment-jump" href="#comment-form"><i class="ff-meta-icon fa fa-comment-o" aria-hidden="true"></i><span th:text="${commentCount} + ' 评论'">评论</span></a>
+            </div>
+            <section class="ff-summary" th:if="${article.articleSummary != null and !#strings.isEmpty(article.articleSummary)}">
+                <p class="ff-summary-head"><i class="fa fa-quote-left" aria-hidden="true"></i>文章摘要</p>
+                <p class="ff-summary-text" th:text="${article.articleSummary}">摘要</p>
+            </section>
+            <div id="post-content" class="ff-prose post-content" itemprop="articleBody">
+                <div id="article-content-wrapper">
+                    <div id="article-content" th:utext="${article.articleContent}" class="article-content-full"></div>
+                </div>
+            </div>
+            <th:block th:replace="~{components/article :: readingActions}"></th:block>
+            <th:block th:replace="~{components/article :: copyright}"></th:block>
+        </article>
+        <th:block th:replace="~{components/article :: readingNav}"></th:block>
+        <a class="ff-btn-regular ff-return-list" th:href="@{/archives}"><i class="fa fa-angle-left" aria-hidden="true"></i> 继续浏览全部文章</a>
+        <div class="ff-card ff-reward"><th:block th:replace="~{components/article :: reward}"></th:block></div>
+        <section class="ff-card ff-comments" aria-label="评论">
+            <h2 class="ff-comments-title">评论区 <em th:text="${commentCount}">0</em></h2>
+            <th:block th:replace="~{components/comments :: commentForm(${article.id}, ${article.articleUrl})}"></th:block>
+            <div id="comment-container" class="ff-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: postCommentList}"></th:block>
+                </div>
+            </div>
+        </section>
+    </section>
+    <!--/* 只是布局用的右栏：里面的目录组件自己就是 <aside aria-label="文章目录">，外层再套一个同名 aside，读屏会听到两个嵌套的「文章目录」 */-->
+    <div class="ff-side ff-side-right ff-side-post">
+        <div class="ff-toc-sticky"><th:block th:replace="~{components/article :: toc}"></th:block></div>
+    </div>
+</main>
+
+<th:block th:replace="~{themes/journal/footer :: footer}"></th:block>
+<th:block th:replace="~{components/article :: shareModal}"></th:block>
+<th:block th:replace="~{components/article :: customAlert}"></th:block>
+
+<th:block th:replace="~{components/comments :: postCommentScripts}"></th:block>
+<th:block th:replace="~{components/article :: articleScripts}"></th:block>
+<th:block th:replace="~{components/article :: aiChat}"></th:block>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/firefly/header :: head('留言', null)}"></head>
+<body class="ff-page ff-guestbook">
+<th:block th:replace="~{themes/firefly/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+<th:block th:replace="~{themes/firefly/header :: banner('page', '留言', null, ${ff != null ? ff.bannerCover : null})}"></th:block>
+
+<main class="ff-grid">
+    <th:block th:replace="~{themes/firefly/header :: leftSide(false)}"></th:block>
+    <section class="ff-center main-content">
+        <th:block th:replace="~{themes/firefly/header :: catBar}"></th:block>
+        <section class="ff-card ff-block"><th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block></section>
+        <section class="ff-card ff-comments" aria-label="留言">
+            <h2 class="ff-comments-title">留言板 <em th:text="${commentCount}">0</em></h2>
+            <th:block th:replace="~{components/comments :: commentForm(1, 'about')}"></th:block>
+            <div id="comment-container" class="ff-comment-list">
+                <div th:fragment="commentList">
+                    <th:block th:replace="~{components/comments :: guestbookCommentList}"></th:block>
+                </div>
+            </div>
+        </section>
+    </section>
+</main>
+
+<th:block th:replace="~{themes/firefly/footer :: footer}"></th:block>
+<!--/* 没有视频卡了，只要弹幕墙的脚本（components/guestbook :: guestbookScripts 里另一个是视频卡的 guestbook-video.js） */-->
+<script th:src="@{/js/guestbook-danmaku.js}"></script>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+</body>
+</html>

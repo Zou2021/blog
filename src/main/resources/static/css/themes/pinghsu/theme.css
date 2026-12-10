@@ -1,0 +1,242 @@
+/* 云笺 · 清晨手记。
+   本文件只由云笺主站模板加载；旧版组件继续由 airjournal.css 承载。
+   历史组件大量使用 !important，本层仅在重塑它们的几何/颜色时以同级覆盖。 */
+:root {
+    --air-bg: var(--site-canvas, #f6f7f5);
+    --air-surface: rgba(255,255,255,.78);
+    --air-surface-solid: #fff;
+    --air-surface-soft: var(--site-surface-soft, #edf2ef);
+    --air-surface-raised: #fff;
+    --air-ink: var(--site-ink, #1e2c29);
+    --air-muted: var(--site-muted, #64736d);
+    --air-soft: var(--site-muted, #64736d);
+    --air-line: var(--site-border, #dce4df);
+    --air-line-soft: #e7ece8;
+    --air-primary: var(--site-primary, #2c665b);
+    --air-primary-soft: var(--site-primary-soft, #e7f0ec);
+    --air-accent: #6aa9df;
+    --air-on-primary: #fff;
+    --air-primary-shadow: rgba(56,104,190,.22);
+    --air-glow: #c7def9;
+    --air-glass-line: rgba(255,255,255,.95);
+    --air-deep-shadow: rgba(56,84,130,.13);
+    --air-shadow: 0 22px 60px rgba(56,84,130,.1);
+    --air-shadow-soft: 0 8px 32px rgba(56,84,130,.055);
+    --air-radius-xl: var(--site-radius-lg, 24px);
+    --air-radius-lg: var(--site-radius-md, 18px);
+    --air-max: 1200px;
+    --air-content: 800px;
+    --air-sidebar: 284px;
+}
+:root[data-blog-theme="dark"] {
+    --air-bg: var(--site-canvas, #121b19);
+    --air-surface: rgba(30,46,67,.82);
+    --air-surface-solid: var(--site-surface, #1b2824);
+    --air-surface-soft: var(--site-surface-soft, #23342e);
+    --air-surface-raised: var(--site-surface-raised, #283b34);
+    --air-ink: var(--site-ink, #edf4ef);
+    --air-muted: var(--site-muted, #a7bab0);
+    --air-soft: var(--site-muted, #a7bab0);
+    --air-line: var(--site-border, #35483f);
+    --air-line-soft: var(--site-border, #35483f);
+    --air-primary: var(--site-primary, #9cd5bc);
+    --air-primary-soft: var(--site-primary-soft, #263f34);
+    --air-accent: #8ebcdf;
+    --air-on-primary: #122742;
+    --air-primary-shadow: rgba(0,0,0,.2);
+    --air-glow: #2b4a70;
+    --air-glass-line: rgba(151,180,217,.19);
+    --air-deep-shadow: rgba(0,0,0,.25);
+    --air-shadow: 0 22px 60px rgba(0,0,0,.22);
+    --air-shadow-soft: 0 8px 30px rgba(0,0,0,.13);
+}
+html body.airjournal-page { background: radial-gradient(ellipse at 84% 6%, var(--air-glow), transparent 34%), radial-gradient(ellipse at 0 40%, var(--air-primary-soft), transparent 35%), var(--air-bg) !important; color: var(--air-ink); }
+body.airjournal-page #header.header { height: 84px; border-bottom: 1px solid var(--air-glass-line); background: var(--air-surface) !important; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+body.airjournal-page .navbar-container { width: min(var(--air-max), calc(100% - 64px)) !important; height: 84px !important; justify-content: flex-end !important; padding-right: 120px !important; gap: 4px !important; }
+body.airjournal-page .navbar-logo { display: inline-flex !important; gap: 12px !important; color: var(--air-ink) !important; font-size: 15px !important; }
+.air-brand-seal { display: grid; place-items: center; flex: none; width: 38px; height: 42px; border: 1px solid var(--air-primary); border-radius: 10px 10px 16px 10px; color: var(--air-primary); font-size: 20px; font-weight: 500; background: var(--air-primary-soft); box-shadow: inset 0 0 0 3px var(--air-surface-solid); }
+.air-brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; line-height: 1.2; text-align: left; }
+.air-brand-copy strong { font-size: 15px; font-weight: 650; line-height: 1.2; letter-spacing: .03em; }
+.air-brand-copy small { color: var(--air-muted); font-size: 8px; font-weight: 500; line-height: 1.2; letter-spacing: .12em; }
+body.airjournal-page .navbar-menu { padding: 0 !important; }
+body.airjournal-page .navbar-menu a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px !important; border-radius: 10px !important; color: var(--air-muted) !important; font-size: 12px !important; font-weight: 550 !important; }
+body.airjournal-page .navbar-search-wrapper .search-trigger { width: 40px !important; height: 40px !important; min-width: 40px; color: var(--air-primary) !important; border: 1px solid var(--air-line) !important; border-radius: 12px !important; background: var(--air-surface-solid) !important; box-shadow: none !important; }
+.air-header-theme { position: absolute; right: 52px; top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--air-primary); font-size: 16px; cursor: pointer; }
+.air-header-theme .fa-sun-o { display: none; }
+:root[data-blog-theme="dark"] .air-header-theme .fa-moon-o { display: none; }
+:root[data-blog-theme="dark"] .air-header-theme .fa-sun-o { display: inline; }
+body.airjournal-page > #blog-theme-toggle { display: none; }
+html body.airjournal-home .home-post-card { background: transparent !important; box-shadow: none !important; }
+body.airjournal-page .air-shell { width: min(var(--air-max), calc(100% - 64px)); }
+.air-page-kicker, .air-editorial-head > span { display: block; color: var(--air-primary); font-size: 10px; font-weight: 650; letter-spacing: .2em; }
+.air-editorial-head { padding: 12px 0 42px; }
+.air-editorial-head h1 { max-width: 900px; margin: 18px 0 14px; color: var(--air-ink); font-size: clamp(30px,3.4vw,44px); font-weight: 650; line-height: 1.5; letter-spacing: -.025em; }
+.air-editorial-head h1 > span, .air-about-head h1 > span { color: var(--air-primary); }
+.air-editorial-head p { margin: 0; color: var(--air-muted); font-size: 14px; line-height: 1.9; }
+/* 阅读页：清楚的纸面、轻量目录与稳定的阅读宽度。 */
+body.airjournal-article .post-page-wrapper { padding-top: 42px !important; }
+body.airjournal-article .main-content.page-page { border-color: var(--air-glass-line) !important; border-radius: 24px !important; background: var(--air-surface-solid) !important; box-shadow: var(--air-shadow) !important; }
+body.airjournal-article .post-header { padding-bottom: 28px; margin-bottom: 28px !important; border-bottom: 1px solid var(--air-line); text-align: left !important; }
+.air-article-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 24px; color: var(--air-muted); font-size: 10px; }
+.air-article-breadcrumb a { color: var(--air-primary); }
+body.airjournal-article .post-title { line-height: 1.45 !important; font-weight: 650 !important; letter-spacing: -.02em !important; }
+body.airjournal-article .post-data { justify-content: flex-start !important; gap: 9px 14px !important; color: var(--air-muted) !important; font-size: 12px !important; }
+body.airjournal-article .post-toc-card { border-color: transparent !important; border-radius: 16px !important; background: transparent !important; box-shadow: none !important; }
+body.airjournal-article .post-toc-title { padding-bottom: 16px !important; border-bottom-color: var(--air-line) !important; }
+body.airjournal-article .post-toc-link { color: var(--air-muted); }
+body.airjournal-article .post-toc-link.is-active { color: var(--air-primary); background: var(--air-primary-soft); }
+body.airjournal-article .post-content, body.airjournal-article #article-content { color: var(--air-ink) !important; }
+body.airjournal-article #article-content :is(h1,h2,h3,h4) { color: var(--air-ink) !important; }
+body.airjournal-article .post-tags a { border-color: var(--air-line) !important; background: var(--air-surface-soft) !important; color: var(--air-muted) !important; }
+/* 阅读后的去向在所有设备显示，窄屏用整行卡片。 */
+html body.airjournal-article .post-reading-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 38px 0 28px; padding-top: 28px; border-top: 1px solid var(--air-line); }
+html body.airjournal-article .post-reading-nav-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 148px; padding: 20px; border: 1px solid var(--air-line); border-radius: 16px; background: var(--air-surface-soft); color: var(--air-ink); text-decoration: none; }
+html body.airjournal-article .post-reading-nav-card:only-child { grid-column: 1 / -1; }
+html body.airjournal-article .post-reading-nav-label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--air-primary); font-size: 11px; font-weight: 650; line-height: 1.5; }
+html body.airjournal-article .post-reading-nav-card strong { display: block; overflow: visible; -webkit-line-clamp: unset; color: var(--air-ink); font-size: 16px; font-weight: 600; line-height: 1.65; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+html body.airjournal-article .post-reading-nav-meta { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 0; color: var(--air-muted); font-size: 11px; line-height: 1.6; }
+html body.airjournal-article .post-reading-nav-next .post-reading-nav-label, html body.airjournal-article .post-reading-nav-next .post-reading-nav-meta { justify-content: flex-end; }
+html body.airjournal-article .post-reading-nav-next strong { text-align: right; }
+@media (hover: hover) and (pointer: fine) { html body.airjournal-article .post-reading-nav-card:hover { border-color: var(--air-primary); background: var(--air-primary-soft); color: var(--air-ink); box-shadow: var(--air-shadow-soft); transform: translateY(-2px); } }
+@media (max-width: 560px) {
+    html body.airjournal-article .post-reading-nav { grid-template-columns: minmax(0,1fr); gap: 12px; margin-top: 30px; padding-top: 22px; }
+    html body.airjournal-article .post-reading-nav-card { min-height: 120px; padding: 18px; gap: 10px; }
+    html body.airjournal-article .post-reading-nav-card strong { font-size: 15px; }
+}
+
+/* 时间归档：留白里的年份，透明玻璃上的月份。 */
+body.airjournal-archives .archive-index { width: min(var(--air-max), calc(100% - 64px)); padding-top: 42px; }
+body.airjournal-archives .archive-index-list { width: 100%; }
+body.airjournal-archives .archive-index-year { border-color: var(--air-line); }
+body.airjournal-archives .archive-index-year-summary { min-height: 92px; padding-inline: 4px; }
+body.airjournal-archives .archive-index-year-title strong { font: 500 42px/1.1 Georgia,serif; }
+body.airjournal-archives .archive-index-year-title span { font-size: 12px; font-weight: 500; }
+body.airjournal-archives .archive-index-year-count { margin-left: 18px; color: var(--air-muted); font-size: 12px; }
+body.airjournal-archives .archive-index-year-panel-inner { padding-top: 8px; }
+body.airjournal-archives .archive-index-month-card { border-color: var(--air-glass-line); border-radius: 18px; background: var(--air-surface); box-shadow: var(--air-shadow-soft); }
+body.airjournal-archives .archive-index-month-head { border-bottom: 1px solid var(--air-line); padding-bottom: 14px; margin-bottom: 6px; }
+body.airjournal-archives .archive-index-month-head h2 strong { color: var(--air-primary); }
+body.airjournal-archives .archive-index-entry { padding-block: 14px; border-color: var(--air-line-soft); color: var(--air-ink); }
+body.airjournal-archives .archive-index-entry time { color: var(--air-soft); font-size: 11px; }
+/* 专题/搜索：使用同一份内容目录，不再沿用独立灰白皮肤。 */
+body.airjournal-category .cat-page { background: transparent !important; }
+body.airjournal-category .cat-container { width: min(var(--air-max), calc(100% - 64px)); max-width: none !important; padding: 0 !important; }
+body.airjournal-category .cat-hero { padding: 44px 0 30px !important; }
+html body.airjournal-category .cat-hero .cat-hero-inner { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body.airjournal-category .cat-hero .cat-hero-inner::before, html body.airjournal-category .cat-hero .cat-hero-inner::after { display: none !important; }
+body.airjournal-category .cat-hero-title { margin: 16px 0 12px !important; color: var(--air-ink) !important; font-size: clamp(32px,3vw,44px) !important; line-height: 1.45; font-weight: 650; }
+body.airjournal-category .cat-hero-title .kw { color: inherit !important; }
+body.airjournal-category .cat-hero-sub { color: var(--air-muted) !important; font-size: 13px !important; line-height: 1.9 !important; font-weight: 400 !important; }
+body.airjournal-category .cat-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 24px !important; }
+body.airjournal-category .cat-card { display: flex !important; flex-direction: column; border: 1px solid var(--air-glass-line) !important; border-radius: 22px !important; background: var(--air-surface) !important; box-shadow: var(--air-shadow-soft) !important; overflow: hidden; }
+body.airjournal-category .cat-card-cover { aspect-ratio: 1.7; height: auto !important; border-radius: 0; }
+body.airjournal-category .cat-card-body { display: flex; flex-direction: column; flex: 1; padding: 24px !important; }
+body.airjournal-category .cat-card-title { margin: 0 0 12px; color: var(--air-ink) !important; font-size: 19px !important; font-weight: 650; line-height: 1.6 !important; }
+body.airjournal-category .cat-card-desc { color: var(--air-muted) !important; font-size: 12px !important; line-height: 1.85 !important; }
+body.airjournal-category .cat-card-footer { margin-top: auto; padding-top: 20px; color: var(--air-soft); }
+body.airjournal-category .cat-card-read { color: var(--air-primary) !important; }
+body.airjournal-category .cat-empty { padding: 40px 24px; border: 1px solid var(--air-glass-line); border-radius: 24px; background: var(--air-surface); box-shadow: var(--air-shadow-soft); }
+body.airjournal-category .cat-empty-title { color: var(--air-ink) !important; }
+body.airjournal-category .cat-empty-desc, body.airjournal-category .cat-empty-reasons { color: var(--air-muted) !important; }
+.air-inline-search { display: flex; width: min(460px,100%); margin-top: 24px; padding: 6px; border: 1px solid var(--air-line); border-radius: 14px; background: var(--air-surface); }
+.air-inline-search input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--air-ink); font: inherit; font-size: 14px; }
+.air-inline-search button { flex: none; width: 42px; height: 40px; border: 0; border-radius: 10px; background: var(--air-primary); color: var(--air-on-primary); cursor: pointer; }
+/* 留言与自定义页：保留全部功能内容，让开篇说人话。 */
+body.airjournal-about .air-about-shell { display: block !important; padding-top: 44px !important; padding-bottom: 0 !important; }
+body.airjournal-about .air-about-head { display: block !important; margin: 0 0 34px; }
+body.airjournal-about .air-about-head .air-eyebrow { display: block; padding: 0; border: 0; background: transparent; color: var(--air-primary); font-size: 10px; letter-spacing: .2em; }
+body.airjournal-about .air-about-head .air-eyebrow::before, body.airjournal-about .air-about-head h1::before, body.airjournal-about .air-about-head h1::after { display: none; }
+body.airjournal-about .air-about-head h1 { display: block; background: none !important; -webkit-text-fill-color: var(--air-ink); color: var(--air-ink) !important; margin: 18px 0 14px; color: var(--air-ink); font-size: clamp(30px,3.3vw,44px); font-weight: 650; line-height: 1.5; }
+body.airjournal-about .air-about-head p { max-width: 48em; color: var(--air-muted); font-size: 14px; line-height: 1.9; }
+body.airjournal-about .air-about-head .air-stat-grid { display: none; }
+body.airjournal-about .main-content.page-page { border-color: var(--air-glass-line) !important; background: transparent !important; box-shadow: none !important; }
+body.airjournal-about :is(#comment-container,.message-danmaku-wall,.friend-item,.barrage-card) { border-color: var(--air-glass-line) !important; background-color: var(--air-surface) !important; box-shadow: var(--air-shadow-soft) !important; }
+html body.airjournal-about #main-comment-form { background: transparent !important; box-shadow: none !important; }
+body.airjournal-custom-page .main-content.page-page { width: min(920px,calc(100% - 64px)) !important; margin: 44px auto 64px !important; padding: 48px !important; border: 1px solid var(--air-glass-line); border-radius: 24px; background: var(--air-surface-solid); box-shadow: var(--air-shadow); }
+body.airjournal-custom-page .post-header { margin-bottom: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--air-line); }
+body.airjournal-custom-page .post-title { margin: 16px 0; color: var(--air-ink); font-size: 36px; font-weight: 650; line-height: 1.5; }
+body.airjournal-custom-page .post-data { color: var(--air-muted); font-size: 12px; }
+body.airjournal-custom-page #post-content :is(h1,h2,h3)::before { display: none; }
+body.airjournal-custom-page #post-content :is(h1,h2,h3) { color: var(--air-ink); margin: 1.5em 0 .65em; font-weight: 600; line-height: 1.5; }
+body.airjournal-custom-page #post-content { color: var(--air-ink); font-size: 16px; line-height: 1.9; }
+/* 讨论区使用一层柔和气泡，避免白卡里再嵌白卡挤窄手机文字。 */
+html body.airjournal-page #comment-container .ui.threaded.comments > .comment { display: grid !important; grid-template-columns: 40px minmax(0,1fr); align-items: start; gap: 14px; margin: 0 !important; padding: 24px 0 !important; border: 0 !important; border-top: 1px solid var(--air-line) !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body.airjournal-page #comment-container .ui.comments .comment > .avatar { float: none !important; width: 40px !important; height: 40px !important; margin: 0 !important; }
+html body.airjournal-page #comment-container .ui.comments .comment > .avatar img { display: block; width: 40px !important; height: 40px !important; border-radius: 12px !important; background: var(--air-primary-soft); object-fit: cover; }
+html body.airjournal-page #comment-container .ui.comments .comment > .avatar ~ .content { min-width: 0; margin-left: 0 !important; }
+html body.airjournal-page #comment-container .comment-content { border: 0 !important; border-radius: 14px !important; background: var(--air-surface-soft) !important; color: var(--air-ink) !important; box-shadow: none !important; }
+html body.airjournal-page #comment-container .comment .metadata { font-size: 11px !important; line-height: 1.7 !important; }
+body.airjournal-archives .archive-index-entry-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.65; }
+
+/* 收尾不是另一张大卡片。 */
+body.airjournal-page .footer { width: min(var(--air-max),calc(100% - 64px)) !important; margin: 52px auto 0 !important; padding: 24px 0 32px !important; border-top: 1px solid var(--air-line) !important; background: transparent !important; box-shadow: none !important; }
+.air-footer-wordmark { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; color: var(--air-muted); font-size: 12px; }
+.air-footer-wordmark a { color: var(--air-primary); font-size: 10px; white-space: nowrap; }
+body.airjournal-page .footer-info-bar { background: transparent !important; border-color: var(--air-line) !important; box-shadow: none !important; }
+@media (max-width: 1100px) {
+    body.airjournal-page .navbar-menu a { padding-inline: 9px !important; }
+    .air-brand-copy small { font-size: 7px; }
+    body.airjournal-category .cat-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 1024px) {
+    body.airjournal-page .navbar-menu { display: none !important; }
+    body.airjournal-page .navbar-mobile-menu { display: inline-flex !important; }
+    body.airjournal-page .navbar-container { padding-right: 0 !important; }
+    body.airjournal-page .navbar-search-wrapper { display: block !important; right: 52px !important; }
+    .air-header-theme { right: 104px; }
+}
+@media (max-width: 768px) {
+    body.airjournal-page #header.header, body.airjournal-page .navbar-container { height: 72px !important; }
+    body.airjournal-page .navbar-container { width: calc(100% - 36px) !important; }
+    .air-brand-seal { width: 32px; height: 36px; font-size: 18px; }
+    .air-brand-copy strong { font-size: 13px; }
+    .air-brand-copy small { font-size: 7px; }
+    .air-brand-copy { min-width: 0; }
+    .air-brand-copy :is(strong, small) { max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.airjournal-page .air-shell { width: calc(100% - 36px); }
+    body.airjournal-article .post-page-wrapper, body.airjournal-article .post-page-wrapper.air-post-wrapper { padding-top: 20px !important; }
+    body.airjournal-article .main-content.page-page, body.airjournal-article .main-content.page-page.air-article-card { padding: 28px 20px !important; border-radius: 18px !important; }
+    body.airjournal-article .post-title { font-size: clamp(25px,6.4vw,32px) !important; }
+    body.airjournal-article .post-data { gap: 8px 12px !important; font-size: 11.5px !important; }
+    .air-article-breadcrumb { margin-bottom: 20px; }
+    .air-editorial-head { padding-bottom: 26px; }
+    .air-editorial-head h1 { font-size: 29px; }
+    .air-editorial-head p { font-size: 12px; }
+    body.airjournal-archives .archive-index { width: calc(100% - 36px); padding-top: 30px; }
+    body.airjournal-archives .archive-index-year-summary { min-height: 80px; }
+    body.airjournal-archives .archive-index-year-title strong { font-size: 34px; }
+    body.airjournal-archives .archive-index-year-count { margin-left: 6px; font-size: 11px; }
+    body.airjournal-archives .archive-index-month-card { padding: 18px 16px; }
+    body.airjournal-category .cat-container { width: calc(100% - 36px); }
+    body.airjournal-category .cat-hero { padding-top: 30px !important; }
+    body.airjournal-category .cat-grid { grid-template-columns: minmax(0,1fr) !important; gap: 18px !important; }
+    body.airjournal-category .cat-card-cover { aspect-ratio: 2; }
+    body.airjournal-category .cat-card-body { padding: 22px !important; }
+    body.airjournal-about .air-about-shell { padding-top: 30px !important; }
+    body.airjournal-about .air-about-head h1 { font-size: 29px; }
+    body.airjournal-custom-page .main-content.page-page { width: calc(100% - 24px) !important; margin-top: 20px !important; padding: 28px 22px !important; }
+    body.airjournal-custom-page .post-title { font-size: 27px; }
+    body.airjournal-page .footer { width: calc(100% - 36px) !important; margin-top: 36px !important; }
+    .air-footer-wordmark { font-size: 11px; }
+}
+@media (max-width: 380px) {
+    .air-brand-copy small { display: none; }
+    .air-brand-copy strong { max-width: 72px; font-size: 11px; }
+}
+/* 小屏分页保留当前页与相邻页，避免最后一个导航按钮独占第二行。 */
+@media (max-width: 560px) {
+    body.airjournal-category .cat-pagination .cat-page-btn,
+    body.airjournal-home .air-pagination .air-page-number,
+    body.airjournal-home .air-pagination .air-page-gap { display: none !important; }
+    body.airjournal-category .cat-pagination .cat-page-btn:first-child,
+    body.airjournal-category .cat-pagination .cat-page-btn:last-child,
+    body.airjournal-category .cat-pagination .cat-page-btn.active,
+    body.airjournal-category .cat-pagination .cat-page-btn:has(+ .cat-page-btn.active),
+    body.airjournal-category .cat-pagination .cat-page-btn.active + .cat-page-btn,
+    body.airjournal-home .air-pagination .air-page-number.active,
+    body.airjournal-home .air-pagination .air-page-number:has(+ .air-page-number.active),
+    body.airjournal-home .air-pagination .air-page-number.active + .air-page-number { display: inline-flex !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .air-editorial-head, .air-page-kicker, .air-notes-heading { animation: airMorningEnter .55s ease both; }
+}

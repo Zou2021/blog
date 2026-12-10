@@ -1,8 +1,9 @@
 package com.zou.blog.model.domain;
 
+import java.io.Serializable;
 import java.util.Date;
 
-public class Theme {
+public class Theme implements Serializable {
 	private Integer id;
 
 	private String themeName;

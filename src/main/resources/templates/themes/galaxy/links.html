@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/galaxy/header :: head('留言', null)}"></head>
+<body class="gx-page gx-guestbook">
+<th:block th:replace="~{themes/galaxy/header :: nav}"></th:block>
+<th:block th:replace="~{components/comments :: auditToast}"></th:block>
+<th:block th:replace="~{components/comments :: lightbox}"></th:block>
+<th:block th:replace="~{themes/galaxy/header :: hero('SIGNALS / 来自远方的回音', '在这里，交换一点想法', null)}"></th:block>
+
+<main class="gx-shell gx-main">
+    <th:block th:replace="~{components/guestbook :: danmakuWall}"></th:block>
+    <div class="gx-guest-grid">
+        <div class="gx-guest-main main-content">
+            <section class="gx-tile">
+                <div class="gx-tile-head"><h2>发来一段信号 <span class="gx-count" th:text="${commentCount}">0</span></h2></div>
+                <th:block th:replace="~{components/comments :: commentForm(1, 'about')}"></th:block>
+            </section>
+            <section class="gx-tile">
+                <div id="comment-container" class="gx-comment-list">
+                    <div th:fragment="commentList">
+                        <th:block th:replace="~{components/comments :: guestbookCommentList}"></th:block>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <aside class="gx-guest-side">
+            <section class="gx-tile gx-tile-flush"><th:block th:replace="~{components/guestbook :: videoCard}"></th:block></section>
+            <section class="gx-card-plain"><h3 class="gx-side-title"><i class="fa fa-star-o" aria-hidden="true"></i>我的入口</h3><th:block th:replace="~{components/guestbook :: personalLinks}"></th:block></section>
+            <section class="gx-card-plain"><h3 class="gx-side-title"><i class="fa fa-id-card-o" aria-hidden="true"></i>本站</h3><th:block th:replace="~{components/guestbook :: siteInfo}"></th:block></section>
+        </aside>
+    </div>
+</main>
+
+<th:block th:replace="~{themes/galaxy/footer :: footer}"></th:block>
+<th:block th:replace="~{components/guestbook :: guestbookScripts}"></th:block>
+<th:block th:replace="~{components/comments :: guestbookCommentScripts}"></th:block>
+</body>
+</html>

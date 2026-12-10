@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{themes/bento/header :: head(${keywords}, null)}"></head>
+<body class="bt-page bt-category">
+<th:block th:replace="~{themes/bento/header :: nav}"></th:block>
+
+<main class="bt-shell">
+    <header class="bt-tile bt-page-head bt-tone-3">
+        <span class="bt-tile-label" th:text="${type == '搜索'} ? 'SEARCH / 搜索结果' : (${type == '标签'} ? 'TAG / 标签手记' : 'TOPIC / 专题集合')">Category</span>
+        <h1 class="bt-page-title" th:text="${#strings.isEmpty(keywords)} ? '找一篇手记' : ${keywords}">关键词</h1>
+        <p class="bt-page-lead" th:if="${articles != null and articles.total > 0}" th:text="'共 ' + ${articles.total} + ' 篇'">共 0 篇</p>
+    </header>
+
+    <section class="bt-tile bt-empty" th:if="${commons.is_empty(articles)}">
+        <h2 th:text="${type == '搜索'} ? '没有找到相关文章' : '这里还没有文章'">没有找到相关文章</h2>
+        <p th:text="${type == '搜索'} ? '换个关键词试试，标题、摘要和正文都会搜。' : (${type == '标签'} ? '作者还没有写过带这个标签的文章。' : '作者还没有在这个分类下写东西。')"></p>
+        <div class="bt-actions"><a href="/" class="bt-btn bt-btn-primary">返回首页</a><a href="/archives" class="bt-btn">浏览文章归档</a></div>
+    </section>
+
+    <div class="bt-grid" th:unless="${commons.is_empty(articles)}">
+        <article class="bt-tile bt-span-4 bt-post" th:each="article, stat : ${articles.list}">
+            <div class="bt-post-top"><span class="bt-post-index" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span><span class="bt-chip" th:text="${type}">专题</span></div>
+            <h3 class="bt-post-title cat-card-title" th:data-snippet="${article.searchSnippet}" th:data-summary="${article.articleSummary}" th:data-title="${article.articleTitle}">
+                <a th:href="@{'/post/'+${article.articleUrl}}" th:text="${article.articleTitle}">文章标题</a>
+            </h3>
+            <p class="bt-post-summary cat-card-desc" th:text="${article.searchSnippet != null and !#strings.isEmpty(article.searchSnippet) ? article.searchSnippet : article.articleSummary}">摘要</p>
+            <div class="bt-post-meta"><time th:text="${#dates.format(article.articleNewstime,'yyyy.MM.dd')}">2026.01.01</time></div>
+        </article>
+    </div>
+
+    <nav class="bt-pagination" th:if="${!commons.is_empty(articles) and articles.pages > 1}" aria-label="分页">
+        <a th:classappend="${!articles.hasPreviousPage} ? 'is-disabled'" class="bt-btn"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.prePage})} : @{/{url}/{page}(url=${url},page=${articles.prePage})}"><i class="fa fa-arrow-left" aria-hidden="true"></i> 上一页</a>
+        <span class="bt-page-now"><b th:text="${articles.pageNum}">1</b> / <span th:text="${articles.pages}">1</span></span>
+        <a th:classappend="${!articles.hasNextPage} ? 'is-disabled'" class="bt-btn"
+           th:href="${type == '搜索'} ? @{/search(q=${keywords},page=${articles.nextPage})} : @{/{url}/{page}(url=${url},page=${articles.nextPage})}">下一页 <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </nav>
+    <th:block th:replace="~{themes/bento/footer :: footer}"></th:block>
+</main>
+
+<th:block th:if="${type == '搜索'}">
+    <script th:inline="javascript">window.BLOG_SEARCH_KEYWORD = [[${keywords}]];</script>
+    <script th:src="@{/js/themes/search-highlight.js}"></script>
+</th:block>
+</body>
+</html>

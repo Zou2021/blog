@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<div th:replace="~{admin/module/macros :: head('附件管理')}"></div>
+<body class="app sidebar-mini rtl admin-media-page admin-image-page">
+<link rel="stylesheet" th:href="@{/css/extracted/admin-admin_image.css}">
+<main class="app-content">
+    <div th:replace="~{admin/module/macros :: header}"></div>
+    <div th:replace="~{admin/module/macros :: sidebar}"></div>
+    <div class="app-title" id="admin-page-title" tabindex="-1">
+        <div>
+            <p class="admin-page-kicker">内容素材</p>
+            <h1><i class="fa fa-file-image-o"></i> 附件管理</h1>
+            <p>集中管理文章、评论和相册使用的图片。删除前可确认引用情况，并通过邮箱验证码保护站点素材。</p>
+            <div class="app-title-actions">
+                <label class="btn btn-primary image-upload-trigger" for="imageUploadInput">
+                    <i class="fa fa-upload" aria-hidden="true"></i> 上传图片
+                </label>
+                <input id="imageUploadInput" class="sr-only" type="file" multiple
+                       accept="image/png,image/jpeg,image/gif,image/webp,image/bmp">
+            </div>
+        </div>
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a href="/admin" aria-label="后台首页"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item">附件管理</li>
+        </ul>
+    </div>
+
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="tile image-toolbar">
+        <form class="image-toolbar-filters" method="get" th:action="@{/admin/image}">
+            <label class="sr-only" for="imageSearch">按文件名搜索</label>
+            <input class="form-control" th:value="${search}" name="search" id="imageSearch" type="search" placeholder="按文件名搜索" autocomplete="off">
+            <label class="sr-only" for="imageFilter">引用筛选</label>
+            <select class="form-control" name="state" id="imageFilter">
+                <option value="all" th:selected="${state == 'all'}">全部文件</option>
+                <option value="unused" th:selected="${state == 'unused'}">未被引用</option>
+                <option value="used" th:selected="${state == 'used'}">已被引用</option>
+                <option value="site" th:selected="${state == 'site'}">站点页面在用</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary">搜索</button>
+        </form>
+        <p class="image-stats">
+            共 <strong id="imageCount" th:text="${imageTotal}">0</strong> 个文件 ·
+            <span th:text="${totalMb} + ' MB'">0 MB</span> ·
+            未被引用 <strong id="imageUnusedCount" th:text="${unusedCount}">0</strong> 个
+        </p>
+        <p class="image-hint">支持多选上传，也可以直接拖入图片；单张不超过 20 MB，上传后即可复制链接或插入文章。</p>
+        <ul class="image-upload-queue" id="imageUploadQueue" aria-live="polite"></ul>
+    </div>
+
+    <div class="image-grid" id="imageGrid" th:attr="data-delete-verified=${deleteVerified}">
+        <article class="image-card" th:each="img : ${images}"
+                 th:attr="data-key=${img.key}, data-references=${refVersions == null ? '' : refVersions[img.key]}, data-url=${img.url}, data-name=${img.key},
+                          data-state=${img.references.usedBySite} ? 'site' : (${img.references.unused} ? 'unused' : 'used')">
+            <a class="image-card-thumb" th:href="${img.url}" target="_blank" rel="noopener"
+               th:attr="aria-label='查看原图：' + ${img.name}">
+                <img th:if="${img.image}" th:src="${img.thumbnailUrl}" alt="" loading="lazy" decoding="async">
+                <i th:unless="${img.image}" class="fa fa-file-o" aria-hidden="true"></i>
+            </a>
+            <div class="image-card-body">
+                <div class="image-card-name" th:text="${img.name}" th:title="${img.key}">name.png</div>
+                <div class="image-card-meta">
+                    <span class="image-card-folder" th:if="${!#strings.isEmpty(img.folder)}" th:text="${img.folder}">zxf-hq/</span>
+                    <span th:text="${img.sizeText}">12 KB</span>
+                    <time th:text="${#dates.format(img.uploadedAt, 'yyyy-MM-dd HH:mm')}">2026-09-23 10:00</time>
+                </div>
+                <div class="image-card-refs"
+                     th:classappend="${img.references.usedBySite} ? 'is-site' : (${img.references.unused} ? 'is-unused' : 'is-used')"
+                     th:title="${#strings.listJoin(img.references.describe(), '；')}">
+                    <th:block th:if="${img.references.unused}">未被引用</th:block>
+                    <th:block th:unless="${img.references.unused}"
+                              th:text="${img.references.usedBySite} ? ('站点页面在用 · ' + ${img.references.total} + ' 处') : (${img.references.total} + ' 处引用')">3 处引用</th:block>
+                </div>
+                <ul class="image-card-reflist" hidden>
+                    <li th:each="line : ${img.references.describe()}" th:text="${line}">文章《标题》</li>
+                </ul>
+                <div class="image-card-actions">
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-action="copy-url">
+                        <i class="fa fa-link" aria-hidden="true"></i> 复制链接
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="copy-md" aria-label="复制 Markdown 图片代码" title="复制 Markdown 图片代码">MD</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" aria-label="删除">
+                        <i class="fa fa-trash-o" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </article>
+    </div>
+    <p class="image-empty" id="imageEmpty" th:classappend="${#lists.isEmpty(images)} ? '' : 'd-none'">没有匹配的文件</p>
+
+    <nav th:if="${imagePages != null and imagePages > 1}" aria-label="图库分页">
+        <a th:if="${imagePage > 1}" th:href="@{/admin/image(page=${imagePage-1},search=${search},state=${state})}">上一页</a>
+        <span th:text="|${imagePage} / ${imagePages}|"></span>
+        <a th:if="${imagePage < imagePages}" th:href="@{/admin/image(page=${imagePage+1},search=${search},state=${state})}">下一页</a>
+    </nav>
+
+    <div class="image-drop-overlay" id="imageDropOverlay" aria-hidden="true">
+        <div><i class="fa fa-cloud-upload" aria-hidden="true"></i>松开即可上传到 img/</div>
+    </div>
+</main>
+<div th:replace="~{admin/module/macros :: comm}"></div>
+<script th:src="@{/plugins/layer/layer.js}"></script>
+<script th:src="@{/js/admin-image-library.js(v='20261203-audit')}"></script>
+</body>
+</html>

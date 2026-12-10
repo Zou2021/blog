@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="com.zou.blog.mapper.custom.ArticleMapperCustom">
+	<sql id="whereArticle">
+	<where>1=1
+	<if test="status != null">
+		and article_status=#{status}
+	</if>
+	<if test="post != null">
+	  and article_post=#{post}
+	</if>
+	</where>
+	</sql>
+	<sql id="whereArticleCustom">
+	<where>1=1
+	<if test="articleStatus != null">
+		and article_status=#{articleStatus}
+	</if>
+	<if test="articlePost != null">
+	  and article_post=#{articlePost}
+	</if>
+	</where>
+	</sql>
+	<!-- <select id="findPageArticle"
+		resultType="com.songhaozhi.mayday.model.domain.ArticleCustom" parameterType="com.songhaozhi.mayday.model.domain.ArticleCustom">
+		SELECT *,(SELECT GROUP_CONCAT(mayday_category.category_name) from
+		mayday_category where category_id in(SELECT category_id FROM
+		mayday_article_category WHERE article_id=a.id) ) categorysName
+		,(SELECT GROUP_CONCAT(mayday_tag.tag_name) FROM mayday_tag
+		WHERE tag_id in (SELECT tag_id FROM mayday_article_tag WHERE
+		article_id = a.id)) tagsName,
+		(SELECT GROUP_CONCAT(mayday_tag.tag_url) FROM mayday_tag
+		WHERE tag_id in (SELECT tag_id FROM mayday_article_tag WHERE
+		article_id = a.id)) tagsUrl,
+		(SELECT GROUP_CONCAT(mayday_category.category_url) from
+		mayday_category where category_id in(SELECT category_id FROM
+		mayday_article_category WHERE article_id=a.id) ) categorysUrl
+		FROM mayday_article a 
+		<include refid="whereArticleCustom"></include>
+		ORDER BY article_updatetime DESC,article_newstime DESC
+	</select> -->
+	<!-- 带正文的列表，现在只有 RSS 用（后台列表走下面的 findHomePageArticle）。
+	     以前是 ma.* 连表再 GROUP BY：每行两个 LONGTEXT（正文 + Markdown）整行进临时表，冷启动时 1.0~1.2 秒进慢查询日志。
+	     现在不取 Markdown，分类 / 标签用子查询拼，不再分组，排序只排键（10-07 本地同库实测 60~70ms → 10ms 内，结果逐篇一致）。 -->
+	<select id="findPageArticle"
+		resultType="com.zou.blog.model.domain.ArticleCustom" parameterType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			ma.id,
+			ma.user_id,
+			ma.article_newstime,
+			ma.article_status,
+			ma.article_summary,
+			ma.article_thumbnail,
+			ma.article_title,
+			ma.article_type,
+			ma.article_post,
+			ma.article_comment,
+			ma.article_updatetime,
+			ma.article_url,
+			ma.article_views,
+			ma.article_content,
+			(SELECT GROUP_CONCAT(DISTINCT mc.category_name ORDER BY mc.category_id) FROM mayday_article_category mac
+				JOIN mayday_category mc ON mc.category_id = mac.category_id WHERE mac.article_id = ma.id) AS categorysName,
+			(SELECT GROUP_CONCAT(DISTINCT mc.category_url ORDER BY mc.category_id) FROM mayday_article_category mac
+				JOIN mayday_category mc ON mc.category_id = mac.category_id WHERE mac.article_id = ma.id) AS categorysUrl,
+			(SELECT GROUP_CONCAT(DISTINCT mt.tag_name ORDER BY mt.tag_id) FROM mayday_article_tag mat
+				JOIN mayday_tag mt ON mt.tag_id = mat.tag_id WHERE mat.article_id = ma.id) AS tagsName,
+			(SELECT GROUP_CONCAT(DISTINCT mt.tag_url ORDER BY mt.tag_id) FROM mayday_article_tag mat
+				JOIN mayday_tag mt ON mt.tag_id = mat.tag_id WHERE mat.article_id = ma.id) AS tagsUrl
+		FROM mayday_article ma
+		<include refid="whereArticleCustom"></include>
+		ORDER BY ma.article_updatetime DESC, ma.article_newstime DESC
+	</select>
+	<!-- 首页与后台文章 / 页面列表、仪表盘只读取模板需要的摘要字段，避免把两个 LONGTEXT 正文列拉入 JVM。 -->
+	<select id="findHomePageArticle"
+		resultType="com.zou.blog.model.domain.ArticleCustom" parameterType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			ma.id,
+			ma.user_id,
+			ma.article_newstime,
+			ma.article_status,
+			ma.article_summary,
+			ma.article_thumbnail,
+			ma.article_title,
+			ma.article_type,
+			ma.article_post,
+			ma.article_comment,
+			ma.article_updatetime,
+			ma.article_url,
+			ma.article_views,
+			GROUP_CONCAT(DISTINCT mc.category_name ORDER BY mc.category_id) AS categorysName,
+			GROUP_CONCAT(DISTINCT mc.category_url ORDER BY mc.category_id) AS categorysUrl,
+			GROUP_CONCAT(DISTINCT mt.tag_name ORDER BY mt.tag_id) AS tagsName,
+			GROUP_CONCAT(DISTINCT mt.tag_url ORDER BY mt.tag_id) AS tagsUrl
+		FROM mayday_article ma
+		LEFT JOIN mayday_article_category mac ON ma.id = mac.article_id
+		LEFT JOIN mayday_category mc ON mc.category_id = mac.category_id
+		LEFT JOIN mayday_article_tag mat ON ma.id = mat.article_id
+		LEFT JOIN mayday_tag mt ON mt.tag_id = mat.tag_id
+		<include refid="whereArticleCustom"></include>
+		GROUP BY ma.id
+		ORDER BY ma.article_updatetime DESC, ma.article_newstime DESC
+	</select>
+	<select id="findAllArticle"
+		resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT * FROM mayday_article a 
+		<include refid="whereArticle"></include>
+	</select>
+
+	<!-- 站点地图只要链接和时间，不能用 findAllArticle 的 SELECT *（会带上每篇十几 KB 的正文） -->
+	<select id="findSitemapEntries" resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT article_url, article_post, article_newstime, article_updatetime
+		FROM mayday_article
+		WHERE article_status = #{status}
+		ORDER BY article_newstime DESC
+	</select>
+
+	<select id="countByStatus" resultType="integer">
+		SELECT COUNT(*) FROM mayday_article
+		<include refid="whereArticle"></include>
+	</select>
+	
+	<update id="updateStatus" parameterType="int">
+	update mayday_article set article_status=#{status} where id = #{id}
+	</update>
+	
+	<select id="findByArticleId" resultType="com.zou.blog.model.domain.ArticleCustom" parameterType="Integer">
+		SELECT
+			a.*,
+			GROUP_CONCAT(DISTINCT b.category_id ORDER BY b.category_id) AS categorys,
+			GROUP_CONCAT(DISTINCT c.tag_id ORDER BY c.tag_id) AS tags
+		FROM mayday_article a
+		LEFT JOIN mayday_article_category b ON b.article_id = a.id
+		LEFT JOIN mayday_article_tag c ON c.article_id = a.id
+		WHERE a.id = #{id}
+		GROUP BY a.id
+	</select>
+	
+	<select id="findDateAndCount" resultType="com.zou.blog.model.dto.ArchiveBo">
+	select DATE_FORMAT(article_newstime, '%Y年%m月') as date, count(*) as count from mayday_article
+	where article_status = 0
+	group by date order by date desc
+	</select>
+	
+	<select id="findRepeatByUrl" parameterType="String" resultType="Integer">
+	SELECT COUNT(*) FROM mayday_article WHERE article_url = #{articleUrl}
+	</select>
+	<select id="findByArticleUrl" resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			ma.*,
+			GROUP_CONCAT(distinct mc.category_name ORDER BY mc.category_id) AS categorysName,
+			GROUP_CONCAT(distinct mc.category_url ORDER BY mc.category_id) AS categorysUrl,
+			GROUP_CONCAT(distinct mt.tag_name ORDER BY mt.tag_id) AS tagsName,
+			GROUP_CONCAT(distinct mt.tag_url ORDER BY mt.tag_id) AS tagsUrl
+			FROM
+			mayday_article ma
+			LEFT JOIN mayday_article_category mac ON ma.id = mac.article_id
+			LEFT JOIN mayday_category mc ON mc.category_id = mac.category_id
+			LEFT JOIN mayday_article_tag mat ON ma.id = mat.article_id
+			LEFT JOIN mayday_tag mt ON mt.tag_id = mat.tag_id
+			WHERE article_url=#{articleUrl} and article_status = #{status}
+			GROUP BY ma.id 
+	</select>
+	
+	<sql id="summaryColumns">
+		id, user_id, article_newstime, article_status, article_summary, article_thumbnail,
+		article_title, article_type, article_post, article_comment, article_updatetime,
+		article_url, article_views
+	</sql>
+	<select id="findArtileByCategory" resultType="com.zou.blog.model.domain.ArticleCustom">
+	SELECT <include refid="summaryColumns"/> FROM mayday_article WHERE id in
+	(SELECT article_id FROM mayday_article_category WHERE 
+	category_id=#{category.categoryId}) and article_status =#{status} ORDER BY article_updatetime DESC,article_newstime DESC
+	</select>
+	
+	<select id="findArtileByTag" resultType="com.zou.blog.model.domain.ArticleCustom">
+	SELECT <include refid="summaryColumns"/> FROM mayday_article WHERE id in
+	(SELECT article_id FROM mayday_article_tag WHERE 
+	tag_id=(SELECT tag_id FROM mayday_tag WHERE tag_url=#{tag.tagUrl})) and article_status =#{status} ORDER BY article_updatetime DESC,article_newstime DESC
+	</select>
+
+	<!-- 查询侧边栏文章列表（只查询必要字段，不包含content，提高查询速度） -->
+	<select id="findSidebarArticles" resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			id,
+			article_title,
+			article_url,
+			article_views,
+			article_newstime,
+			article_thumbnail
+		FROM mayday_article
+		WHERE article_status = #{status}
+		AND article_post = #{post}
+		ORDER BY article_newstime DESC
+	</select>
+
+	<select id="findHotSidebarArticles" resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			id,
+			article_title,
+			article_url,
+			article_views,
+			article_newstime,
+			article_thumbnail
+		FROM mayday_article
+		WHERE article_status = #{status}
+		AND article_post = #{post}
+		ORDER BY article_views DESC, article_newstime DESC
+		LIMIT #{limit}
+	</select>
+
+	<select id="findLatestSidebarArticles" resultType="com.zou.blog.model.domain.ArticleCustom">
+		SELECT
+			id,
+			article_title,
+			article_url,
+			article_views,
+			article_newstime,
+			article_thumbnail
+		FROM mayday_article
+		WHERE article_status = #{status}
+		AND article_post = #{post}
+		ORDER BY article_newstime DESC, id DESC
+		LIMIT #{limit}
+	</select>
+
+	<!-- 使用MySQL全文索引搜索文章 -->
+	<!-- Visible text decides whether an article matches. Full-text relevance is
+	     only a ranking signal, so no keyword length or parser-specific fallback is needed. -->
+    <sql id="visibleSearchFilter">
+		WHERE (
+			LOCATE(LOWER(#{keywords}), LOWER(COALESCE(article_title, ''))) > 0
+			OR LOCATE(LOWER(#{keywords}), LOWER(COALESCE(article_summary, ''))) > 0
+			OR LOCATE(
+				LOWER(#{keywords}),
+				LOWER(COALESCE(article_search_text, ''))
+			) > 0
+		)
+		AND article_post = #{post}
+		AND article_status = #{status}
+    </sql>
+    <select id="searchByVisibleText" resultType="com.zou.blog.model.domain.Article">
+        SELECT a.id, a.user_id, a.article_newstime, a.article_summary, a.article_thumbnail,
+               a.article_title, a.article_type, a.article_comment, a.article_url, a.article_views, a.article_status, a.article_post, a.article_updatetime,
+               a.article_search_text AS article_content, hits.search_total
+        FROM (
+            SELECT id, article_newstime, COUNT(*) OVER() AS search_total,
+                   CASE
+				WHEN LOWER(COALESCE(article_title, '')) = LOWER(#{keywords}) THEN 0
+				WHEN LOCATE(LOWER(#{keywords}), LOWER(COALESCE(article_title, ''))) > 0 THEN 1
+				WHEN LOCATE(LOWER(#{keywords}), LOWER(COALESCE(article_summary, ''))) > 0 THEN 2
+				ELSE 3
+			END AS title_rank,
+                   MATCH(article_title, article_content) AGAINST (#{keywords} IN NATURAL LANGUAGE MODE) AS relevance
+            FROM mayday_article
+            <include refid="visibleSearchFilter"/>
+            ORDER BY title_rank, relevance DESC, article_newstime DESC, id DESC
+            LIMIT #{offset}, #{limit}
+        ) hits JOIN mayday_article a ON a.id=hits.id
+        ORDER BY hits.title_rank, hits.relevance DESC, hits.article_newstime DESC, hits.id DESC
+    </select>
+
+    <select id="countSearchByVisibleText" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM mayday_article
+        <include refid="visibleSearchFilter"/>
+    </select>
+
+	<update id="increaseArticleViews">
+		UPDATE mayday_article
+		SET article_views = COALESCE(article_views, 0) + 1
+		WHERE id = #{id}
+	</update>
+</mapper>

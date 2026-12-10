@@ -7,17 +7,17 @@ import com.zou.blog.model.domain.Article;
 import com.zou.blog.model.domain.ArticleCustom;
 import com.zou.blog.model.domain.Category;
 import com.zou.blog.model.domain.Tag;
-import com.zou.blog.model.dto.ArchiveBo;
+import com.zou.blog.model.dto.ArchiveYearBo;
 
 public interface ArticleService {
     /**
      * 保存文章
      *
      * @param article   文章
-     * @param tagsName  标签id
+     * @param tagTokens 已有标签ID或以 new: 开头的新标签名称
      * @param categorys 分类id
      */
-    void save(Article article, Long[] tagsName, Long[] categorys) throws Exception;
+    void save(Article article, String[] tagTokens, Long[] categorys) throws Exception;
 
     /**
      * 不分页查询所有文章
@@ -26,6 +26,9 @@ public interface ArticleService {
      * @param post
      */
     List<ArticleCustom> findAllArticle(int status, String post);
+
+    /** 站点地图条目（文章与自建页面），只含链接、类型和时间。 */
+    List<ArticleCustom> findSitemapEntries(int status);
 
     /**
      * 分页查询所有文章
@@ -36,6 +39,11 @@ public interface ArticleService {
      * @return
      */
     PageInfo<ArticleCustom> findPageArticle(int page, int limit, ArticleCustom articleCustom);
+
+    /**
+     * 首页摘要列表，不加载正文 LONGTEXT 字段。
+     */
+    PageInfo<ArticleCustom> findHomePageArticle(int page, int limit, ArticleCustom articleCustom);
 
     /**
      * 状态统计条数
@@ -73,18 +81,21 @@ public interface ArticleService {
      * 修改文章
      *
      * @param article
-     * @param tags      标签id
+     * @param tagTokens 已有标签ID或以 new: 开头的新标签名称
      * @param categorys 分类id
      * @throws Exception
      */
-    void update(Article article, Long[] tags, Long[] categorys) throws Exception;
+    void update(Article article, String[] tagTokens, Long[] categorys) throws Exception;
 
     /**
      * 归档
      *
      * @return
      */
-    List<ArchiveBo> archives();
+    List<ArchiveYearBo> archives();
+
+    /** 归档页列表的 HTML（与 archives() 同一份数据，一起缓存、一起失效）。 */
+    String archivesHtml();
 
     /**
      * 统计重复链接
@@ -136,17 +147,22 @@ public interface ArticleService {
     PageInfo<Article> findArticleByKeywords(String keywords, Integer page, Integer limit);
 
     /**
-     * 修改文章点击数
+     * 浏览量原子自增，不清空文章缓存
      *
-     * @param article
+     * @param id 文章ID
      */
-    void updateArticleViews(Article article);
+    void increaseArticleViews(Integer id);
 
     /**
-     * 统计文章字数
+     * 查询侧边栏文章列表（带缓存）
      *
-     * @param id
-     * @return
+     * @param status 文章状态
+     * @param post   文章类型
+     * @return 文章列表（只包含必要字段）
      */
-    int countArticleNum(Integer id);
+    List<ArticleCustom> findSidebarArticles(int status, String post);
+
+    List<ArticleCustom> findHotSidebarArticles(int status, String post, int limit);
+
+    List<ArticleCustom> findLatestSidebarArticles(int status, String post, int limit);
 }

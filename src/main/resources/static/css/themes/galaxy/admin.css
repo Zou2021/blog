@@ -1,0 +1,23 @@
+/* galaxy · Shared workspace proportions with a quiet theme accent. */
+:root {
+    --admin-canvas: #f4f6f8;
+    --admin-surface: #ffffff;
+    --admin-surface-soft: #edf1f5;
+    --admin-surface-muted: #e6ecf1;
+    --admin-text: #253441;
+    --admin-text-body: #4b5c6a;
+    --admin-text-muted: #718391;
+    --admin-text-soft: #718391;
+    --admin-border: #dce4eb;
+    --admin-divider: #edf1f5;
+    --admin-primary: #46677e;
+    --admin-primary-hover: #315267;
+    --admin-primary-soft: #e7eff4;
+    --admin-nav-bg: #1b2a35;
+    --admin-nav-hover: #2c3c48;
+    --admin-nav-divider: #3d4e5c;
+    --admin-nav-active-bg: #354f61;
+    --admin-radius-sm: 12px;
+    --admin-radius-md: 18px;
+    --admin-radius-lg: 24px;
+}
