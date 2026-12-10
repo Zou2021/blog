@@ -4,17 +4,7 @@
 
 ## 界面截图
 
-### 博客首页
-
-![博客首页](docs/screenshots/home.jpg)
-
-### 文章详情
-
-![文章详情](docs/screenshots/article.jpg)
-
-### 管理后台
-
-![管理后台](docs/screenshots/admin.jpg)
+![召田最帅boy博客首页](docs/screenshots/home.jpg)
 
 ## 本地运行
 
